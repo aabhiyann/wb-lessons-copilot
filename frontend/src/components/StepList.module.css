@@ -1,0 +1,55 @@
+.wrap h2 {
+  font-size: 1.05rem;
+  margin: 0 0 0.5rem;
+}
+
+.steps {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.3rem;
+}
+
+.step {
+  padding: 0.35rem 0.6rem;
+  border-left: 3px solid var(--accent);
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  align-items: baseline;
+  font-size: 0.92rem;
+}
+
+.label {
+  font-weight: 600;
+}
+
+.status {
+  color: var(--warn);
+}
+
+.note {
+  color: var(--muted);
+}
+
+.relaxing,
+.thin,
+.retry,
+.partial {
+  border-left-color: var(--warn);
+}
+
+.error,
+.failed {
+  border-left-color: var(--bad);
+}
+
+.skipped {
+  border-left-color: var(--border);
+}
+
+.pending {
+  border-left-color: var(--border);
+  color: var(--muted);
+}

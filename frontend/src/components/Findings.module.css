@@ -1,0 +1,79 @@
+.wrap h2 {
+  font-size: 1.15rem;
+  margin: 0 0 0.5rem;
+}
+
+.group h3 {
+  font-size: 1rem;
+  margin: 0.9rem 0 0.4rem;
+  color: var(--muted);
+}
+
+.list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.item {
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  display: grid;
+  gap: 0.4rem;
+}
+
+.text {
+  margin: 0;
+}
+
+.basis {
+  justify-self: start;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+}
+
+.observed {
+  border-color: var(--good);
+  color: var(--good);
+}
+
+.documented {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.interpretation {
+  border-color: var(--warn);
+  color: var(--warn);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.chip {
+  font: inherit;
+  font-size: 0.78rem;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: inherit;
+  cursor: pointer;
+}
+
+.chip:hover,
+.chip:focus-visible {
+  border-color: var(--accent);
+  outline: none;
+}

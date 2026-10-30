@@ -17,3 +17,5 @@ echo "Uploading data/raw/ ($(du -sh data/raw | cut -f1)) to $VOLUME with profile
 databricks fs cp -r data/raw "$VOLUME/" --overwrite --profile "$PROFILE"
 echo "Done. Listing:"
 databricks fs ls "$VOLUME/" --profile "$PROFILE"
+# upload reference/ too (03b reads it from the Volume)
+databricks fs cp -r reference "$VOLUME/reference/" --overwrite --profile "$PROFILE"

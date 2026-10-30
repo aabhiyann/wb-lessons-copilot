@@ -1,0 +1,44 @@
+.form {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.textarea {
+  width: 100%;
+  min-height: 6rem;
+  padding: 0.6rem;
+  font: inherit;
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: inherit;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.button {
+  padding: 0.55rem 1.1rem;
+  font: inherit;
+  font-weight: 600;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 0.9rem;
+}

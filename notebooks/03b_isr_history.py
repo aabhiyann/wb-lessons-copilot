@@ -175,7 +175,9 @@ REPORT["timings_seconds"] = {k: round(v, 1) for k, v in timings.items()}
 
 # COMMAND ----------
 
-reference = json.load(open(f"{REPO_ROOT}/reference/isr_reference.json"))
+# Read from the Volume, not /Workspace: some synced workspace files raise EIO when opened from a job
+# (seen Oct 30 on change_detector.py and isr_reference.json). scripts/upload.sh copies reference/ there.
+reference = json.load(open("/Volumes/workspace/wb_lessons/raw/reference/isr_reference.json"))
 reference_records = reference["records"]
 REPORT["reference"] = {"records": len(reference_records), "status": reference.get("status"),
                        "verified": sum(1 for r in reference_records if r.get("verified_by"))}

@@ -1,11 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import type { AgentOutput, AskRequest, StepEvent } from './types'
 
 // Wire format from src/app/main.py: `event: <name>\ndata: <one JSON line>\n\n`, plus `: ping` comments.
-export type StepEvent = { step: string; index: number; total: number; note?: string }
-export type AgentResult = Record<string, unknown>
 export type RunStatus = 'idle' | 'running' | 'done' | 'error'
-
-export type AskRequest = { description: string; filters?: Record<string, unknown>; as_of_date?: string }
 
 /**
  * Parse complete SSE frames out of a text buffer. Returns the frames and whatever partial frame is
@@ -37,7 +34,7 @@ export function parseSseChunk(buffer: string): { frames: { event: string; data: 
  */
 export function useAgentRun() {
   const [events, setEvents] = useState<StepEvent[]>([])
-  const [result, setResult] = useState<AgentResult | null>(null)
+  const [result, setResult] = useState<AgentOutput | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [status, setStatus] = useState<RunStatus>('idle')
   const controllerRef = useRef<AbortController | null>(null)
@@ -63,6 +60,7 @@ export function useAgentRun() {
       const reader = response.body.getReader()
       const decoder = new TextDecoder()
       let buffer = ''
+      let sawResult = false
       for (;;) {
         const { value, done } = await reader.read()
         if (done) break
@@ -72,10 +70,13 @@ export function useAgentRun() {
         for (const frame of parsed.frames) {
           const data = JSON.parse(frame.data)
           if (frame.event === 'step') setEvents((previous) => [...previous, data as StepEvent])
-          else if (frame.event === 'result') setResult(data as AgentResult)
-          else if (frame.event === 'error') throw new Error(String(data.message ?? 'agent error'))
+          else if (frame.event === 'result') {
+            sawResult = true
+            setResult(data as AgentOutput)
+          } else if (frame.event === 'error') throw new Error(String(data.message ?? 'agent error'))
         }
       }
+      if (!sawResult) throw new Error('The stream ended without a result.')
       setStatus('done')
     } catch (caught) {
       if (controller.signal.aborted) return // superseded by a newer run or unmounted: not an error
@@ -84,7 +85,12 @@ export function useAgentRun() {
     }
   }, [])
 
+  const cancel = useCallback(() => {
+    controllerRef.current?.abort()
+    setStatus('idle')
+  }, [])
+
   useEffect(() => () => controllerRef.current?.abort(), [])
 
-  return { run, events, result, error, status }
+  return { run, cancel, events, result, error, status }
 }

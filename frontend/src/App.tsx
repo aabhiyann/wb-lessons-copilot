@@ -1,62 +1,132 @@
-import { useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { fetchFilterOptions, understand } from './api'
+import { DescribeForm } from './components/DescribeForm'
+import { EvidenceDrawer, type Citable } from './components/EvidenceDrawer'
+import { FilterChips } from './components/FilterChips'
+import { Findings } from './components/Findings'
+import { HistoryTimeline } from './components/HistoryTimeline'
+import { HowMade } from './components/HowMade'
+import { ProcurementPanel } from './components/ProcurementPanel'
+import { SimilarProjects } from './components/SimilarProjects'
+import { StepList } from './components/StepList'
+import type { FilterOptions, Filters, Understanding } from './types'
 import { useAgentRun } from './useAgentRun'
 import styles from './App.module.css'
 
-const EXAMPLE = 'Rural water supply and sanitation in Nepal, IDA, about $100m, community-managed schemes.'
+function today(): string {
+  return new Date().toISOString().slice(0, 10)
+}
 
-// Step 0: the smallest page that proves the stream works end to end. Phase 07 replaces this with
-// DescribeForm, FilterChips, StepList, Findings and friends.
+/**
+ * Two steps: describe -> the copilot proposes filters (POST /api/understand) -> the user edits and runs
+ * (POST /api/ask, streamed). Results render below; any citation opens the evidence drawer.
+ */
 export default function App() {
   const [description, setDescription] = useState('')
+  const [understanding, setUnderstanding] = useState<Understanding | null>(null)
+  const [understandError, setUnderstandError] = useState<string | null>(null)
+  const [understanding_busy, setUnderstandBusy] = useState(false)
+  const [filters, setFilters] = useState<Filters>({})
+  const [related, setRelated] = useState<string[]>([])
+  const [asOfDate, setAsOfDate] = useState(today())
+  const [options, setOptions] = useState<FilterOptions | null>(null)
+  const [citation, setCitation] = useState<Citable | null>(null)
   const { run, events, result, error, status } = useAgentRun()
 
-  function handleSubmit(submitEvent: FormEvent<HTMLFormElement>) {
-    submitEvent.preventDefault()
-    void run({ description: description || EXAMPLE })
+  useEffect(() => {
+    fetchFilterOptions().then(setOptions).catch(() => setOptions(null))
+  }, [])
+
+  async function handleDescribe(text: string) {
+    setDescription(text)
+    setUnderstandError(null)
+    setUnderstandBusy(true)
+    try {
+      const proposal = await understand(text)
+      setUnderstanding(proposal)
+      setFilters(proposal.filters ?? {})
+      setRelated(proposal.related_project_ids ?? [])
+    } catch (caught) {
+      setUnderstandError(caught instanceof Error ? caught.message : String(caught))
+    } finally {
+      setUnderstandBusy(false)
+    }
   }
 
+  function handleRun() {
+    void run({ description, filters, related_project_ids: related, as_of_date: asOfDate || null })
+  }
+
+  // Everything a citation chip can point at, keyed by id.
+  const citables = useMemo(() => {
+    const map = new Map<string, Citable>()
+    if (!result) return map
+    for (const e of result.evidence) map.set(e.chunk_id, { kind: 'evidence', evidence: e })
+    for (const h of result.history) {
+      for (const e of h.evidence) map.set(e.chunk_id, { kind: 'evidence', evidence: e })
+      for (const ev of h.change_events) map.set(ev.event_id, { kind: 'event', event: ev })
+    }
+    const bench = result.procurement?.benchmark
+    if (bench && bench.n) map.set('bench:time_to_first_contract', { kind: 'row', id: 'bench:time_to_first_contract', row: bench as Record<string, unknown> })
+    for (const r of result.procurement?.precedents?.rows ?? []) map.set(`proc:${r.project_id}`, { kind: 'row', id: `proc:${r.project_id}`, row: r as Record<string, unknown> })
+    return map
+  }, [result])
+
+  const cite = useCallback((id: string) => setCitation(citables.get(id) ?? { kind: 'row', id, row: { note: 'This id is not in the returned evidence.' } }), [citables])
+  const closeDrawer = useCallback(() => setCitation(null), [])
+  const running = status === 'running'
+
   return (
-    <main>
-      <h1>Lessons Copilot</h1>
-      <p>Hello-world deployment: the backend streams five fake steps and one fake result.</p>
+    <main className={styles.main}>
+      <header className={styles.header}>
+        <h1>Lessons Copilot</h1>
+        <p className={styles.tagline}>What completed World Bank projects can tell you while you design a new one. Every finding cites its source.</p>
+      </header>
 
-      <form className={styles.form} onSubmit={handleSubmit}>
-        <label htmlFor="description">Describe the project you are designing</label>
-        <textarea
-          id="description"
-          className={styles.textarea}
-          value={description}
-          onChange={(changeEvent) => setDescription(changeEvent.target.value)}
-          placeholder={EXAMPLE}
+      <DescribeForm onSubmit={handleDescribe} busy={understanding_busy || running} />
+      {understandError ? (
+        <p role="alert" className={styles.error}>
+          Could not analyse the description: {understandError}
+        </p>
+      ) : null}
+
+      {understanding ? (
+        <FilterChips
+          filters={filters}
+          options={options}
+          inScope={understanding.in_scope}
+          reason={understanding.understanding?.reason}
+          unmatched={understanding.understanding?.unmatched}
+          suggested={understanding.suggested_related_projects ?? []}
+          related={related}
+          asOfDate={asOfDate}
+          onChange={setFilters}
+          onRelatedChange={setRelated}
+          onAsOfDateChange={setAsOfDate}
+          onRun={handleRun}
+          busy={running}
         />
-        <button type="submit" className={styles.button} disabled={status === 'running'}>
-          {status === 'running' ? 'Running…' : 'Find lessons'}
-        </button>
-      </form>
+      ) : null}
 
-      <section aria-live="polite">
-        <h2>Steps</h2>
-        <ol className={styles.steps}>
-          {events.map((step) => (
-            <li key={step.index} className={styles.step}>
-              {step.index}/{step.total} {step.step}
-              {step.note ? ` — ${step.note}` : ''}
-            </li>
-          ))}
-        </ol>
-        {error && (
-          <p role="alert" className={styles.error}>
-            {error}
-          </p>
-        )}
-      </section>
+      <StepList events={events} running={running} />
+      {error ? (
+        <p role="alert" className={styles.error}>
+          {error}
+        </p>
+      ) : null}
 
-      {result && (
-        <section>
-          <h2>Result</h2>
-          <pre className={styles.result}>{JSON.stringify(result, null, 2)}</pre>
-        </section>
-      )}
+      {result ? (
+        <div className={styles.results}>
+          {result.message ? <p className={`${styles.banner} ${styles[result.coverage]}`}>{result.message}</p> : null}
+          <Findings findings={result.findings} onCite={cite} />
+          <SimilarProjects projects={result.similar_projects} baseRates={result.base_rates} relaxed={result.relaxed} />
+          <HistoryTimeline history={result.history} onCiteEvent={cite} onCiteEvidence={cite} />
+          <ProcurementPanel procurement={result.procurement} onCite={cite} />
+          <HowMade output={result} />
+        </div>
+      ) : null}
+
+      <EvidenceDrawer item={citation} onClose={closeDrawer} />
     </main>
   )
 }

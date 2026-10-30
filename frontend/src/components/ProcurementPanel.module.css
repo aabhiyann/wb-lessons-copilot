@@ -1,0 +1,56 @@
+.wrap h2 {
+  font-size: 1.15rem;
+  margin: 0 0 0.4rem;
+}
+
+.wrap h3 {
+  font-size: 1rem;
+  margin: 0 0 0.3rem;
+}
+
+.block {
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  margin-bottom: 0.75rem;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.lead {
+  margin: 0;
+  font-size: 0.92rem;
+}
+
+.muted {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.warn {
+  color: var(--warn);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.chip {
+  font: inherit;
+  font-size: 0.78rem;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: inherit;
+  cursor: pointer;
+  justify-self: start;
+}
+
+.chart {
+  width: 100%;
+}

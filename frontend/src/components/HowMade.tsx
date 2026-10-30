@@ -1,0 +1,62 @@
+import type { AgentOutput } from '../types'
+import styles from './HowMade.module.css'
+
+type Props = { output: AgentOutput }
+
+/** "How this answer was made": filters, relaxation, counts, base rate, verification, model, prompts, trace. */
+export function HowMade({ output }: Props) {
+  const how = output.how_made ?? {}
+  const sides = (how.evidence_sides as Record<string, number> | undefined) ?? {}
+  const prompts = (how.prompt_versions as Record<string, string> | undefined) ?? {}
+  const traceId = output.trace_id
+  return (
+    <details className={styles.wrap}>
+      <summary>How this answer was made</summary>
+      <dl className={styles.grid}>
+        <dt>Coverage</dt>
+        <dd>
+          {output.coverage}
+          {output.message ? ` · ${output.message}` : ''}
+        </dd>
+        <dt>Filters used</dt>
+        <dd>
+          {Object.entries(output.filters)
+            .filter(([, v]) => v)
+            .map(([k, v]) => `${k} = ${v}`)
+            .join(', ') || 'none'}
+          {output.relaxed ? ' (relaxed once: country dropped)' : ''}
+        </dd>
+        <dt>As of</dt>
+        <dd>{String(how.as_of_date ?? 'today')}{how.exclude_project_id ? `, excluding ${how.exclude_project_id}` : ''}</dd>
+        <dt>Similar projects</dt>
+        <dd>
+          {output.similar_projects.length}; base rate {output.base_rates.n ? `${Math.round((output.base_rates.share_successful ?? 0) * 100)}% successful of ${output.base_rates.n}` : 'n/a'}
+        </dd>
+        <dt>Evidence</dt>
+        <dd>
+          {output.evidence.length} passages from {sides.projects_total ?? '?'} projects ({sides.projects_successful ?? 0} successful, {sides.projects_unsuccessful ?? 0} unsuccessful)
+          {output.thin_evidence ? ' · thin' : ''}
+        </dd>
+        <dt>Verification</dt>
+        <dd>
+          first draft {output.verification.first_draft_passed === null ? 'n/a' : output.verification.first_draft_passed ? 'passed' : 'failed'}; {output.verification.attempts} attempt(s);{' '}
+          {output.verification.dropped_findings} finding(s) dropped
+          {output.verification.problems.length ? ` · ${output.verification.problems.slice(0, 3).join('; ')}` : ''}
+        </dd>
+        <dt>Model</dt>
+        <dd>
+          {String(how.model ?? '')}; prompts understand {prompts.understand ?? '—'}, synthesize {prompts.synthesize ?? '—'}
+          {how.context_chars ? `; context ${Number(how.context_chars).toLocaleString()} chars` : ''}
+        </dd>
+        {Array.isArray(how.tool_errors) && how.tool_errors.length ? (
+          <>
+            <dt>Tool errors</dt>
+            <dd>{(how.tool_errors as string[]).join('; ')}</dd>
+          </>
+        ) : null}
+        <dt>Trace</dt>
+        <dd>{traceId ? <code>{traceId}</code> : 'not recorded'}</dd>
+      </dl>
+    </details>
+  )
+}
