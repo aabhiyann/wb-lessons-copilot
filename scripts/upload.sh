@@ -19,3 +19,6 @@ echo "Done. Listing:"
 databricks fs ls "$VOLUME/" --profile "$PROFILE"
 # upload reference/ too (03b reads it from the Volume)
 databricks fs cp -r reference "$VOLUME/reference/" --overwrite --profile "$PROFILE"
+# eval sets (06_eval reads them from the Volume)
+databricks fs cp eval/design_queries.jsonl "$VOLUME/eval/design_queries.jsonl" --overwrite --profile "$PROFILE"
+databricks fs cp eval/backtest.jsonl "$VOLUME/eval/backtest.jsonl" --overwrite --profile "$PROFILE"
