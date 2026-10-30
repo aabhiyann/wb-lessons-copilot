@@ -2,4 +2,5 @@
 # One project ID per line. See docs/DATA_SOURCES.md section 4b and D23 (3 to 4 projects).
 P176543   # Digital Nepal Acceleration: 4 ISRs, restructuring paper, cancelled Nov 2024 (demo case)
 P181456   # Samoa Finance Sector Resilience and Development: ISRs Feb 2025, Jan 2026, Oct 2026 (active)
-# TODO: 1 or 2 more, chosen with Abhiyan (Water/Agriculture or Digital; at least 3 ISRs; older template)
+P143036   # Nepal Rural Water Supply and Sanitation Improvement: 15 ISRs 2016-2021, older template, closed, rated MS (proposed Oct 30)
+P158364   # Nepal Rani Jamara Kulariya Irrigation Phase 2: 18 ISRs 2018-2025, newer template, closed, rated S (proposed Oct 30)

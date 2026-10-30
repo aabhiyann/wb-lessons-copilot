@@ -115,3 +115,17 @@ def test_dedupe_drops_review_lessons_that_repeat_ieg_rows():
 def test_estimate_tokens():
     assert ch.estimate_tokens("") == 1
     assert ch.estimate_tokens("a" * 400) == 100
+
+
+def test_history_documents_keep_only_narrative_sections():
+    isr = ("Key Dates\n" + PARAGRAPH + "\n\n" "Implementation Status and Key Decisions\n" + PARAGRAPH + "\n\n"
+           "Risks\n" + PARAGRAPH + "\n\n" "Results\n" + PARAGRAPH + "\n")
+    chunks = ch.chunk_history_document("D1", "isr", isr)
+    assert {c.section for c in chunks} == {"status", "risks"} and chunks[0].chunk_id == "isr:D1:0"
+    nco = ("I. PROJECT CONTEXT AND DEVELOPMENT OBJECTIVES\n" + PARAGRAPH + "\n\n"
+           "II. KEY FACTORS LEADING TO CANCELLATION\n" + PARAGRAPH + "\n\n"
+           "IV. LESSONS AND RECOMMENDATIONS\n" + PARAGRAPH + "\n\n" "A. TASK TEAM MEMBERS\n" + PARAGRAPH + "\n")
+    assert {c.section for c in ch.chunk_history_document("D2", "nco", nco)} == {"context", "key_factors", "lessons"}
+    paper = ("I. PROJECT STATUS AND RATIONALE FOR RESTRUCTURING\n" + PARAGRAPH + "\n\n"
+             "II. DESCRIPTION OF PROPOSED CHANGES\n" + PARAGRAPH + "\n\n" "IV. DETAILED CHANGE(S)\n" + PARAGRAPH + "\n")
+    assert {c.section for c in ch.chunk_history_document("D3", "restructuring", paper)} == {"rationale", "changes"}

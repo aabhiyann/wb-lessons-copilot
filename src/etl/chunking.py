@@ -269,3 +269,56 @@ def drop_duplicate_lesson_chunks(chunks: list[Chunk], lesson_texts: list[str],
         else:
             kept.append(chunk)
     return kept, dropped
+
+
+# ---------------------------------------------------------------------------------------------
+# 5. History documents (phase 03b): ISRs, restructuring papers, cancellation notes
+# ---------------------------------------------------------------------------------------------
+
+ISR_SECTIONS = (
+    ("key_dates", r"KEY DATES"),
+    ("status", r"IMPLEMENTATION STATUS AND KEY DECISIONS"),
+    ("risks", r"RISKS?"),
+    ("results", r"RESULTS"),
+    ("data", r"DATA"),
+)
+ISR_KEEP = ("status", "risks")                 # the narrative; the results block is indicator tables
+
+RESTRUCTURING_SECTIONS = (
+    ("front", r"BASIC DATA|OPERATION STATUS|TABLE OF CONTENTS"),
+    ("rationale", r"PROJECT STATUS AND RATIONALE FOR RESTRUCTURING"),
+    ("changes", r"DESCRIPTION OF PROPOSED CHANGES"),
+    ("tables", r"PROPOSED CHANGES|DETAILED CHANGE\(S\)|DETAILED CHANGES"),
+)
+RESTRUCTURING_KEEP = ("rationale", "changes")
+
+NCO_SECTIONS = (
+    ("data_sheet", r"DATA SHEET|BASIC DATA|RATINGS SUMMARY|ISR RATINGS"),
+    ("context", r"PROJECT CONTEXT AND DEVELOPMENT OBJECTIVES"),
+    ("key_factors", r"KEY FACTORS LEADING TO CANCELLATION"),
+    ("bank_performance", r"BANK PERFORMANCE"),
+    ("lessons", r"LESSONS AND RECOMMENDATIONS|LESSONS( LEARNED)?"),
+    ("annex", r"ANNEX(ES)?\b.*|TASK TEAM MEMBERS|STAFF TIME AND COST"),
+)
+NCO_KEEP = ("context", "key_factors", "bank_performance", "lessons")
+
+HISTORY_PROFILES = {
+    "isr": (ISR_SECTIONS, ISR_KEEP),
+    "restructuring": (RESTRUCTURING_SECTIONS, RESTRUCTURING_KEEP),
+    "nco": (NCO_SECTIONS, NCO_KEEP),
+}
+
+
+def chunk_history_document(doc_id: str, source_type: str, text: str, *, target_tokens: int = TARGET_TOKENS,
+                           max_tokens: int = MAX_TOKENS) -> list[Chunk]:
+    """Same pipeline as chunk_document for ISR / restructuring / cancellation-note text. ISR pages are
+    separated by form feeds, which clean_text keeps as paragraph breaks."""
+    patterns, keep = HISTORY_PROFILES[source_type]
+    chunks: list[Chunk] = []
+    for section in split_sections(clean_text(text.replace("\f", "\n\n")), patterns):
+        if section.key not in keep:
+            continue
+        for piece in chunk_text(section.text, target_tokens, max_tokens):
+            n = len(chunks)
+            chunks.append(Chunk(f"{source_type}:{doc_id}:{n}", section.key, piece, estimate_tokens(piece), n))
+    return chunks
