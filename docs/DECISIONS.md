@@ -140,3 +140,21 @@ This file is the answer to "why did you do it this way?" Add to it as you build.
 - **Projects API duplicates:** paging a live index at rows=500 returned 160 project IDs twice across page boundaries (22,729 reported, 22,569 unique). The first copy is kept and the count is in the manifest.
 - **Restructuring papers** are filed under docty `Project Paper` with "Restructuring" in the title; the history script keeps only those Project Papers.
 - **Lessons file normalization** only renames columns to snake_case and writes fiscal years as integers; no cell content changes (`scripts/inspect_lessons.py`).
+
+## D30. Lesson splitting: split only on enumerators that run in sequence
+- **Problem:** the IEG lessons file has one row per evaluation with every lesson in one cell and no line breaks. Of 9,026 non-empty cells, about 1,770 enumerate lessons as "(1) ... (2) ...", "(i) ... (ii) ...", "1. ... 2. ...", "Lesson 1 ..." or bullets; the rest are prose paragraphs, often with sentences run together ("achieved.Using").
+- **Decision:** `src/etl/clean.py::split_lessons` tries each marker pattern and accepts the first whose markers appear at least twice **in sequence** (1, 2, 3 or i, ii, iii) with every part at least 40 characters. Intro text before the first marker ("The ICR Review selected the following lessons:") is dropped unless it is 200+ characters. Anything else stays one lesson. Text is never edited. Result on the Oct 2 2026 file: 13,388 lessons from 9,026 cells (median 730 characters).
+- **Alternatives:** split on sentences (destroys multi-sentence lessons and the run-together text has no reliable sentence boundaries); ask an LLM to split (9,000 calls, non-deterministic, and the backtest needs stable lesson IDs).
+- **Tradeoff:** 7,255 cells stay as one chunk each, some holding several lessons; retrieval still works at paragraph grain, and phase 03 chunking caps their size.
+
+## D31. `successful` = outcome score >= 4 (Moderately Satisfactory or better)
+- **Why:** IEG itself reports "satisfactory range" outcomes as MS or better; it is the line the Bank uses in its own scorecards, so the contrast in D7 matches how readers already think. `Not Rated` keeps a NULL score and NULL `successful` rather than being dropped.
+- **Alternative:** Satisfactory or better (score >= 5). Stricter, but it would call 3,156 Moderately Satisfactory projects failures, which no TTL would accept. The threshold is one constant (`SUCCESS_THRESHOLD`), so the eval in phase 06 can test the other line.
+
+## D32. Country handling and multi-country projects
+- `silver_projects.country_iso2` is the first code in the Projects API's `countrycode` list and `is_multi_country` flags lists with more than one (none observed in the Oct 30 download: regional projects carry a single regional code and region "Africa" or "Other"). Ratings and lessons get `country_iso2` by joining `silver_projects` on project ID, not by matching country names (the names differ across files: "Viet Nam", "Somalia, Federal Republic of", "Taiwan, China").
+- **Alternative:** a hand-written name-to-ISO table. More work and a new error source; the project ID is already a perfect key.
+
+## D33. Two bronze tables beyond the ARCHITECTURE list
+- `bronze_contracts` and `bronze_history_documents` follow the same pattern as the four listed bronze tables and feed `silver_contracts` and (phase 03b) `silver_isr_reports`. They are not yet in `docs/ARCHITECTURE.md` "Naming"; Abhiyan to confirm adding one line there.
+- Ratings: DS00053 holds 12,641 rows for 12,640 project IDs; `silver_ratings` keeps the later `evaluation_fy` for the one duplicate.

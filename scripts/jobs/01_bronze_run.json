@@ -1,0 +1,20 @@
+{
+  "run_name": "wb-lessons 01_bronze (one-time, serverless)",
+  "timeout_seconds": 3600,
+  "tasks": [
+    {
+      "task_key": "01_bronze",
+      "environment_key": "default",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/<your-email>/wb-lessons-copilot/notebooks/01_bronze",
+        "source": "WORKSPACE"
+      }
+    }
+  ],
+  "environments": [
+    {
+      "environment_key": "default",
+      "spec": {"environment_version": "4", "dependencies": []}
+    }
+  ]
+}

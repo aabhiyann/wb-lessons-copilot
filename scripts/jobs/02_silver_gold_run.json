@@ -1,0 +1,20 @@
+{
+  "run_name": "wb-lessons 02_silver_gold (one-time, serverless)",
+  "timeout_seconds": 3600,
+  "tasks": [
+    {
+      "task_key": "02_silver_gold",
+      "environment_key": "default",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/<your-email>/wb-lessons-copilot/notebooks/02_silver_gold",
+        "source": "WORKSPACE"
+      }
+    }
+  ],
+  "environments": [
+    {
+      "environment_key": "default",
+      "spec": {"environment_version": "4", "dependencies": []}
+    }
+  ]
+}
