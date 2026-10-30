@@ -1,0 +1,107 @@
+# Decision log
+
+Every meaningful choice goes here: what, why, what else was considered, and the tradeoff.
+This file is the answer to "why did you do it this way?" Add to it as you build. Open decisions are marked **OPEN**.
+
+---
+
+## D1. Build a design-time Lessons Copilot (not a general chatbot)
+- **Why:** IEG documents that lessons are found by chance and rarely reused. A general project chatbot would duplicate Knowledge 360, which the Bank already runs on Databricks.
+- **Alternatives:** portfolio risk map from status reports (no public ratings data for active projects, so PDF extraction risk); completion-report evidence checker (narrower user, overlaps IEG pilots); general chatbot (duplicate).
+- **Tradeoff:** overlaps IEG's Lessons Explorer pilot. Answer: this one is rating-aware, design-time, and evaluated.
+- **Say it as:** "I picked the problem IEG has documented most clearly, and I designed it to fit the stack the Bank already uses."
+
+## D2. Code-first agent, not a no-code assistant
+- **Why:** Knowledge Assistant isn't available on Free Edition, and the current Databricks docs list it (and Supervisor Agent) as legacy, recommending the Agent Bricks CLI for code-based agents. Code also makes every design choice visible: routing, prompts, tools, the verify loop.
+- **Alternatives:** Genie Agent with files attached (no code, Beta, throttled on Free Edition).
+- **Tradeoff:** more build time; in return, full MLflow evaluation and tracing.
+
+## D3. Download data on the laptop, upload to a Volume
+- **Why:** Free Edition limits outbound internet to trusted domains; World Bank hosts aren't confirmed. Downloading locally with a manifest is reliable and reproducible.
+- **Alternative:** notebooks call the APIs directly in a scheduled job. **OPEN:** preflight checks whether this works; if it does, move ingestion into a Lakeflow Job.
+
+## D4. One `knowledge_chunks` table and one AI Search index
+- **Why:** Free Edition allows one AI Search endpoint; one index with `source_type` and metadata filters is simplest and searches lessons and report text together.
+- **Alternative:** separate indexes per source. More flexible ranking, more quota.
+
+## D5. LangGraph state graph with two bounded loops
+- **Why:** the workflow has a known order, so fixed nodes are predictable and testable. The model on Free Edition may be a smaller open model. Loops exist only where they help: relax filters at most once if there are fewer than 5 close matches; synthesize at most twice (one retry) if verification fails.
+- **Alternative:** free ReAct tool loop. More flexible, harder to test, more failure modes with smaller models.
+- **Say it as:** "Graph for the parts I know, loop only where flexibility pays."
+
+## D6. Structured filtering before retrieval (SQL first, then search)
+- **Why:** "similar project" is best defined by structure: same Global Practice, region, instrument, closed and rated. Filtering first keeps the context small and relevant, and lets the agent report base rates.
+- **Alternative:** pure semantic search over all text. Simpler, but mixes sectors and can't contrast outcomes.
+
+## D7. Contrast successful vs unsuccessful projects
+- **Why:** a flat list of lessons is generic. Splitting evidence by IEG outcome lets the agent say what the successful projects did differently. That's the insight a TTL actually needs.
+- **Tradeoff:** needs enough rated projects on both sides; the thin-evidence rule handles small samples.
+
+## D8. Hybrid search
+- **Why:** country names, acronyms (PIU, O&M, IDA) and sector terms match better with keywords; meaning matches better with embeddings. Hybrid gets both.
+
+## D9. Evaluation = citation check + judges + leakage-free backtest + ablation
+- **Why:** "how do you know it works" needs numbers. The backtest only allows lessons that existed before the target project's evaluation, so it can't cheat. The ablation shows each design choice earns its place.
+- **Rule:** report real numbers only, including weak ones.
+
+## D10. React + TypeScript front end on Databricks Apps, served by FastAPI
+- **Why:** shows frontend skill; streaming step events makes the agent's work visible in the demo; one app slot.
+- **Alternative:** Streamlit (faster, less to show).
+
+## D11. Scope completion-document text to Digital Development, Water and Agriculture GPs, FY2015+ evaluations
+- **Why:** keeps embedding and indexing inside Free Edition quotas, and supports the Nepal digital demo (D16). Lessons and ratings are loaded in full because they're small. If preflight shows more than about 1,500 documents, keep Digital Development and one other.
+
+## D12. **OPEN:** Which LLM
+- Decide in preflight from what responds on Free Edition. Need: structured JSON output, context window ≥ 32k. Record the endpoint name, why, and a latency sample.
+
+## D13. Run the LangGraph agent inside the FastAPI app (not the Agent Bricks CLI)
+- **Why:** the Agent Bricks CLI is Beta, deploys to a separate target (Agent Runtime), and its `doctor` command only inspects local files, so it can't confirm Free Edition support before we commit days to it. One app keeps deployment simple and uses one of the three app slots.
+- **Alternative:** scaffold and deploy with the Agent Bricks CLI. This is the production path to mention in the demo.
+- **Tradeoff:** less "Databricks-native" serving; same graph code either way.
+
+## D14. Leakage control lives in the tools, not after the fact
+- **Why:** every tool takes `as_of_fy` and `exclude_project_id`, so the backtest can't see the target project or anything evaluated after it. Filtering at the source is the only way to be sure nothing leaks into the context.
+- **Alternative:** filter results after retrieval. Easy to get wrong, and leaked chunks can still affect ranking.
+
+## D15. Report the first-draft citation pass rate, not the final one
+- **Why:** verify removes failing claims, so the final answer always passes. The honest metrics are how often the first draft passed and how many findings were dropped.
+
+## D16. Merge: lessons (completed projects) + implementation history (predecessor ISRs)
+- **Why:** OpsChat already answers lessons questions for implementation units, so lessons alone overlap. Adding the predecessor's implementation history over time (when ratings changed and why) is something a design team needs and the public tools don't show together. The Nepal case (P176543 cancelled, P511767 approved in 2026 as its rework) is a real, checkable demo.
+- **Alternatives:** lessons only (lower risk, weaker differentiation); ISR timeline as the whole project (ProjectLens; highest extraction risk with 5 days left).
+- **Tradeoff:** about one extra day; ISR extraction is the riskiest piece, so it's scoped to about 8 to 10 projects and gated (D17).
+
+## D17. ISR extraction is small, validated and gated
+- **Why:** templates vary and automated extraction is unproven. A small schema (5 ratings plus date and sequence), validated against hand-verified reports and a self-consistency check, gives numbers we can defend.
+- **Gate (Sunday night):** if extraction can't match the hand-verified reports on the main ratings, the history tab shows only hand-verified reference data, clearly labeled as such, and the README says why.
+
+## D18. Change detection is deterministic code, not the LLM
+- **Why:** "did the rating change" has an exact answer. Code is testable and can't hallucinate. The LLM only explains changes using cited passages.
+- **Fixes over the other agent's prototype:** normalize values to enums before comparing; detect fields that appear or disappear (instead of ignoring them or reporting `None → X` as a rating change); cite the ratings-block page for overall ratings and the risk-table page for risk categories.
+
+## D19. Every finding is labeled observed / documented / interpretation
+- **Why:** a rating falling and then a restructuring doesn't prove why. Labeling keeps facts, stated reasons and the agent's synthesis apart, so a reader knows what to trust. Verify checks observed findings against the data exactly.
+
+## D20. As-of dates on everything
+- **Why:** asking "what was known when this project was designed" must not pull in later documents. Every chunk and observation has a date, and the tools filter at the source (extends D14 from fiscal years to dates).
+
+## D21. Procurement lens: descriptive benchmarks, not predictions
+- **Why:** the Z2one reference brief centers on procurement, and the public Contract Awards data (DS00005) joins cleanly on project ID. Showing how similar projects procured and how long it took to sign a first contract is useful at design time and checkable.
+- **Method:** time-to-first-contract restricted to projects approved since FY2020 because the data starts then (left truncation). As-of aware. Competing-risks treatment in D25.
+- **Not built:** tender-duration, amendment or re-bid prediction. The public data has no tender start dates, bid counts or re-bid flags linked to contracts. Designed in the proposal instead.
+- **Say it as:** "I built what the data can honestly support, and designed the rest with the data it would need."
+
+## D22. Write a technical proposal mapped to the reference brief
+- **Confirmed:** the Z2one contact said the team expects both a working demo and a written proposal.
+- **Why:** the reference brief asks for a proposal across four modules with a 100-point rubric. A proposal marking each part Built / Prototype / Proposed covers the whole rubric without pretending everything was built.
+
+## D23. Shrink ISR history to 3 or 4 projects
+- **Why:** makes room for the procurement lens and the proposal. Still at least 8 hand-checked ISRs for the accuracy measurement.
+
+## D24. Point-in-time ratings (closes a leakage gap found in review)
+- **Problem:** a 2019 document could be retrieved with an outcome rating IEG only assigned in 2023. Filtering documents by date isn't enough if their metadata comes from the future.
+- **Fix:** chunks carry `rating_evaluation_fy`; every tool masks outcome fields to "unknown" when the rating was assigned on or after the as-of year. The same rule applies to project status and procurement data (only contracts signed before the as-of date). A test in phase 06 checks no backtest context contains a future rating.
+
+## D25. Time-to-first-contract uses competing risks, not plain Kaplan-Meier (supersedes part of D21)
+- **Problem (found in review):** a project closed or cancelled with no contract can never get one. Treating it as censored overstates how many projects eventually contract.
+- **Fix:** three outcomes (signed; closed/cancelled with none; still active), Aalen-Johansen cumulative incidence, counts shown for each group. No benchmark by procurement method, since method is a contract attribute; show the method mix descriptively instead.

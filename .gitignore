@@ -1,0 +1,13 @@
+# local data and secrets
+data/
+.env
+*.env
+# python
+__pycache__/
+.venv/
+.pytest_cache/
+# node
+node_modules/
+src/app/static/.vite/
+# databricks
+.databricks/

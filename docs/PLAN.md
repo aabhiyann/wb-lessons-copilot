@@ -1,0 +1,52 @@
+# Build plan (demo-ready Thursday, November 5)
+
+Each day ends with a **checkpoint**: you explain what was built and why, out loud or in writing,
+without looking at the code. If you can't, that part isn't done yet. Prompts live in `prompts/`.
+
+| Day | Goal | Prompts | Checkpoint (you can explain...) |
+|---|---|---|---|
+| **Fri Oct 30** | Send the email. **Milestone 0:** CLI authenticated, a model endpoint answering, a World Bank API call working, a SQL query running, and the hello-world app deployed. Download the IEG lessons file. Confirm the 4 Nepal ISR ratings by hand. | 00, 07 step 0, start 01 | which model, whether notebooks can reach the APIs, which AI Functions work, and why each matters |
+| **Sat Oct 31** | All data downloaded and uploaded (including ISRs for the history projects). Bronze, silver, gold tables. Evening: proposal skeleton (08b part 1: headings, Built/Prototype/Proposed markers, and the Proposed sections, which don't depend on results). | 01, 02, 08b part 1 | the medallion layers, cleaning rules, how tables join |
+| **Sun Nov 1** | Chunking and the AI Search index, then ISR extraction + validation + change events (**gate tonight**, D17). | 03, 03b | the extraction schema, how you know it's accurate, why change detection is code |
+| **Mon Nov 2** | SQL tools (including procurement profile and the time-to-contract benchmark) and the agent graph (history and procurement nodes) with tracing. | 04, 05 | each node, stop conditions, verify loop, censoring in the benchmark, observed vs documented vs interpretation |
+| **Tue Nov 3** | Evaluation (backtest, ablation, extraction accuracy, temporal check). App: React UI on the real agent. | 06, 07 | what the eval numbers mean; how a request flows browser to model and back |
+| **Wed Nov 4** | Finish the proposal: fill Built sections with real numbers from eval, rubric self-check, export to PDF (morning). Polish, README, demo script (Nepal digital case), practice run. | 08b, 08 | each module of the proposal: what's built, what's designed, and why |
+| **Thu Nov 5** | Redeploy the app in the morning (24-hour auto-stop). Rehearse. Email the reviewer that it's ready, with the proposal PDF attached and the repo link. | | |
+
+Deliverables (confirmed with the Z2one contact): **a working demo and a written technical proposal.**
+
+This is tight. If you're more than half a day behind at any checkpoint, use the cut list instead of
+pushing the date.
+
+## Protected core (the minimum demo; build this first, protect it above everything else)
+1. A user describes a proposed World Bank project.
+2. The agent finds comparable historical projects (SQL over real IEG ratings and project data).
+3. It retrieves relevant lessons and completion-report evidence from Databricks.
+4. The app shows procurement precedents and evidence-backed findings.
+5. The user can inspect citations and the agent's trace.
+6. The evaluation report shows what was tested and what failed.
+
+The Nepal predecessor-history timeline is the main add-on, shown only if it passes its extraction gate (D17).
+
+## Rules for every phase
+- Read `docs/DECISIONS.md` before starting; add new decisions at the end.
+- Real numbers only. If something wasn't measured, it isn't in the README.
+- Commit after each working step with a clear message.
+
+## Cut list (in this order, if behind)
+1. Optional Genie Agent / AI/BI dashboard.
+2. The LLM support check in verify (keep the deterministic citation check).
+3. Map in React (keep the table).
+4. ISR history beyond the Nepal and Samoa projects (keep those two).
+5. Shrink completion-document text to ICR Review "Lessons" sections only.
+6. Halve the hand-written eval set (keep the backtest).
+Never cut: the citation check, the backtest, extraction accuracy on the reference ISRs, the trace panel, the technical proposal.
+
+## Demo-day checklist
+- [ ] App redeployed the same morning and opened once to warm it up
+- [ ] Nepal Digital Transformation query with as-of 2025 and related project P176543 works end to end
+- [ ] One agriculture or water query that works, and one that triggers "evidence thin"
+- [ ] Eval results table open in a tab
+- [ ] One MLflow trace open to walk through
+- [ ] DECISIONS.md open for "why" questions
+- [ ] Backup: screen recording of a full run in case the workspace is slow

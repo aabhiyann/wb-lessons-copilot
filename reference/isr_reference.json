@@ -1,0 +1,99 @@
+{
+  "dataset_name": "ISR reference set (hand-entered)",
+  "as_of": "2026-10-30",
+  "status": "UNVERIFIED: hand-entered by another research agent from the published PDFs. Abhiyan must confirm every value and page against the PDF, then add the Samoa ISRs and at least 6 more. Set \"verified_by\" on each record once checked.",
+  "records": [
+    {
+      "project_id": "P176543",
+      "project_name": "Digital Nepal Acceleration",
+      "country": "Nepal",
+      "report_type": "Implementation Status and Results Report",
+      "report_date": "2022-09-21",
+      "sequence_number": 1,
+      "report_number": "ISR52926",
+      "source_url": "https://documents1.worldbank.org/curated/en/099210009212219437/pdf/P1765430c0d0690460b601041fe99ec2dc4.pdf",
+      "source_page_rating": 1,
+      "source_page_risk_category": 2,
+      "source_page_narrative": 1,
+      "observations": {
+        "pdo_progress": "Satisfactory",
+        "implementation_progress": "Satisfactory",
+        "overall_risk": "Substantial",
+        "political_governance_risk": "Substantial",
+        "sector_strategy_risk": "Moderate"
+      },
+      "human_verified_note": "Preparatory work and legal-agreement steps were reported as proceeding well; project not yet effective on report date.",
+      "verification": "human-reviewed from published PDF pages; not model-extracted",
+      "verified_by": null
+    },
+    {
+      "project_id": "P176543",
+      "project_name": "Digital Nepal Acceleration",
+      "country": "Nepal",
+      "report_type": "Implementation Status and Results Report",
+      "report_date": "2023-04-24",
+      "sequence_number": 2,
+      "report_number": "ISR55701",
+      "source_url": "https://documents1.worldbank.org/curated/en/099042423233583592/pdf/P176543062e16f0ab0915301460db5ae331.pdf",
+      "source_page_rating": 1,
+      "source_page_risk_category": 2,
+      "source_page_narrative": 1,
+      "observations": {
+        "pdo_progress": "Satisfactory",
+        "implementation_progress": "Moderately Satisfactory",
+        "overall_risk": "Substantial",
+        "political_governance_risk": "High",
+        "sector_strategy_risk": "Moderate"
+      },
+      "human_verified_note": "Delayed legal-agreement effectiveness steps slowed initial implementation.",
+      "verification": "human-reviewed from published PDF pages; not model-extracted",
+      "verified_by": null
+    },
+    {
+      "project_id": "P176543",
+      "project_name": "Digital Nepal Acceleration",
+      "country": "Nepal",
+      "report_type": "Implementation Status and Results Report",
+      "report_date": "2023-08-28",
+      "sequence_number": 3,
+      "report_number": "ISR57460",
+      "source_url": "https://documents.worldbank.org/curated/en/099082823074018539/pdf/P1765430dbc4aa09a081fe0eb93e3e57d6b.pdf",
+      "source_page_rating": 1,
+      "source_page_risk_category": 2,
+      "source_page_narrative": 1,
+      "observations": {
+        "pdo_progress": "Unsatisfactory",
+        "implementation_progress": "Unsatisfactory",
+        "overall_risk": "Substantial",
+        "political_governance_risk": "High",
+        "sector_strategy_risk": "Substantial"
+      },
+      "human_verified_note": "No implementation progress; project-management actions and consultancies behind schedule.",
+      "verification": "human-reviewed from published PDF pages; not model-extracted",
+      "verified_by": null
+    },
+    {
+      "project_id": "P176543",
+      "project_name": "Digital Nepal Acceleration",
+      "country": "Nepal",
+      "report_type": "Implementation Status and Results Report",
+      "report_date": "2024-03-05",
+      "sequence_number": 4,
+      "report_number": "ISR60040",
+      "source_url": "https://documents1.worldbank.org/curated/en/099030524115025656/pdf/P1765431a98d100d41a5501f194a02e0b54.pdf",
+      "source_page_rating": 1,
+      "source_page_risk_category": 2,
+      "source_page_narrative": 1,
+      "observations": {
+        "pdo_progress": "Unsatisfactory",
+        "implementation_progress": "Unsatisfactory",
+        "overall_risk": "Substantial",
+        "political_governance_risk": "High",
+        "sector_strategy_risk": "Substantial"
+      },
+      "human_verified_note": "No implementation progress, per the ISR; management actions and consultancies incomplete.",
+      "verification": "human-reviewed from published PDF pages; not model-extracted",
+      "verified_by": null
+    }
+  ]
+}
