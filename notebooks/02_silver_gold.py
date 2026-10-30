@@ -320,7 +320,7 @@ REPORT["dq"]["contracts_unparsed_signing_dates"] = unparsed_dates
 c = spark.table("silver_contracts")
 category_pivot = (c.groupBy("project_id").pivot("procurement_category",
                    ["Consultant Services", "Goods", "Works", "Non-consulting Services"])
-                   .agg(F.count("*").alias("count"), F.sum("amount_usd").alias("amount_usd")))
+                   .agg(F.count(F.lit(1)).alias("count"), F.sum("amount_usd").alias("amount_usd")))  # count("*") is rejected inside pivot
 # pivot names columns like "Consultant Services_count": make them SQL-friendly
 for column in category_pivot.columns:
     if column != "project_id":

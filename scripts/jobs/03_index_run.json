@@ -1,0 +1,21 @@
+{
+  "run_name": "wb-lessons 03_index (one-time, serverless)",
+  "timeout_seconds": 7200,
+  "tasks": [
+    {
+      "task_key": "03_index",
+      "environment_key": "default",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/<your-email>/wb-lessons-copilot/notebooks/03_index",
+        "source": "WORKSPACE",
+        "base_parameters": {"create_index": "false"}
+      }
+    }
+  ],
+  "environments": [
+    {
+      "environment_key": "default",
+      "spec": {"environment_version": "4", "dependencies": ["databricks-ai-search"]}
+    }
+  ]
+}
