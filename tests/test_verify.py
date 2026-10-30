@@ -1,0 +1,60 @@
+"""Deterministic verify checks (src/agent/verify.py)."""
+
+from datetime import date
+
+from src.agent.verify import Context, verify_draft
+
+EVIDENCE = {
+    "icrr:1:0": {"chunk_id": "icrr:1:0", "project_id": "P000001", "doc_date": "2019-05-01", "text": "Tariffs covered O&M."},
+    "lesson:L2:0": {"chunk_id": "lesson:L2:0", "project_id": "P000002", "doc_date": None, "text": "The PIU was weak."},
+    "isr:9:0": {"chunk_id": "isr:9:0", "project_id": "P176543", "doc_date": "2024-03-05", "text": "No progress."},
+}
+EVENTS = {"ev:1": {"event_id": "ev:1", "project_id": "P176543", "field": "pdo_progress", "previous_value": "Satisfactory",
+                   "current_value": "Unsatisfactory", "current_date": "2023-08-28"}}
+BENCH = {"bench:water": {"row_id": "bench:water", "n": 41, "by_horizon": {"6m": 0.42, "12m": 0.7}}}
+CONTEXT = Context(evidence=EVIDENCE, change_events=EVENTS, benchmark_rows=BENCH,
+                  project_outcomes={"P000001": "Satisfactory", "P000002": "Unsatisfactory", "P000003": None},
+                  base_rates={"n": 41, "share_successful": 0.68}, as_of_date=date(2023, 12, 31))
+
+
+def test_clean_draft_passes():
+    findings = [
+        {"type": "recurring_lesson", "basis": "documented", "text": "Tariffs that cover O&M kept schemes running (P000001).", "citations": ["icrr:1:0"]},
+        {"type": "predecessor_history", "basis": "observed", "text": "P176543's PDO progress fell from Satisfactory to Unsatisfactory.", "citations": ["ev:1"]},
+        {"type": "procurement", "basis": "observed", "text": "42% of 41 comparable projects had signed a first contract within 6 months.", "citations": ["bench:water"]},
+    ]
+    problems, failing = verify_draft(findings, CONTEXT)
+    assert problems == [] and failing == []
+
+
+def test_missing_and_unknown_citations_fail():
+    findings = [
+        {"type": "risk", "basis": "interpretation", "text": "Risky.", "citations": []},
+        {"type": "risk", "basis": "documented", "text": "Risky.", "citations": ["icrr:does-not-exist"]},
+    ]
+    problems, failing = verify_draft(findings, CONTEXT)
+    assert failing == [0, 1]
+    assert "no citations" in problems[0] and "not in the evidence" in problems[1]
+
+
+def test_citation_dated_after_as_of_date_fails():
+    findings = [{"type": "predecessor_history", "basis": "documented", "text": "No progress by 2024.", "citations": ["isr:9:0"]}]
+    problems, failing = verify_draft(findings, CONTEXT)
+    assert failing == [0] and "after the as-of date" in problems[0]
+
+
+def test_observed_finding_must_match_data():
+    findings = [{"type": "success_factor", "basis": "observed", "text": "73% of comparable projects were successful.", "citations": ["bench:water"]}]
+    problems, failing = verify_draft(findings, CONTEXT)
+    assert failing == [0] and "not in the data" in problems[0]
+    findings = [{"type": "success_factor", "basis": "observed", "text": "68% of 41 comparable projects were successful.", "citations": ["bench:water"]}]
+    assert verify_draft(findings, CONTEXT) == ([], [])
+
+
+def test_rating_claims_about_projects_are_checked():
+    wrong = [{"type": "success_factor", "basis": "documented", "text": "P000001 was rated Unsatisfactory because tariffs failed.", "citations": ["icrr:1:0"]}]
+    problems, failing = verify_draft(wrong, CONTEXT)
+    assert failing == [0] and "data says Satisfactory" in problems[0]
+    unknown = [{"type": "success_factor", "basis": "documented", "text": "P000003 was rated Satisfactory.", "citations": ["icrr:1:0"]}]
+    problems, failing = verify_draft(unknown, CONTEXT)
+    assert failing == [0] and "unknown as of the as-of date" in problems[0]

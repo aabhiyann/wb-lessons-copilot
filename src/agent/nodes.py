@@ -1,0 +1,365 @@
+"""Graph nodes (phase 05). One function per node; each returns a partial state update that includes one
+or more `events` ({"step", "status", "detail"}) which the SSE stream shows as they happen.
+
+All I/O goes through a `Toolbox` (SQL runner, search index, LLM, filter values) so the graph can run with
+fakes in tests. Loop numbers come from docs/ARCHITECTURE.md and are constants here.
+"""
+
+from __future__ import annotations
+
+import logging
+from dataclasses import dataclass
+from datetime import date
+from typing import Any
+
+from src.agent import tools
+from src.agent.filters import FilterValues, normalize_filters
+from src.agent.llm import Llm, load_prompt, schema_hint
+from src.agent.schemas import Draft, Finding, State, Understanding
+from src.agent.verify import Context, verify_draft
+from src.etl.clean import fiscal_year
+
+log = logging.getLogger("agent.nodes")
+
+MIN_CLOSE_MATCHES = 5          # fewer than this -> relax once (drop country)
+MIN_PROJECTS_WITH_EVIDENCE = 2  # fewer -> thin evidence, stop early
+MIN_PROJECTS_PER_SIDE = 2       # fewer on a side -> no contrast
+MAX_SYNTHESIZE_ATTEMPTS = 2
+SIMILAR_MAX_ROWS = 25
+EVIDENCE_PER_SIDE = 6
+HISTORY_EVIDENCE_K = 6
+RELAX_DROPS = ("country_iso2",)
+
+
+@dataclass
+class Toolbox:
+    runner: tools.SqlRunner
+    index: tools.EvidenceIndex
+    llm: Llm
+    filter_values: FilterValues
+    today: date | None = None
+
+
+def event(step: str, status: str, detail: str = "", **extra) -> dict:
+    return {"step": step, "status": status, "detail": detail, **extra}
+
+
+def _as_of(state: State) -> tuple[date | None, int | None]:
+    as_of_date = state.get("as_of_date")
+    return as_of_date, state.get("as_of_fy") or (fiscal_year(as_of_date) if as_of_date else None)
+
+
+# ---------------------------------------------------------------------------------------------
+
+def understand(state: State, box: Toolbox) -> dict:
+    version, template = load_prompt("understand")
+    values = box.filter_values
+    system = (template.replace("{{global_practices}}", ", ".join(values.allowed("global_practice")))
+                      .replace("{{regions}}", ", ".join(values.allowed("region")))
+                      .replace("{{instruments}}", ", ".join(values.allowed("instrument"))))
+    user = f"Description:\n<<<\n{state['description']}\n>>>\nSchema: {schema_hint(Understanding)}"
+    try:
+        parsed, call = box.llm.json(Understanding, system, user)
+    except Exception as error:  # noqa: BLE001
+        return {"in_scope": False, "understanding": {"error": str(error)},
+                "events": [event("understand", "error", f"model call failed: {error}")]}
+    normalized = normalize_filters(parsed.filters.model_dump(), values)
+    in_scope = parsed.in_scope and normalized.in_scope
+    detail = (f"{'in scope' if in_scope else 'out of scope'}: {normalized.filters}"
+              + (f"; unmatched {normalized.unmatched}" if normalized.unmatched else "")
+              + (f"; related {parsed.related_project_ids}" if parsed.related_project_ids else ""))
+    related = list(dict.fromkeys(list(state.get("related_project_ids") or []) + parsed.related_project_ids))
+    return {"filters": normalized.filters, "in_scope": in_scope, "related_project_ids": related,
+            "understanding": {**parsed.model_dump(), "unmatched": normalized.unmatched, "prompt_version": version,
+                              "llm_seconds": round(call.seconds, 2)},
+            "events": [event("understand", "done", detail, filters=normalized.filters)]}
+
+
+def find_similar(state: State, box: Toolbox) -> dict:
+    filters = dict(state.get("filters") or {})
+    as_of_date, as_of_fy = _as_of(state)
+    result = tools.find_similar_projects(box.runner, filters.get("global_practice"), filters.get("region"),
+                                         filters.get("country_iso2"), filters.get("instrument"), SIMILAR_MAX_ROWS,
+                                         as_of_fy, state.get("exclude_project_id"))
+    if not result.ok:
+        return {"similar_projects": [], "tool_errors": (state.get("tool_errors") or []) + [f"find_similar: {result.error}"],
+                "events": [event("find_similar", "error", result.error)]}
+    rows = result.rows
+    n_close = result.data["n_close"]
+    update: dict[str, Any] = {"similar_projects": rows}
+    relax = n_close < MIN_CLOSE_MATCHES and not state.get("relaxed") and any(filters.get(k) for k in RELAX_DROPS)
+    if relax:
+        for key in RELAX_DROPS:
+            filters.pop(key, None)
+        update.update({"relaxed": True, "filters": filters})
+        detail = f"{len(rows)} projects, {n_close} close matches (< {MIN_CLOSE_MATCHES}): relaxing once, dropping country"
+    else:
+        detail = f"{len(rows)} similar projects, {n_close} close matches" + (" (after relaxing)" if state.get("relaxed") else "")
+    breakdown = tools.rating_breakdown(box.runner, filters.get("global_practice"), filters.get("region"), as_of_fy,
+                                       state.get("exclude_project_id"))
+    if breakdown.ok:
+        by_scope = breakdown.data["by_scope"]
+        scoped = by_scope.get(filters.get("region")) or by_scope.get("ALL") or {}
+        update["base_rates"] = {"scope": filters.get("region") if filters.get("region") in by_scope else "ALL",
+                                "n": _int(scoped.get("n")), "n_successful": _int(scoped.get("n_successful")),
+                                "share_successful": _float(scoped.get("share_successful")), "all": by_scope}
+    else:
+        update["tool_errors"] = (state.get("tool_errors") or []) + [f"rating_breakdown: {breakdown.error}"]
+    update["events"] = [event("find_similar", "relaxing" if relax else "done", detail, n=len(rows), n_close=n_close)]
+    return update
+
+
+def procurement(state: State, box: Toolbox) -> dict:
+    as_of_date, _ = _as_of(state)
+    filters = state.get("filters") or {}
+    project_ids = [p["project_id"] for p in state.get("similar_projects") or []]
+    profile = tools.procurement_profile(box.runner, project_ids, as_of_date)
+    bench = tools.time_to_contract_benchmark(box.runner, filters.get("global_practice"), filters.get("region"), as_of_date)
+    errors = [f"procurement_profile: {profile.error}"] if not profile.ok else []
+    errors += [f"time_to_contract_benchmark: {bench.error}"] if not bench.ok else []
+    data = {"precedents": {"rows": profile.rows, **{k: v for k, v in profile.data.items()}} if profile.ok else {},
+            "benchmark": bench.data if bench.ok else {}, "errors": errors}
+    if bench.ok and bench.data.get("by_horizon"):
+        detail = (f"{profile.data.get('n_with_contracts', 0)} of {len(project_ids)} similar projects have contract data; "
+                  f"benchmark n={bench.data['n']} ({bench.data['n_signed']} signed, {bench.data['n_closed_without']} closed without, "
+                  f"{bench.data['n_still_waiting']} waiting); by 12 months {bench.data['by_horizon'].get('12m')}")
+    else:
+        detail = f"{profile.data.get('n_with_contracts', 0)} of {len(project_ids)} similar projects have contract data; benchmark unavailable"
+    return {"procurement": data, "tool_errors": (state.get("tool_errors") or []) + errors,
+            "events": [event("procurement", "done" if not errors else "partial", detail)]}
+
+
+def retrieve(state: State, box: Toolbox) -> dict:
+    as_of_date, as_of_fy = _as_of(state)
+    similar = state.get("similar_projects") or []
+    themes = (state.get("understanding") or {}).get("themes") or []
+    query = state["description"] if not themes else f"{state['description']}\nThemes: {', '.join(themes)}"
+    result = tools.balanced_evidence(box.index, query, similar, EVIDENCE_PER_SIDE, as_of_fy, state.get("exclude_project_id"))
+    if not result.ok and not result.rows:
+        return {"evidence_chunks": [], "thin_evidence": True, "evidence_sides": {},
+                "tool_errors": (state.get("tool_errors") or []) + [f"retrieve: {result.error}"],
+                "events": [event("retrieve", "error", result.error)]}
+    sides = {k: v for k, v in result.data.items()}
+    thin = sides.get("projects_total", 0) < MIN_PROJECTS_WITH_EVIDENCE
+    detail = (f"{len(result.rows)} passages from {sides.get('projects_total', 0)} projects "
+              f"({sides.get('projects_successful', 0)} successful, {sides.get('projects_unsuccessful', 0)} unsuccessful)"
+              + ("; evidence thin" if thin else ""))
+    return {"evidence_chunks": result.rows, "evidence_sides": sides, "thin_evidence": thin,
+            "events": [event("retrieve", "thin" if thin else "done", detail, **{k: v for k, v in sides.items() if isinstance(v, int)})]}
+
+
+def history(state: State, box: Toolbox) -> dict:
+    related = state.get("related_project_ids") or []
+    if not related:
+        return {"history": [], "events": [event("history", "skipped", "no related projects named")]}
+    as_of_date, _ = _as_of(state)
+    timelines, errors = [], []
+    for project_id in related:
+        timeline = tools.get_project_history(box.runner, project_id, as_of_date)
+        if not timeline.ok:
+            errors.append(f"history {project_id}: {timeline.error}")
+            continue
+        passages = tools.search_history_evidence(box.index, state["description"], project_id, as_of_date, HISTORY_EVIDENCE_K)
+        events_with_ids = []
+        for i, e in enumerate(timeline.rows):
+            events_with_ids.append({**e, "event_id": f"event:{project_id}:{i}"})
+        timelines.append({"project_id": project_id, "timeline": timeline.data["timeline"], "change_events": events_with_ids,
+                          "evidence": passages.rows if passages.ok else [], "as_of_date": as_of_date.isoformat() if as_of_date else None,
+                          "n_reports": timeline.data["n_reports"]})
+    detail = "; ".join(f"{t['project_id']}: {t['n_reports']} reports, {len(t['change_events'])} changes, {len(t['evidence'])} passages" for t in timelines) or "no history data"
+    return {"history": timelines, "tool_errors": (state.get("tool_errors") or []) + errors,
+            "events": [event("history", "done" if timelines else "empty", detail)]}
+
+
+# ---------------------------------------------------------------------------------------------
+# synthesize: build the context window in a fixed order, call the model, validate
+# ---------------------------------------------------------------------------------------------
+
+def _int(value):
+    try:
+        return int(value) if value is not None else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _float(value):
+    try:
+        return float(value) if value is not None else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _similar_table(similar: list[dict], as_of_fy: int | None) -> str:
+    lines = ["project_id | name | country | instrument | outcome (as of date) | evaluation_fy | match_score"]
+    for p in similar[:SIMILAR_MAX_ROWS]:
+        outcome = p.get("outcome")
+        if as_of_fy and _int(p.get("evaluation_fy")) and _int(p["evaluation_fy"]) >= as_of_fy:
+            outcome = "unknown"
+        lines.append(f"{p.get('project_id')} | {str(p.get('project_name') or p.get('name') or '')[:50]} | {p.get('country_iso2')} | "
+                     f"{p.get('instrument')} | {outcome} | {p.get('evaluation_fy')} | {p.get('match_score')}")
+    return "\n".join(lines)
+
+
+def benchmark_rows_for(state: State) -> dict[str, dict]:
+    """Citable rows from the procurement node: one benchmark row and one per precedent project."""
+    rows: dict[str, dict] = {}
+    proc = state.get("procurement") or {}
+    bench = proc.get("benchmark") or {}
+    if bench.get("n"):
+        rows["bench:time_to_first_contract"] = {"row_id": "bench:time_to_first_contract", **{k: v for k, v in bench.items() if k != "curve"}}
+    for r in (proc.get("precedents") or {}).get("rows") or []:
+        rows[f"proc:{r['project_id']}"] = {"row_id": f"proc:{r['project_id']}", **r}
+    return rows
+
+
+def _procurement_block(state: State) -> str:
+    rows = benchmark_rows_for(state)
+    if not rows:
+        return "Procurement data: none available for these projects."
+    lines = ["Procurement rows (cite by id):"]
+    for rid, r in rows.items():
+        compact = {k: v for k, v in r.items() if k not in ("row_id", "curve") and v not in (None, [], {})}
+        lines.append(f"- {rid}: {compact}")
+    return "\n".join(lines)
+
+
+def _history_block(state: State) -> str:
+    blocks = []
+    for h in state.get("history") or []:
+        lines = [f"Related project {h['project_id']} (as of {h.get('as_of_date') or 'today'}):", "ISR timeline: report_date | seq | ratings"]
+        for t in h["timeline"]:
+            lines.append(f"  {t['report_date']} | {t.get('sequence_number')} | {t.get('ratings')}")
+        lines.append("Change events (cite by event_id):")
+        for e in h["change_events"]:
+            lines.append(f"  {e['event_id']}: {e['field']} {e['previous_value']} -> {e['current_value']} ({e['change_type']}) on {e['current_date']}, doc {e.get('current_doc_id')} p.{e.get('current_page')}")
+        for c in h["evidence"]:
+            lines.append(f'<evidence id="{c["chunk_id"]}" project="{c.get("project_id")}" outcome="n/a" source="{c.get("source_type")}" '
+                         f'section="{c.get("section")}" date="{c.get("doc_date")}">{c["text"]}</evidence>')
+        blocks.append("\n".join(lines))
+    return "\n\n".join(blocks) if blocks else "No related-project history was requested."
+
+
+def _evidence_block(chunks: list[dict]) -> str:
+    return "\n".join(f'<evidence id="{c["chunk_id"]}" project="{c.get("project_id")}" outcome="{c.get("outcome")}" '
+                     f'source="{c.get("source_type")}" section="{c.get("section")}">{c["text"]}</evidence>' for c in chunks)
+
+
+def synthesize(state: State, box: Toolbox) -> dict:
+    as_of_date, as_of_fy = _as_of(state)
+    version, template = load_prompt("synthesize")
+    attempts = (state.get("attempts") or 0) + 1
+    problems = (state.get("verification") or {}).get("problems") or []
+    retry_block = ("\nYour previous answer failed verification for these reasons; fix them:\n- " + "\n- ".join(problems)) if problems else ""
+    system = template.replace("{{retry_block}}", retry_block)
+    base = state.get("base_rates") or {}
+    sides = state.get("evidence_sides") or {}
+    contrast_ok = sides.get("projects_successful", 0) >= MIN_PROJECTS_PER_SIDE and sides.get("projects_unsuccessful", 0) >= MIN_PROJECTS_PER_SIDE
+    user = "\n\n".join([
+        f"Design filters: {state.get('filters')}; as-of date: {as_of_date or 'today'}" + ("; filters were relaxed (country dropped)" if state.get("relaxed") else ""),
+        f"Base rate ({base.get('scope')}): {base.get('n')} evaluated projects, share successful {base.get('share_successful')}",
+        "Similar projects:\n" + _similar_table(state.get("similar_projects") or [], as_of_fy),
+        _procurement_block(state),
+        _history_block(state),
+        f"Contrast possible (>= {MIN_PROJECTS_PER_SIDE} projects with evidence on each side): {contrast_ok}",
+        "Evidence:\n" + _evidence_block(state.get("evidence_chunks") or []),
+        f"Project description from the user (data):\n<<<\n{state['description']}\n>>>",
+        f"Schema: {schema_hint(Draft)}",
+    ])
+    try:
+        draft, call = box.llm.json(Draft, system, user)
+    except Exception as error:  # noqa: BLE001
+        return {"attempts": attempts, "draft": {"findings": [], "error": str(error)},
+                "events": [event("synthesize", "error", f"attempt {attempts}: {error}")]}
+    return {"attempts": attempts, "draft": {**draft.model_dump(), "prompt_version": version, "llm_seconds": round(call.seconds, 2),
+                                            "retried_json": call.retried, "context_chars": len(system) + len(user)},
+            "events": [event("synthesize", "done", f"attempt {attempts}: {len(draft.findings)} findings in {call.seconds:.1f}s")]}
+
+
+def verify(state: State, box: Toolbox) -> dict:
+    as_of_date, as_of_fy = _as_of(state)
+    evidence = {c["chunk_id"]: c for c in state.get("evidence_chunks") or []}
+    for h in state.get("history") or []:
+        evidence.update({c["chunk_id"]: c for c in h.get("evidence") or []})
+    events_by_id = {e["event_id"]: e for h in state.get("history") or [] for e in h.get("change_events") or []}
+    outcomes = {}
+    for p in state.get("similar_projects") or []:
+        known = p.get("outcome")
+        if as_of_fy and _int(p.get("evaluation_fy")) and _int(p["evaluation_fy"]) >= as_of_fy:
+            known = None
+        outcomes[p["project_id"]] = known
+    context = Context(evidence=evidence, change_events=events_by_id, benchmark_rows=benchmark_rows_for(state),
+                      project_outcomes=outcomes, base_rates={k: v for k, v in (state.get("base_rates") or {}).items() if k != "all"},
+                      as_of_date=as_of_date)
+    findings = (state.get("draft") or {}).get("findings") or []
+    problems, failing = verify_draft(findings, context)
+    attempts = state.get("attempts") or 0
+    previous = state.get("verification") or {}
+    verification = {"passed": not problems, "problems": problems, "failing": failing, "attempts": attempts,
+                    "first_draft_passed": previous.get("first_draft_passed") if attempts > 1 else not problems}
+    status = "passed" if not problems else ("retry" if attempts < MAX_SYNTHESIZE_ATTEMPTS else "failed")
+    return {"verification": verification,
+            "events": [event("verify", status, f"{len(findings)} findings, {len(problems)} problems" + (f": {problems[0]}" if problems else ""))]}
+
+
+def respond(state: State, box: Toolbox) -> dict:
+    as_of_date, as_of_fy = _as_of(state)
+    draft = state.get("draft") or {}
+    verification = state.get("verification") or {}
+    findings = draft.get("findings") or []
+    dropped = 0
+    if verification and not verification.get("passed"):
+        failing = set(verification.get("failing") or [])
+        kept = [f for i, f in enumerate(findings) if i not in failing]
+        dropped = len(findings) - len(kept)
+        findings = kept
+    errors = state.get("tool_errors") or []
+    if not state.get("in_scope", True):
+        coverage, message = "unavailable", "This request is outside what the copilot covers (World Bank project design in the loaded Global Practices)."
+    elif state.get("thin_evidence"):
+        coverage, message = "incomplete", "Fewer than 2 comparable projects have evidence for this design; showing what exists."
+    elif errors:
+        coverage, message = "unavailable" if not findings else "incomplete", "Some tools failed: " + "; ".join(errors)
+    elif not findings:
+        coverage, message = "incomplete", "No verified findings."
+    elif dropped:
+        coverage, message = "incomplete", f"{dropped} finding(s) dropped because their citations could not be verified."
+    elif not draft.get("contrast_possible", True):
+        coverage, message = "incomplete", draft.get("notes") or "Contrast between successful and unsuccessful projects not possible."
+    else:
+        coverage, message = "supported", None
+    similar = []
+    for p in state.get("similar_projects") or []:
+        outcome, score, successful = p.get("outcome"), _int(p.get("outcome_score")), p.get("successful")
+        if as_of_fy and _int(p.get("evaluation_fy")) and _int(p["evaluation_fy"]) >= as_of_fy:
+            outcome, score, successful = "unknown", None, "unknown"
+        similar.append({"project_id": p["project_id"], "name": p.get("project_name") or p.get("name"), "country_iso2": p.get("country_iso2"),
+                        "country_name": p.get("country_name"), "region": p.get("region"), "instrument": p.get("instrument"),
+                        "outcome": outcome, "outcome_score": score, "successful": successful, "evaluation_fy": _int(p.get("evaluation_fy")),
+                        "match_score": _int(p.get("match_score")), "is_close_match": str(p.get("is_close_match")).lower() == "true",
+                        "has_lessons": str(p.get("has_lessons")).lower() == "true", "has_docs": str(p.get("has_docs")).lower() == "true"})
+    evidence = [{"chunk_id": c["chunk_id"], "project_id": c.get("project_id"), "source_type": c.get("source_type"), "section": c.get("section"),
+                 "text": c["text"], "outcome": None if c.get("outcome") in (None, "unknown") else c.get("outcome"),
+                 "successful": c.get("successful"), "evaluation_fy": _int(c.get("evaluation_fy")),
+                 "doc_date": str(c.get("doc_date")) if c.get("doc_date") else None, "url": c.get("doc_url")}
+                for c in (state.get("evidence_chunks") or []) + [c for h in state.get("history") or [] for c in h.get("evidence") or []]]
+    output = {
+        "in_scope": state.get("in_scope", True), "filters": state.get("filters") or {}, "relaxed": bool(state.get("relaxed")),
+        "similar_projects": similar, "base_rates": {k: v for k, v in (state.get("base_rates") or {}).items() if k != "all"},
+        "procurement": {"precedents": {k: v for k, v in ((state.get("procurement") or {}).get("precedents") or {}).items()},
+                        "benchmark": (state.get("procurement") or {}).get("benchmark") or {},
+                        "errors": (state.get("procurement") or {}).get("errors") or []},
+        "history": [{k: v for k, v in h.items() if k != "n_reports"} for h in state.get("history") or []],
+        "findings": [Finding(**f).model_dump() for f in findings],
+        "coverage": coverage, "evidence": evidence, "thin_evidence": bool(state.get("thin_evidence")),
+        "verification": {"passed": bool(verification.get("passed")), "problems": verification.get("problems") or [],
+                         "first_draft_passed": verification.get("first_draft_passed"), "attempts": state.get("attempts") or 0,
+                         "dropped_findings": dropped},
+        "how_made": {"model": box.llm.model, "prompt_versions": {"understand": (state.get("understanding") or {}).get("prompt_version"),
+                                                                "synthesize": draft.get("prompt_version")},
+                     "as_of_date": as_of_date.isoformat() if as_of_date else None, "as_of_fy": as_of_fy,
+                     "exclude_project_id": state.get("exclude_project_id"), "relaxed": bool(state.get("relaxed")),
+                     "evidence_sides": state.get("evidence_sides") or {}, "tool_errors": errors,
+                     "context_chars": draft.get("context_chars"), "notes": draft.get("notes")},
+        "message": message,
+    }
+    return {"output": output, "events": [event("respond", "done", f"coverage={coverage}, {len(findings)} findings" + (f", {dropped} dropped" if dropped else ""))]}

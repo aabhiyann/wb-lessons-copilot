@@ -1,0 +1,130 @@
+"""Deterministic verification of a synthesized draft (phase 05, D15, D19).
+
+Checks, in order: every finding has at least one citation; every citation exists among the evidence
+chunks, change events or benchmark rows the model was given; nothing cited is dated after the as-of date;
+no outcome rating word appears for a project whose outcome is not in the data (or is masked); every
+`observed` finding quotes values that exist in the data (a rating, a share, a count or a change event).
+Pure functions: the node wraps them, tests hit them directly.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+from datetime import date
+
+RATING_WORDS = ("Highly Satisfactory", "Satisfactory", "Moderately Satisfactory", "Moderately Unsatisfactory",
+                "Unsatisfactory", "Highly Unsatisfactory")
+_PROJECT_ID = re.compile(r"\bP\d{6}\b")
+_RATING = re.compile("|".join(re.escape(w) for w in sorted(RATING_WORDS, key=len, reverse=True)))
+_NUMBER = re.compile(r"\d+(?:\.\d+)?")
+
+
+@dataclass
+class Context:
+    """Everything verify may check a draft against."""
+    evidence: dict[str, dict]                 # chunk_id -> chunk (text, project_id, doc_date, outcome ...)
+    change_events: dict[str, dict] = field(default_factory=dict)   # event_id -> event
+    benchmark_rows: dict[str, dict] = field(default_factory=dict)  # row_id -> row (procurement / benchmark)
+    project_outcomes: dict[str, str | None] = field(default_factory=dict)   # project_id -> outcome as known at as-of
+    base_rates: dict = field(default_factory=dict)
+    as_of_date: date | None = None
+
+
+def _dated_after(item: dict, as_of: date) -> bool:
+    for key in ("doc_date", "current_date", "report_date", "last_signing_date"):
+        value = item.get(key)
+        if value:
+            try:
+                if date.fromisoformat(str(value)[:10]) > as_of:
+                    return True
+            except ValueError:
+                continue
+    return False
+
+
+def _observed_values(context: Context) -> set[str]:
+    """Strings an `observed` finding may quote: rating words, change values, base-rate numbers, benchmark numbers."""
+    values: set[str] = set()
+    for outcome in context.project_outcomes.values():
+        if outcome:
+            values.add(outcome)
+    for event in context.change_events.values():
+        for key in ("previous_value", "current_value"):
+            if event.get(key):
+                values.add(str(event[key]))
+    for row in list(context.benchmark_rows.values()) + [context.base_rates]:
+        for value in (row or {}).values():
+            if isinstance(value, (int, float)) and not isinstance(value, bool):
+                values.add(_fmt(value))
+                if 0 <= value <= 1:
+                    values.add(_fmt(round(value * 100)))
+            elif isinstance(value, dict):
+                for key, inner in value.items():
+                    values.update(re.findall(r"\d+", str(key)))     # horizon labels like "6m", "12m"
+                    if isinstance(inner, (int, float)) and not isinstance(inner, bool):
+                        values.add(_fmt(inner))
+                        if 0 <= inner <= 1:
+                            values.add(_fmt(round(inner * 100)))
+    return values
+
+
+def _fmt(value) -> str:
+    return str(int(value)) if float(value).is_integer() else str(value)
+
+
+def verify_draft(findings: list[dict], context: Context) -> tuple[list[str], list[int]]:
+    """Return (problems, indexes of findings that fail). A finding fails on a missing/unknown/late citation,
+    an unsupported rating claim, or (for `observed`) a number/rating that is not in the data."""
+    problems: list[str] = []
+    failing: set[int] = set()
+    known_ids = set(context.evidence) | set(context.change_events) | set(context.benchmark_rows)
+    observable = _observed_values(context)
+
+    for index, finding in enumerate(findings):
+        label = f"finding {index + 1} ({finding.get('type')})"
+        citations = finding.get("citations") or []
+        if not citations:
+            problems.append(f"{label}: no citations")
+            failing.add(index)
+            continue
+        for cid in citations:
+            if cid not in known_ids:
+                problems.append(f"{label}: citation {cid!r} is not in the evidence given")
+                failing.add(index)
+            else:
+                item = context.evidence.get(cid) or context.change_events.get(cid) or context.benchmark_rows.get(cid)
+                if context.as_of_date and _dated_after(item, context.as_of_date):
+                    problems.append(f"{label}: citation {cid!r} is dated after the as-of date {context.as_of_date}")
+                    failing.add(index)
+        text = finding.get("text") or ""
+        # A rating word next to a project ID must match what the data says about that project.
+        for pid in _PROJECT_ID.findall(text):
+            if pid in context.project_outcomes:
+                known = context.project_outcomes[pid]
+                for word in _RATING.findall(text):
+                    if known in (None, "unknown"):
+                        problems.append(f"{label}: claims a rating ({word}) for {pid}, whose outcome is unknown as of the as-of date")
+                        failing.add(index)
+                    elif word != known and _mentions_rating_of(text, pid, word):
+                        problems.append(f"{label}: says {pid} was rated {word}, data says {known}")
+                        failing.add(index)
+        if finding.get("basis") == "observed":
+            ratings = set(_RATING.findall(text))
+            numbers = set(_NUMBER.findall(text.replace("%", "")))
+            quoted = ratings | numbers
+            unsupported = {q for q in quoted if q not in observable and not _PROJECT_ID.fullmatch("P" + q)}
+            unsupported = {q for q in unsupported if not re.fullmatch(r"(19|20)\d{2}", q)}   # years are fine
+            if quoted and unsupported:
+                problems.append(f"{label}: observed finding quotes values not in the data: {sorted(unsupported)}")
+                failing.add(index)
+    return problems, sorted(failing)
+
+
+def _mentions_rating_of(text: str, project_id: str, word: str) -> bool:
+    """True when the rating word sits within ~120 characters of the project ID (a loose 'about this project')."""
+    for match in re.finditer(re.escape(project_id), text):
+        window = text[max(0, match.start() - 120): match.end() + 120]
+        if word in window:
+            return True
+    return False

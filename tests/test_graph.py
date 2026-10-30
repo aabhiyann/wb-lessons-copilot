@@ -1,0 +1,173 @@
+"""Graph routing with a fake LLM, SQL runner and index (src/agent/graph.py, nodes.py):
+out of scope -> respond; relax at most once; thin evidence -> respond; verify fails once -> one retry;
+events accumulate; JSON repair retries once then fails cleanly."""
+
+import json
+from datetime import date
+
+import pytest
+from pydantic import BaseModel
+
+from src.agent import graph as graph_module
+from src.agent.filters import FilterValues
+from src.agent.llm import Llm, LlmError
+from src.agent.nodes import Toolbox
+from src.agent.tools import EvidenceIndex
+
+FILTER_ROWS = [
+    {"field": "global_practice", "value": "Water", "label": "Water", "n_projects": 1},
+    {"field": "region", "value": "South Asia", "label": "South Asia", "n_projects": 1},
+    {"field": "country", "value": "NP", "label": "Nepal", "n_projects": 1},
+    {"field": "instrument", "value": "IPF", "label": "IPF", "n_projects": 1},
+]
+
+SIMILAR = [{"project_id": f"P00000{i}", "project_name": f"Project {i}", "country_iso2": "NP" if i < 3 else "IN", "region": "South Asia",
+            "instrument": "IPF", "outcome": "Satisfactory" if i % 2 else "Unsatisfactory", "outcome_score": 5 if i % 2 else 2,
+            "successful": bool(i % 2), "evaluation_fy": 2018, "match_score": 6 if i < 3 else 3, "is_close_match": True,
+            "has_lessons": True, "has_docs": True} for i in range(1, 7)]
+HITS = [{"chunk_id": f"lesson:L{i}:0", "project_id": f"P00000{i}", "source_type": "lesson", "section": "lessons",
+         "text": f"Lesson from project {i}.", "outcome": "Satisfactory" if i % 2 else "Unsatisfactory", "successful": bool(i % 2),
+         "rating_evaluation_fy": 2018, "evaluation_fy": 2018, "doc_url": None, "doc_date": None} for i in range(1, 7)]
+
+
+class FakeRunner:
+    """Answers SQL by looking at which function/table the statement names."""
+    def __init__(self, similar=SIMILAR, close_first_pass=True):
+        self.similar = similar
+        self.close_first_pass = close_first_pass
+        self.statements = []
+
+    def run(self, statement, timeout_seconds=50):
+        self.statements.append(statement)
+        if "find_similar_projects(" in statement:
+            rows = [dict(r) for r in self.similar]
+            if not self.close_first_pass and "'NP'" in statement:
+                for r in rows:
+                    r["is_close_match"] = False
+            return rows
+        if "rating_breakdown(" in statement:
+            return [{"scope": "ALL", "n": 40, "n_successful": 28, "share_successful": 0.7},
+                    {"scope": "South Asia", "n": 10, "n_successful": 7, "share_successful": 0.7}]
+        if "silver_contracts" in statement:
+            return []
+        if "gold_time_to_first_contract" in statement:
+            return []
+        if "silver_isr_observations" in statement or "gold_change_events" in statement:
+            return []
+        return []
+
+
+class FakeIndex(EvidenceIndex):
+    def __init__(self, hits=HITS):
+        super().__init__(searcher=None)
+        self.hits = hits
+
+    def query(self, query, filters, k):
+        ids = (filters or {}).get("project_id")
+        return [h for h in self.hits if not ids or h["project_id"] in ids][:k]
+
+
+class FakeChat:
+    """Returns canned JSON per call; the Understanding answer first, then Draft answers."""
+    def __init__(self, answers):
+        self.answers = list(answers)
+        self.calls = []
+
+        class _Completions:
+            def __init__(inner, outer): inner.outer = outer
+            def create(inner, **kwargs):
+                inner.outer.calls.append(kwargs)
+                content = inner.outer.answers.pop(0) if inner.outer.answers else "{}"
+                return type("R", (), {"choices": [type("C", (), {"message": type("M", (), {"content": content})()})()], "usage": None})()
+        self.chat = type("Chat", (), {"completions": _Completions(self)})()
+
+
+UNDERSTAND_OK = json.dumps({"in_scope": True, "filters": {"global_practice": "Water", "region": "South Asia", "country": "Nepal", "instrument": "IPF"},
+                            "related_project_ids": [], "themes": ["rural water"], "reason": "water project"})
+UNDERSTAND_OUT = json.dumps({"in_scope": False, "filters": {}, "related_project_ids": [], "themes": [], "reason": "weather"})
+GOOD_DRAFT = json.dumps({"findings": [
+    {"type": "recurring_lesson", "basis": "documented", "text": "Projects P000001 and P000003 report that tariffs mattered.", "citations": ["lesson:L1:0", "lesson:L3:0"]},
+    {"type": "design_question", "basis": "interpretation", "text": "Interpretation: how will tariffs be set?", "citations": ["lesson:L1:0"]}],
+    "contrast_possible": True, "notes": None})
+BAD_DRAFT = json.dumps({"findings": [
+    {"type": "recurring_lesson", "basis": "documented", "text": "Something.", "citations": ["lesson:NOPE:0"]}], "contrast_possible": True})
+
+
+def make_agent(answers, runner=None, index=None):
+    box = Toolbox(runner=runner or FakeRunner(), index=index or FakeIndex(), llm=Llm(model="fake", chat=FakeChat(answers)),
+                  filter_values=FilterValues(FILTER_ROWS))
+    return graph_module.Agent(box)
+
+
+def test_out_of_scope_goes_straight_to_respond():
+    agent = make_agent([UNDERSTAND_OUT])
+    out = agent.run("What's the weather in Kathmandu?")
+    steps = [e["step"] for e in out["events"]]
+    assert steps == ["understand", "respond"]
+    assert out["in_scope"] is False and out["coverage"] == "unavailable"
+
+
+def test_happy_path_runs_every_node_once_and_passes_verify():
+    agent = make_agent([UNDERSTAND_OK, GOOD_DRAFT])
+    out = agent.run("Rural water supply in Nepal, IPF", as_of_date=date(2024, 6, 30))
+    steps = [e["step"] for e in out["events"]]
+    assert steps == ["understand", "find_similar", "procurement", "retrieve", "history", "synthesize", "verify", "respond"]
+    assert out["coverage"] == "supported" and out["verification"]["first_draft_passed"] is True
+    assert out["filters"] == {"global_practice": "Water", "region": "South Asia", "country_iso2": "NP", "instrument": "IPF"}
+    assert out["base_rates"]["n"] == 10 and out["how_made"]["as_of_fy"] == 2024
+    assert len(out["findings"]) == 2 and out["relaxed"] is False
+
+
+def test_relax_happens_at_most_once():
+    runner = FakeRunner(close_first_pass=False)
+    agent = make_agent([UNDERSTAND_OK, GOOD_DRAFT], runner=runner)
+    out = agent.run("Rural water supply in Nepal, IPF")
+    find_steps = [e for e in out["events"] if e["step"] == "find_similar"]
+    assert [e["status"] for e in find_steps] == ["relaxing", "done"]
+    assert out["relaxed"] is True and "country_iso2" not in out["filters"]
+    assert sum("find_similar_projects(" in s for s in runner.statements) == 2
+
+
+def test_thin_evidence_stops_before_synthesize():
+    agent = make_agent([UNDERSTAND_OK], index=FakeIndex(hits=HITS[:1]))
+    out = agent.run("Rural water supply in Nepal, IPF")
+    steps = [e["step"] for e in out["events"]]
+    assert steps == ["understand", "find_similar", "procurement", "retrieve", "respond"]
+    assert out["thin_evidence"] is True and out["coverage"] == "incomplete"
+
+
+def test_failed_verify_retries_exactly_once_then_drops_bad_findings():
+    agent = make_agent([UNDERSTAND_OK, BAD_DRAFT, BAD_DRAFT])
+    out = agent.run("Rural water supply in Nepal, IPF")
+    steps = [e["step"] for e in out["events"]]
+    assert steps.count("synthesize") == 2 and steps.count("verify") == 2
+    assert out["verification"]["first_draft_passed"] is False and out["verification"]["dropped_findings"] == 1
+    assert out["findings"] == [] and out["coverage"] == "incomplete"
+    # the retry prompt carried the verify problems
+    retry_system = agent.box.llm.chat.calls[-1]["messages"][0]["content"]
+    assert "failed verification" in retry_system and "lesson:NOPE:0" in retry_system
+
+
+def test_filters_provided_skips_understand():
+    agent = make_agent([GOOD_DRAFT])
+    out = agent.run("anything", filters={"global_practice": "Water", "region": "South Asia", "country_iso2": "NP"})
+    assert [e["step"] for e in out["events"]][0] == "find_similar"
+
+
+def test_stream_yields_steps_then_result():
+    agent = make_agent([UNDERSTAND_OK, GOOD_DRAFT])
+    items = list(agent.stream("Rural water supply in Nepal, IPF"))
+    assert items[-1]["type"] == "result" and all(i["type"] == "step" for i in items[:-1])
+    assert [i["step"] for i in items[:-1]][:2] == ["understand", "find_similar"]
+
+
+def test_json_repair_retries_once_then_fails_cleanly():
+    class Small(BaseModel):
+        n: int
+    llm = Llm(model="fake", chat=FakeChat(["not json", '{"n": "still bad"}']))
+    with pytest.raises(LlmError):
+        llm.json(Small, "system", "user")
+    assert len(llm.chat.calls) == 2
+    llm2 = Llm(model="fake", chat=FakeChat(["garbage", '{"n": 3}']))
+    parsed, call = llm2.json(Small, "system", "user")
+    assert parsed.n == 3 and call.retried is True

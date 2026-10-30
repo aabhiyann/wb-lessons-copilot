@@ -116,7 +116,8 @@ def llm_extract(text: str) -> tuple[IsrExtraction | None, str | None]:
     response = client.chat.completions.create(
         model=MODEL, temperature=0, max_tokens=1200, response_format={"type": "json_object"},
         messages=[{"role": "system", "content": SYSTEM},
-                  {"role": "user", "content": f"<<<ISR>>>\n{with_page_markers(text, LLM_TEXT_CHARS)}\n<<<END ISR>>>"}])
+                  # the endpoint's json_object mode insists on the lowercase word "json" appearing in the messages
+                  {"role": "user", "content": f"Extract the ratings as json.\n<<<ISR>>>\n{with_page_markers(text, LLM_TEXT_CHARS)}\n<<<END ISR>>>"}])
     raw = response.choices[0].message.content or ""
     try:
         return IsrExtraction.model_validate_json(raw), None
