@@ -129,3 +129,14 @@ This file is the answer to "why did you do it this way?" Add to it as you build.
 ## D28. Hello-world app first (Step 0), real agent later
 - **Why:** packaging, auth, SSE streaming through the Databricks Apps proxy and the frontend build path are the things most likely to break in a way that costs a day. Deploying a fake stream first (`src/app/main.py::fake_agent_events`) surfaces them on day one, and the SSE wire format (`step` events then one `result`) is fixed now so `useAgentRun` is written once.
 - **Alternative:** build the agent first and deploy at the end. Leaves the riskiest integration for the last day.
+- **Verified 2026-10-30:** five `step` events and the `result` arrived one by one in Brave through the Apps proxy (SSO sign-in by Abhiyan).
+
+## D29. Phase 01 download rules (completion documents and history)
+- **Newest document per type:** for each in-scope project keep one ICR and one ICR Review, the one with the latest `docdt`; a same-day tie goes to the larger WDS id (the later upload). Older copies are usually drafts or re-disclosures of the same report.
+  - *Alternative:* keep every copy and let chunking dedupe. More text to embed and near-duplicate chunks in retrieval.
+- **Batch the WDS lookups:** `proid` takes 40 project IDs joined with `^` in one call, so listing documents for 620 projects costs 16 calls instead of 620. Each document is filed under the project IDs it is tagged with.
+- **Saved files are their own cache:** API JSON is cached in `data/cache/` keyed by URL, but document text and PDFs go straight to `data/raw/` and are skipped if the file exists. Storing 180 MB of text twice bought nothing.
+- **Duplicate ISRs:** WDS held the Samoa ISR of 2025-02-20 twice (ids 34458272 and 34458273: identical text, PDFs of the same size and page count that differ only in bytes, probably metadata). `download_history.py` keeps the first id per (document type, date, sequence number) and logs the skip.
+- **Projects API duplicates:** paging a live index at rows=500 returned 160 project IDs twice across page boundaries (22,729 reported, 22,569 unique). The first copy is kept and the count is in the manifest.
+- **Restructuring papers** are filed under docty `Project Paper` with "Restructuring" in the title; the history script keeps only those Project Papers.
+- **Lessons file normalization** only renames columns to snake_case and writes fiscal years as integers; no cell content changes (`scripts/inspect_lessons.py`).

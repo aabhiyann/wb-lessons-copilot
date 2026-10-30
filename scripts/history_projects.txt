@@ -1,0 +1,5 @@
+# Projects whose implementation history (ISRs, restructuring papers, cancellation notes) we download.
+# One project ID per line. See docs/DATA_SOURCES.md section 4b and D23 (3 to 4 projects).
+P176543   # Digital Nepal Acceleration: 4 ISRs, restructuring paper, cancelled Nov 2024 (demo case)
+P181456   # Samoa Finance Sector Resilience and Development: ISRs Feb 2025, Jan 2026, Oct 2026 (active)
+# TODO: 1 or 2 more, chosen with Abhiyan (Water/Agriculture or Digital; at least 3 ISRs; older template)

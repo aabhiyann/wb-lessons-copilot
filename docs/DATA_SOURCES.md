@@ -65,7 +65,8 @@ Items marked **VERIFY** were not confirmed live during research; the preflight s
   `fl` (field list), `qterm`, `countrycode_exact=KE`, `status_exact=Active^Closed`, `id=P######`.
   Multiple values join with `^` (`%5E`).
 - Response: `{rows, os, page, total, projects: {P######: {...}}, facets}`. `projects` is a dict keyed by ID.
-- About 23,000 projects in total.
+- 22,729 projects reported by the API on 2026-10-30; paging at rows=500 (46 pages, `os` offsets) returned 160 IDs
+  twice across page boundaries, so `data/raw/projects/projects.jsonl` holds **22,569 unique projects** (D29).
 - Useful fields: `id, project_name, status, regionname, countryname, countrycode (ISO2), countryshortname,
   lendinginstr, prodline, totalamt, totalcommamt, ibrdcommamt, idacommamt, boardapprovaldate, closingdate,
   approvalfy, borrower, impagency, sector1, theme1, mjtheme_namecode, theme_list, projectdocs`.
@@ -112,10 +113,13 @@ Items marked **VERIFY** were not confirmed live during research; the preflight s
   - Templates differ between older and newer ISRs (layout and table structure).
   - Results-indicator IDs can change between reports for the same measure, so never join indicators on the published ID. (We don't extract indicators in this version.)
   - Each risk table has "Rating at Approval", "Previous" and "Current" columns; extract the right one.
+- Restructuring papers are filed under docty **`Project Paper`** with "Disclosable Restructuring Paper" in the title
+  (P176543, 2024-05-29); other Project Papers (additional financing) are skipped.
+- WDS can hold the same ISR twice: P181456's 2025-02-20 ISR has ids 34458272 and 34458273 with identical text (same SHA-256) and same-size PDFs that differ only in bytes.
 - Cancelled projects get a "Note on Cancelled Operation" (exact docty string confirmed: 191 documents) instead of an ICR. It contains the explanation and lessons.
 - Scope: 3 to 4 projects (at least 8 hand-checked ISRs in total), including:
   - `P176543` Digital Nepal Acceleration (ISRs Sep 2022, Apr 2023, Aug 2023, Mar 2024; restructuring paper; cancellation note)
-  - `P181456` Samoa Finance Sector Resilience and Development (ISRs Feb 2025, Jan 2026)
+  - `P181456` Samoa Finance Sector Resilience and Development (ISRs Feb 2025, Jan 2026, Oct 2026)
   - 1 or 2 more projects with at least 3 ISRs each, mixing older and newer templates
 - Reference data for evaluation: `reference/isr_reference.json` holds hand-verified ratings for the
   Nepal ISRs (from the other research agent; **verify each value against the PDF before using it**).

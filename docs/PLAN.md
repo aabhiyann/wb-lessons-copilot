@@ -43,6 +43,8 @@ The Nepal predecessor-history timeline is the main add-on, shown only if it pass
 Never cut: the citation check, the backtest, extraction accuracy on the reference ISRs, the trace panel, the technical proposal.
 
 ## App deploy and redeploy (Step 0 done Oct 30)
+- **Milestone 0 verified Oct 30:** Abhiyan opened the app URL in Brave, clicked "Find lessons", and saw the five step
+  events arrive one by one and the fake result render, so SSE streams through the Databricks Apps proxy.
 - App `wb-lessons-copilot`, URL https://wb-lessons-copilot-<org-id>.aws.databricksapps.com
   (service principal `app-3dfwmg wb-lessons-copilot`, client id `07bfbd2f-4120-4ec7-9f31-239e52d227b5`).
 - **Free Edition auto-stops the app 24 hours after each start/redeploy.** Redeploy on demo morning, then open it once.
