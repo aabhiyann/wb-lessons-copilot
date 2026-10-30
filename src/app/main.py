@@ -1,38 +1,55 @@
-"""FastAPI backend for the Lessons Copilot.
+"""FastAPI backend for the Lessons Copilot (phase 07; D10, D13).
 
-# Plan (Step 0, hello world)
-- GET  /api/health      liveness for Databricks Apps and for us.
-- POST /api/ask         streams Server-Sent Events: fake step events, then one final `result` event.
-                        Same wire format the real agent will use, so the frontend hook is built once.
+# Plan
+- GET  /api/health       liveness plus which agent mode is active.
+- GET  /api/filters      allowed filter values for the UI's selects (from gold_filter_values).
+- POST /api/understand   proposed filters, scope and suggested related projects for the user to edit.
+- POST /api/ask          streams Server-Sent Events: one `step` event per graph event, then one `result`
+                         event with the AgentOutput. Heartbeat comments keep proxies from dropping the stream.
 - Static React build mounted last, so /api/* always wins over the catch-all.
 
-The real graph replaces `fake_agent_events` in phase 07; nothing else here should need to change.
+Agent mode: `WB_AGENT_MODE=real` (default when deployed) builds the LangGraph agent with the real toolbox
+on first use; `fake` streams five fake steps (the Step 0 hello world, still used by the tests). The graph
+is synchronous, so its generator runs in a worker thread and hands events to the event loop through a queue.
 """
 
 from __future__ import annotations
 
 import asyncio
 import json
-from collections.abc import AsyncIterator
+import logging
+import os
+import threading
+from collections.abc import AsyncIterator, Iterator
 from datetime import date
 from pathlib import Path
+from typing import Any, Callable
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.responses import StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+log = logging.getLogger("app")
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 HEARTBEAT_SECONDS = 15  # proxies drop idle SSE connections; a comment line keeps them open
 FAKE_STEP_SECONDS = 0.6  # slow enough to see the steps arrive one by one in the demo
+AGENT_MODE = os.environ.get("WB_AGENT_MODE", "real")
+STEP_ORDER = ["understand", "find_similar", "procurement", "retrieve", "history", "synthesize", "verify", "respond"]
 
-app = FastAPI(title="World Bank Lessons Copilot", version="0.0.1")
+app = FastAPI(title="World Bank Lessons Copilot", version="0.2.0")
 
 
 class AskRequest(BaseModel):
     description: str = Field(min_length=1, max_length=5000)
     filters: dict = Field(default_factory=dict)
+    related_project_ids: list[str] = Field(default_factory=list)
     as_of_date: date | None = None
+    exclude_project_id: str | None = None
+
+
+class UnderstandRequest(BaseModel):
+    description: str = Field(min_length=1, max_length=5000)
 
 
 def sse(event: str, data: dict) -> str:
@@ -40,12 +57,45 @@ def sse(event: str, data: dict) -> str:
     return f"event: {event}\ndata: {json.dumps(data, default=str)}\n\n"
 
 
+# ---------------------------------------------------------------------------------------------
+# Agent access (lazy, swappable in tests)
+# ---------------------------------------------------------------------------------------------
+
+_agent = None
+_agent_lock = threading.Lock()
+
+
+def get_agent():
+    """Build the real agent once, on first request (warehouse, index, model and filter values)."""
+    global _agent
+    if _agent is None:
+        with _agent_lock:
+            if _agent is None:
+                import mlflow
+                experiment = os.environ.get("WB_MLFLOW_EXPERIMENT")
+                if experiment:
+                    try:
+                        mlflow.set_tracking_uri("databricks")
+                        mlflow.set_experiment(experiment)
+                    except Exception as error:  # noqa: BLE001  tracing is observability, not the product
+                        log.warning("mlflow experiment not set: %s", error)
+                from src.agent.graph import Agent, default_toolbox
+                _agent = Agent(default_toolbox())
+    return _agent
+
+
+def set_agent(agent) -> None:
+    """Tests inject a fake agent with `stream`, `understand_only` and `box.filter_values`."""
+    global _agent
+    _agent = agent
+
+
 async def fake_agent_events(request: AskRequest) -> AsyncIterator[str]:
-    """Stand-in for the LangGraph run: the five graph steps, then a result shaped like AgentOutput."""
+    """Step 0 stand-in: the graph steps as fake events, then a result shaped like AgentOutput."""
     steps = ["understand", "find_similar", "retrieve", "synthesize", "verify"]
     for index, step in enumerate(steps, start=1):
         await asyncio.sleep(FAKE_STEP_SECONDS)
-        yield sse("step", {"step": step, "index": index, "total": len(steps),
+        yield sse("step", {"step": step, "index": index, "total": len(steps), "status": "done",
                            "note": f"fake {step} for: {request.description[:60]}"})
     yield sse("result", {
         "fake": True,
@@ -54,6 +104,48 @@ async def fake_agent_events(request: AskRequest) -> AsyncIterator[str]:
         "similar_projects": [],
         "how_made": {"model": "none (step 0)", "filters": request.filters, "as_of_date": request.as_of_date},
     })
+
+
+async def iterate_in_thread(make_iterator: Callable[[], Iterator[dict]]) -> AsyncIterator[dict]:
+    """Run a synchronous generator in a worker thread; yield its items on the event loop as they arrive."""
+    loop = asyncio.get_running_loop()
+    queue: asyncio.Queue = asyncio.Queue()
+    done = object()
+
+    def worker() -> None:
+        try:
+            for item in make_iterator():
+                loop.call_soon_threadsafe(queue.put_nowait, item)
+        except Exception as error:  # noqa: BLE001  surfaced to the client as an error event
+            loop.call_soon_threadsafe(queue.put_nowait, {"type": "error", "message": f"{type(error).__name__}: {error}"})
+        finally:
+            loop.call_soon_threadsafe(queue.put_nowait, done)
+
+    threading.Thread(target=worker, daemon=True, name="agent-run").start()
+    while True:
+        item = await queue.get()
+        if item is done:
+            return
+        yield item
+
+
+async def real_agent_events(request: AskRequest) -> AsyncIterator[str]:
+    agent = get_agent()
+    make = lambda: agent.stream(request.description, filters=request.filters or None,  # noqa: E731
+                                related_project_ids=request.related_project_ids or None,
+                                as_of_date=request.as_of_date, exclude_project_id=request.exclude_project_id)
+    index = 0
+    async for item in iterate_in_thread(make):
+        if item.get("type") == "step":
+            index += 1
+            step = item.get("step")
+            yield sse("step", {"step": step, "index": index, "total": len(STEP_ORDER), "status": item.get("status"),
+                               "note": item.get("detail"), "node": item.get("node"),
+                               **{k: v for k, v in item.items() if k not in ("type", "step", "status", "detail", "node")}})
+        elif item.get("type") == "result":
+            yield sse("result", item["output"])
+        elif item.get("type") == "error":
+            yield sse("error", {"message": item.get("message")})
 
 
 async def with_heartbeat(events: AsyncIterator[str]) -> AsyncIterator[str]:
@@ -68,15 +160,45 @@ async def with_heartbeat(events: AsyncIterator[str]) -> AsyncIterator[str]:
             return
 
 
+# ---------------------------------------------------------------------------------------------
+# Routes
+# ---------------------------------------------------------------------------------------------
+
 @app.get("/api/health")
 async def health() -> dict:
-    return {"ok": True, "version": app.version, "static_built": (STATIC_DIR / "index.html").exists()}
+    return {"ok": True, "version": app.version, "agent_mode": AGENT_MODE, "static_built": (STATIC_DIR / "index.html").exists()}
+
+
+@app.get("/api/filters")
+async def filters() -> dict[str, Any]:
+    """Allowed values per field for the UI's selects: {field: [{value, label, n_projects}]}."""
+    if AGENT_MODE != "real" and _agent is None:
+        return {"global_practice": [], "region": [], "country": [], "instrument": []}
+    values = (await asyncio.to_thread(get_agent)).box.filter_values
+    out: dict[str, list] = {}
+    for row in values.rows:
+        out.setdefault(row["field"], []).append({"value": row["value"], "label": row["label"], "n_projects": row["n_projects"]})
+    for field in out:
+        out[field].sort(key=lambda r: (-int(r["n_projects"] or 0), r["label"]))
+    return out
+
+
+@app.post("/api/understand")
+async def understand(request: UnderstandRequest) -> dict:
+    if AGENT_MODE != "real" and _agent is None:
+        raise HTTPException(status_code=503, detail="agent is in fake mode")
+    try:
+        return await asyncio.to_thread(lambda: get_agent().understand_only(request.description))
+    except Exception as error:  # noqa: BLE001
+        log.exception("understand failed")
+        raise HTTPException(status_code=502, detail=f"{type(error).__name__}: {error}") from error
 
 
 @app.post("/api/ask")
 async def ask(request: AskRequest) -> StreamingResponse:
     headers = {"Cache-Control": "no-cache", "X-Accel-Buffering": "no", "Connection": "keep-alive"}
-    return StreamingResponse(with_heartbeat(fake_agent_events(request)), media_type="text/event-stream", headers=headers)
+    source = real_agent_events(request) if (AGENT_MODE == "real" or _agent is not None) else fake_agent_events(request)
+    return StreamingResponse(with_heartbeat(source), media_type="text/event-stream", headers=headers)
 
 
 # Mounted after the API routes on purpose: StaticFiles(html=True) serves index.html for unknown paths,
