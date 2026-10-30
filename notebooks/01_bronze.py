@@ -77,10 +77,10 @@ COUNTS["bronze_contracts"] = save(load_jsonl("contracts/contract_awards.jsonl"),
 # COMMAND ----------
 
 def load_text_files(relative_dir: str):
+    # input_file_name() is not allowed on Unity Catalog serverless; the _metadata column is.
     files = (spark.read.option("wholetext", "true").text(f"{RAW}/{relative_dir}/*.txt")
-             .withColumn("_path", F.input_file_name()))
-    return files.select(F.regexp_extract("_path", r"([^/]+)\.txt$", 1).alias("_file_stem"),
-                        F.col("value").alias("text"))
+             .select(F.col("_metadata.file_name").alias("_file_name"), F.col("value").alias("text")))
+    return files.select(F.regexp_extract("_file_name", r"^(.+)\.txt$", 1).alias("_file_stem"), "text")
 
 
 def with_text(meta, id_column: str, relative_dir: str):

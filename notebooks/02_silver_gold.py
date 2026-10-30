@@ -65,9 +65,18 @@ def save(df, table: str) -> int:
     return count
 
 
+_CASTS = {T.IntegerType(): int, T.LongType(): int, T.DoubleType(): float, T.BooleanType(): bool}
+
+
 def save_pandas(frame: pd.DataFrame, table: str, schema: T.StructType) -> int:
-    # An explicit schema avoids Spark guessing types from object columns full of None.
+    """pandas -> Spark with an explicit schema. A column with None in it becomes float64 in pandas
+    (4 -> 4.0), which Spark's IntegerType rejects, so each value is cast to the schema's Python type."""
     records = frame.astype(object).where(pd.notna(frame), None).to_dict("records")
+    casts = {field.name: _CASTS[field.dataType] for field in schema.fields if field.dataType in _CASTS}
+    for record in records:
+        for name, cast in casts.items():
+            if record.get(name) is not None:
+                record[name] = cast(record[name])
     return save(spark.createDataFrame(records, schema=schema), table)
 
 
@@ -375,7 +384,7 @@ REPORT["dq"]["time_to_first_contract_events"] = {int(k): int(v) for k, v in ttfc
 # COMMAND ----------
 
 r = spark.table("silver_ratings").alias("r")
-p = spark.table("silver_projects").alias("p")
+p = spark.table("silver_projects").withColumn("in_projects_api", F.lit(True)).alias("p")
 lesson_counts = spark.table("silver_lessons").groupBy("project_id").agg(F.count("*").alias("lesson_count"))
 doc_flags = (spark.table("silver_documents").groupBy("project_id").agg(
     F.max(F.when(F.col("doc_type") == "icr", True).otherwise(False)).alias("has_icr"),
@@ -404,7 +413,7 @@ profile = (r.join(p, "project_id", "left").join(lesson_counts, "project_id", "le
                F.coalesce(F.col("has_icrr"), F.lit(False)).alias("has_icrr"),
                F.coalesce(F.col("document_count"), F.lit(0)).alias("document_count"),
                F.coalesce(F.col("contract_count"), F.lit(0)).alias("contract_count"),
-               F.col("p.project_id").isNotNull().alias("in_projects_api"),
+               F.coalesce(F.col("in_projects_api"), F.lit(False)).alias("in_projects_api"),
                F.col("r.bank_performance"), F.col("r.quality_at_entry"), F.col("r.quality_of_supervision"), F.col("r.me_quality"),
            ))
 save(profile, "gold_project_profile")
