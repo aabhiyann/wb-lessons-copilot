@@ -208,3 +208,10 @@ This file is the answer to "why did you do it this way?" Add to it as you build.
 - **Prompts are files with a version line** (`prompt_templates/*.md`, v1.0 on Oct 30), loaded by name; the version goes into `how_made` and the trace, so an eval result can be tied to the prompt that produced it.
 - **JSON mode with the schema in the prompt, not structured-output enforcement:** the endpoint's `json_object` mode is what preflight confirmed on every model; Pydantic validates and one repair retry feeds the error back. Simpler than provider-specific schema modes and the same for the fallback models.
 - **Verify drops, never rewrites:** after a failed second attempt the response keeps only findings whose citations verified and says how many were dropped (D15).
+
+## D40. App design choices (phase 07)
+- **Two-step flow:** `POST /api/understand` first, so the user sees and can edit the proposed filters, tick suggested predecessor projects and set the as-of date before the agent runs. The agent then runs with `filters_provided = true` and skips `understand`. A wrong country or Global Practice is the cheapest error to catch, and catching it before the run saves a 30-second wait.
+- **Sync graph, async server:** LangGraph's `stream()` is synchronous; the FastAPI handler runs it in a worker thread and relays each event through an `asyncio.Queue`, so the SSE stream and the 15-second heartbeat keep flowing while the model thinks. A crash inside the graph becomes an `error` SSE event the hook turns into an error state.
+- **`WB_AGENT_MODE`:** `real` builds the agent lazily on the first request (warehouse, index, model, filter values); `fake` keeps the Step 0 stream so the UI and tests work without a workspace.
+- **Map deferred (cut-list item 3):** the similar-projects table and the country column carry the same information; the react-simple-maps map comes back only if time allows after eval.
+- **Citable ids beyond chunks:** change events (`event:<project>:<n>`) and procurement rows (`bench:time_to_first_contract`, `proc:<project>`) are first-class citations, so `observed` findings about ratings and benchmarks open a drawer like any passage does.
