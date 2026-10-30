@@ -50,6 +50,7 @@ This file is the answer to "why did you do it this way?" Add to it as you build.
 
 ## D11. Scope completion-document text to Digital Development, Water and Agriculture GPs, FY2015+ evaluations
 - **Why:** keeps embedding and indexing inside Free Edition quotas, and supports the Nepal digital demo (D16). Lessons and ratings are loaded in full because they're small. If preflight shows more than about 1,500 documents, keep Digital Development and one other.
+- **Preflight result (2026-10-30):** 1,214 ICR + ICR Review documents in scope (Agriculture 588, Water 567, Digital 59), under the threshold, so all three GPs stay. The GPs are now called Farming and Agribusiness, Water, and Digital & AI (D26). Digital has only 30 rated projects since FY2015, so its comparison pool is thin.
 
 ## D12. **OPEN:** Which LLM
 - Decide in preflight from what responds on Free Edition. Need: structured JSON output, context window ≥ 32k. Record the endpoint name, why, and a latency sample.
@@ -105,3 +106,11 @@ This file is the answer to "why did you do it this way?" Add to it as you build.
 ## D25. Time-to-first-contract uses competing risks, not plain Kaplan-Meier (supersedes part of D21)
 - **Problem (found in review):** a project closed or cancelled with no contract can never get one. Treating it as censored overstates how many projects eventually contract.
 - **Fix:** three outcomes (signed; closed/cancelled with none; still active), Aalen-Johansen cumulative incidence, counts shown for each group. No benchmark by procurement method, since method is a contract attribute; show the method mix descriptively instead.
+
+## D26. Take Global Practice from DS00053 by project ID; map old names only as a fallback
+- **Problem (found in preflight):** the Bank renamed Global Practices. DS00053 (as of 28-Oct-2026) uses only the new names (Farming and Agribusiness, Digital & AI, Transport and Logistics, Social Policy, ...), while the lessons file mostly has the old ones (Agriculture and Food, Digital Development, Transport, Social Protection & Jobs, ...). Filtering by a GP string would silently drop most projects from one source.
+- **Decision:** GP for every project comes from DS00053 (one row per project, current names). When DS00053 has no GP (4,521 rows, all evaluated before FY2015, plus 93 lesson projects not in DS00053), fall back to the lessons file's GP mapped through the old-to-new table in `docs/DATA_SOURCES.md`. The table was checked by joining on project ID (97 to 100% agreement per name).
+- **Alternatives:** keep each source's own names and filter with a list of aliases (what `scripts/verify_apis.py` does for the one-off count; easy to miss a variant later); map everything by hand-written string rules (no single source of truth).
+- **Tradeoff:** the agent shows current GP names, so a TTL searching "Agriculture and Food" needs the alias table in the query-understanding step too.
+- **Say it as:** "I found the rename by checking the data, and I let the project ID decide instead of trusting the labels."
+
