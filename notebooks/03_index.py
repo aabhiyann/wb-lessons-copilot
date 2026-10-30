@@ -170,8 +170,8 @@ if CREATE_INDEX:
     if not client.endpoint_exists(ENDPOINT):
         client.create_endpoint_and_wait(ENDPOINT, endpoint_type="STANDARD")
     started = time.monotonic()
-    if client.index_exists(INDEX):
-        index = client.get_index(ENDPOINT, INDEX)
+    if client.index_exists(index_name=INDEX):
+        index = client.get_index(endpoint_name=ENDPOINT, index_name=INDEX)
         index.sync()
         print("index exists: sync triggered")
     else:

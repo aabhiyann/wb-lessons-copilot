@@ -86,3 +86,9 @@ efficacy 4,140, objectives 2,918, relevance 1,959, bank_performance 1,824, other
 outcome 1,658, me_quality 1,544, risk_to_do 820, borrower_performance 471, lessons 80 (1,039 dropped as duplicates
 of the IEG lesson rows, so the dedupe rule does what it should). 3 documents produced no chunks (ids 18645757,
 18923059, 18417509: two contents pages without page numbers, one text without detectable headings).
+
+## Phase 03b: implementation history (Oct 30)
+`silver_isr_reports` 53 rows (43 ISRs, 9 restructuring papers, 1 cancellation note over P176543, P181456, P143036, P158364);
+`silver_isr_observations` 450 rows (215 parser, 215 llm, 20 reference); `gold_change_events` 37 rows (21 worsened,
+14 improved, 2 appeared). History chunks added to `gold_knowledge_chunks`: 151 (89 ISR, 54 restructuring, 8 NCO), table
+total now **43,418**. Full accuracy and self-consistency numbers: `eval/ISR_RESULTS.md`. LLM extraction took 359 s for 43 ISRs (about 8 s each).

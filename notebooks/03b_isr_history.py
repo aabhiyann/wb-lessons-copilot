@@ -143,12 +143,13 @@ REPORT["llm_errors"] = llm_errors
 
 # COMMAND ----------
 
+# ai_extract field names must be identifiers (letters, digits, _ . -): no spaces or parentheses (run 4, Oct 30).
 AI_EXTRACT_FIELDS = {
-    "pdo_progress": "Progress towards achievement of PDO current rating",
-    "implementation_progress": "Overall Implementation Progress (IP) current rating",
-    "overall_risk": "Overall Risk Rating current rating",
-    "political_governance_risk": "Political and Governance risk current rating",
-    "sector_strategy_risk": "Sector Strategies and Policies risk current rating",
+    "pdo_progress": "progress_towards_achievement_of_PDO_current_rating",
+    "implementation_progress": "overall_implementation_progress_IP_current_rating",
+    "overall_risk": "overall_risk_rating_current",
+    "political_governance_risk": "political_and_governance_risk_current_rating",
+    "sector_strategy_risk": "sector_strategies_and_policies_risk_current_rating",
 }
 ai_extract_error = None
 started = time.monotonic()
@@ -381,8 +382,8 @@ try:
     from databricks.ai_search.client import AISearchClient
     search_client = AISearchClient(disable_notice=True)
     index_name = f"{CATALOG}.{SCHEMA}.gold_knowledge_chunks_index"
-    if search_client.index_exists(index_name):
-        search_client.get_index("wb-lessons", index_name).sync()
+    if search_client.index_exists(index_name=index_name):
+        search_client.get_index(endpoint_name="wb-lessons", index_name=index_name).sync()
         REPORT["index_sync"] = "triggered"
     else:
         REPORT["index_sync"] = "index does not exist yet (D34 open)"
