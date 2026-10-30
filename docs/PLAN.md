@@ -42,6 +42,18 @@ The Nepal predecessor-history timeline is the main add-on, shown only if it pass
 6. Halve the hand-written eval set (keep the backtest).
 Never cut: the citation check, the backtest, extraction accuracy on the reference ISRs, the trace panel, the technical proposal.
 
+## App deploy and redeploy (Step 0 done Oct 30)
+- App `wb-lessons-copilot`, URL https://wb-lessons-copilot-<org-id>.aws.databricksapps.com
+  (service principal `app-3dfwmg wb-lessons-copilot`, client id `07bfbd2f-4120-4ec7-9f31-239e52d227b5`).
+- **Free Edition auto-stops the app 24 hours after each start/redeploy.** Redeploy on demo morning, then open it once.
+- Redeploy (from the repo root, profile `wb`), three commands:
+  `cd frontend && npm run build && cd ..` (writes `src/app/static/`)
+  `databricks sync . /Workspace/Users/<your-email>/wb-lessons-copilot --profile wb`
+  `databricks apps deploy wb-lessons-copilot --source-code-path /Workspace/Users/<your-email>/wb-lessons-copilot --mode SNAPSHOT --profile wb`
+- If only compute stopped (no code change): `databricks apps start wb-lessons-copilot --profile wb`.
+- Logs: `databricks apps logs wb-lessons-copilot --profile wb`. The whole repo is the app source
+  (`app.yaml` + `requirements.txt` at the root), so `src/agent` imports work without a separate copy.
+
 ## Demo-day checklist
 - [ ] App redeployed the same morning and opened once to warm it up
 - [ ] Nepal Digital Transformation query with as-of 2025 and related project P176543 works end to end
