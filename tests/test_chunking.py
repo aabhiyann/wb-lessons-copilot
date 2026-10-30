@@ -58,11 +58,15 @@ def test_chunks_never_cross_a_section_and_only_kept_sections_are_used():
 
 def test_headings_inside_annexes_stay_in_the_annex():
     text = ("2. KEY FACTORS AFFECTING IMPLEMENTATION AND OUTCOMES\n" + PARAGRAPH + "\n\n"
+            "See Annex 2. " + PARAGRAPH + "\n\n"                      # a mention, not a heading
+            "6. LESSONS LEARNED\n" + PARAGRAPH + "\n\n"
             "ANNEX 7. SUMMARY OF BORROWER'S ICR\n" + PARAGRAPH + "\n\n"
-            "8. Lessons Learned\n" + PARAGRAPH + "\n\n"
+            "8. Lessons Learned\n" + PARAGRAPH + "\n\n"                # the borrower's lessons, inside the annex
             "ANNEX 8. COMMENTS OF CO-FINANCIERS\n" + PARAGRAPH + "\n")
     sections = ch.split_sections(text, ch.ICR_SECTIONS)
-    assert [s.key for s in sections] == ["key_factors", "annex", "annex"]
+    assert [s.key for s in sections] == ["key_factors", "lessons", "annex", "annex"]
+    assert ch.match_heading("Annex 2.", ch.ICR_SECTIONS) is None
+    assert ch.match_heading("82. Annex 7 provides a summary of the borrower's comments", ch.ICR_SECTIONS) is None
 
 
 def test_chunk_sizes_within_bounds():

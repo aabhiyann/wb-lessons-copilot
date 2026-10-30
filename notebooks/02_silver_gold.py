@@ -20,6 +20,7 @@ import re
 import sys
 from datetime import date, datetime, timezone
 
+import numpy as np
 import pandas as pd
 from pyspark.sql import functions as F
 from pyspark.sql import types as T
@@ -41,10 +42,14 @@ REPORT = {"run_at": RUN_AT.isoformat(), "counts": {}, "dq": {}, "hard_errors": [
 
 
 def plain(value):
-    """Spark Row -> dict, recursively, so the pure functions see the same shapes as the JSON files."""
+    """Spark Row -> dict and numpy array -> list, recursively, so the pure functions see the same
+    shapes as the JSON files (toPandas() returns array columns as numpy arrays, whose truth value is
+    ambiguous in an `if not items` test)."""
     if hasattr(value, "asDict"):
         return {k: plain(v) for k, v in value.asDict().items()}
-    if isinstance(value, list):
+    if isinstance(value, np.ndarray):
+        return [plain(v) for v in value.tolist()]
+    if isinstance(value, (list, tuple)):
         return [plain(v) for v in value]
     return value
 
@@ -52,7 +57,7 @@ def plain(value):
 def bronze_pandas(table: str) -> pd.DataFrame:
     frame = spark.table(table).drop("_source_file", "_ingested_at").toPandas()
     for column in frame.columns:
-        if frame[column].map(lambda v: hasattr(v, "asDict") or isinstance(v, list)).any():
+        if frame[column].map(lambda v: hasattr(v, "asDict") or isinstance(v, (list, np.ndarray))).any():
             frame[column] = frame[column].map(plain)
     return frame
 

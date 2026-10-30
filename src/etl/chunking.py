@@ -69,6 +69,7 @@ MIN_SECTION_CHARS = 200        # shorter "sections" are table-of-contents remnan
 HEADING_MAX_CHARS = 90
 _NUMBERING = re.compile(r"^(?:[IVX]{1,4}\.|[A-H]\.|\d{1,2}(?:\.\d+)*\.?)\s+")
 _TOC_LINE = re.compile(r"\.{3,}|\s\d{1,3}$")
+_ANNEX_HEADING = re.compile(r"^ANNEX(ES)?\s*\d*[A-Z]?\s*[.:\-–]?\s+\S{2,}", re.I)
 
 
 def estimate_tokens(text: str) -> int:
@@ -114,6 +115,10 @@ def match_heading(line: str, patterns) -> str | None:
     body = _NUMBERING.sub("", stripped).strip(" .:").upper()
     for key, pattern in patterns:
         if re.fullmatch(pattern, body):
+            # "Annex 2." alone or "82. Annex 7 provides a summary" are body text that mentions an annex;
+            # a real annex heading starts the line with ANNEX and carries a title.
+            if key == "annex" and body.startswith("ANNEX") and not _ANNEX_HEADING.match(stripped):
+                return None
             return key
     return None
 
@@ -123,6 +128,7 @@ def split_sections(text: str, patterns) -> list[Section]:
     Sections shorter than MIN_SECTION_CHARS are dropped (table-of-contents remnants, bare headings)."""
     sections: list[Section] = []
     current_key, current_heading, buffer = "front_matter", "", []
+    lessons_seen = False   # annexes are sticky only after the lessons section, where real annexes start
 
     def flush():
         body = "\n".join(buffer).strip()
@@ -133,11 +139,13 @@ def split_sections(text: str, patterns) -> list[Section]:
         key = match_heading(line, patterns)
         # Once in the annexes, stay there: the borrower's own ICR (an annex) repeats headings like
         # "Lessons Learned", and only another ANNEX heading can follow an annex in the real template.
-        if key and current_key == "annex" and key != "annex":
+        if key and current_key == "annex" and key != "annex" and lessons_seen:
             key = None
         if key:
             flush()
             current_key, current_heading, buffer = key, line.strip(), []
+            if key == "lessons":
+                lessons_seen = True
         else:
             buffer.append(line)
     flush()
