@@ -50,9 +50,10 @@ REPORT = {"run_at": datetime.now(timezone.utc).isoformat(), "create_index": CREA
 
 # COMMAND ----------
 
+# Prefixed names: silver_lessons has its own outcome columns (from the lessons file), and the profile's win.
 profile = spark.table("gold_project_profile").select(
-    "project_id", "outcome", "outcome_score", "successful",
-    F.col("evaluation_fy").alias("rating_evaluation_fy"),
+    "project_id", F.col("outcome").alias("profile_outcome"), F.col("outcome_score").alias("profile_outcome_score"),
+    F.col("successful").alias("profile_successful"), F.col("evaluation_fy").alias("rating_evaluation_fy"),
     F.col("global_practice").alias("profile_gp"), F.col("region").alias("profile_region"),
     F.col("country_iso2").alias("profile_iso2"))
 
@@ -60,7 +61,9 @@ lessons = spark.table("silver_lessons")
 lesson_chunks = (lessons.join(profile, "project_id", "left").select(
     F.concat(F.lit("lesson:"), F.col("lesson_id"), F.lit(":0")).alias("chunk_id"),
     "project_id", F.lit("lesson").alias("source_type"), F.lit("lessons").alias("section"), "text",
-    "outcome", "outcome_score", "successful", "rating_evaluation_fy",
+    F.coalesce("profile_outcome", "outcome").alias("outcome"),
+    F.coalesce("profile_outcome_score", "outcome_score").alias("outcome_score"),
+    F.coalesce("profile_successful", F.col("outcome_score") >= 4).alias("successful"), "rating_evaluation_fy",
     F.coalesce("profile_gp", "global_practice").alias("global_practice"),
     F.coalesce("profile_region", "region").alias("region"),
     F.coalesce("profile_iso2", "country_iso2").alias("country_iso2"),
@@ -111,7 +114,9 @@ DOC_SCHEMA = T.StructType([
     T.StructField("evaluation_fy", T.IntegerType()), T.StructField("doc_url", T.StringType()),
 ])
 doc_chunks = (spark.createDataFrame(rows, schema=DOC_SCHEMA).join(profile, "project_id", "left")
-              .select("chunk_id", "project_id", "source_type", "section", "text", "outcome", "outcome_score", "successful",
+              .select("chunk_id", "project_id", "source_type", "section", "text",
+                      F.col("profile_outcome").alias("outcome"), F.col("profile_outcome_score").alias("outcome_score"),
+                      F.col("profile_successful").alias("successful"),
                       "rating_evaluation_fy", F.col("profile_gp").alias("global_practice"),
                       F.col("profile_region").alias("region"), F.col("profile_iso2").alias("country_iso2"),
                       "evaluation_fy", "doc_url", "doc_id", "doc_date", "n_tokens"))
