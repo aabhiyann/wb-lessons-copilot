@@ -37,10 +37,13 @@ RETURNS TABLE (
     has_lessons BOOLEAN, has_docs BOOLEAN, contract_count BIGINT)
 COMMENT 'Evaluated projects in the same Global Practice, scored for similarity: +3 same country (ISO2), +2 same region, +1 same instrument (IPF/DPF/PforR), +1 evaluated within 8 fiscal years of as_of_fy (or of the current FY when as_of_fy = 0). is_close_match = match_score >= 3. Leakage control: as_of_fy > 0 keeps only projects with evaluation_fy < as_of_fy; exclude_project_id (use empty string for none) removes that project. Ordered by match_score desc, evaluation_fy desc; max_rows limits the result.'
 RETURN
+    -- LIMIT must be a constant inside a SQL function, so the row cap is a window rank instead.
     SELECT project_id, project_name, country_name, country_iso2, region, instrument, outcome, outcome_score, successful,
            evaluation_fy, approval_fy, total_commitment_usd_m, match_score, match_score >= 3 AS is_close_match,
            lesson_count > 0 AS has_lessons, document_count > 0 AS has_docs, contract_count
     FROM (
+        SELECT scored.*, ROW_NUMBER() OVER (ORDER BY match_score DESC, evaluation_fy DESC, project_id) AS rn
+        FROM (
         SELECT p.*,
                CAST(CASE WHEN find_similar_projects.country_iso2 IS NOT NULL AND p.country_iso2 = find_similar_projects.country_iso2 THEN 3 ELSE 0 END
                   + CASE WHEN find_similar_projects.region IS NOT NULL AND p.region = find_similar_projects.region THEN 2 ELSE 0 END
@@ -53,9 +56,10 @@ RETURN
           AND p.outcome_score IS NOT NULL
           AND (find_similar_projects.as_of_fy = 0 OR p.evaluation_fy < find_similar_projects.as_of_fy)
           AND (find_similar_projects.exclude_project_id = '' OR p.project_id <> find_similar_projects.exclude_project_id)
+        ) AS scored
     )
-    ORDER BY match_score DESC, evaluation_fy DESC, project_id
-    LIMIT max_rows
+    WHERE rn <= find_similar_projects.max_rows
+    ORDER BY rn
 """)
 
 # COMMAND ----------

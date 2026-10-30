@@ -92,3 +92,41 @@ of the IEG lesson rows, so the dedupe rule does what it should). 3 documents pro
 `silver_isr_observations` 450 rows (215 parser, 215 llm, 20 reference); `gold_change_events` 37 rows (21 worsened,
 14 improved, 2 appeared). History chunks added to `gold_knowledge_chunks`: 151 (89 ISR, 54 restructuring, 8 NCO), table
 total now **43,418**. Full accuracy and self-consistency numbers: `eval/ISR_RESULTS.md`. LLM extraction took 359 s for 43 ISRs (about 8 s each).
+
+## Phase 04: SQL tool functions (Oct 30, run `04_tools`)
+Functions created: find_related_projects, find_similar_projects, get_project, rating_breakdown.
+
+`find_similar_projects('Water', 'South Asia', 'NP', 'IPF', 10, 0, '')` (top 10 of the result):
+
+| project | name | outcome | eval FY | match | close | contracts |
+|---|---|---|---:|---:|---|---:|
+| P158364 | NP Modernization of Rani Jamara Kulariya Irrigat | Satisfactory | 2026 | 7 | yes | 80 |
+| P143036 | NP Rural Water Supply and Sanitation Improvement | Moderately Satisfactory | 2023 | 7 | yes | 71 |
+| P071285 | Second Rural Water Supply & Sanitation Project | Moderately Satisfactory | 2018 | 6 | yes | 0 |
+| P118179 | NP Modernization of Rani Jamara Kulariya Irrigat | Satisfactory | 2018 | 6 | yes | 0 |
+| P010516 | Rural Water Supply and Sanitation Project | Satisfactory | 2008 | 6 | yes | 0 |
+| P010530 | Nepal Irrigation Sector Project | Moderately Unsatisfactory | 2008 | 6 | yes | 0 |
+| P147827 | LK Water Supply and Sanitation Improvement Proje | Satisfactory | 2026 | 4 | yes | 383 |
+| P152698 | National Hydrology Project | Satisfactory | 2026 | 4 | yes | 1173 |
+| P154255 | PK-Balochistan Integrated Water Resources Manage | Moderately Satisfactory | 2026 | 4 | yes | 127 |
+| P150520 | Punjab Rural Water and Sanitation Sector Improve | Moderately Satisfactory | 2024 | 4 | yes | 1285 |
+
+Same call with `as_of_fy = 2020`: 10 rows, **max evaluation FY 2019** (nothing evaluated in or after FY2020 is returned), led by P071285 and P118179 (score 7).
+
+`rating_breakdown('Water', 'South Asia', 0, '')`: ALL: 589 projects, 73.5% successful (HS 19, S 190, MS 224, MU 77, U 64, HU 15); South Asia: 77 projects, 77.9% successful (HS 0, S 31, MS 29, MU 8, U 7, HU 2).
+With `as_of_fy = 2020`: ALL: 447 projects, 70.9% successful (HS 13, S 141, MS 163, MU 63, U 58, HU 9); South Asia: 58 projects, 75.9% successful (HS 0, S 21, MS 23, MU 6, U 6, HU 2).
+
+`get_project('P143036', 0)`: Moderately Satisfactory, evaluated FY2023, 0 lessons in the file, ICR and Review text present, 71 contracts.
+`get_project('P143036', 2020)`: outcome and evaluation FY come back NULL (rated after the as-of year, D24).
+
+`find_related_projects('NP', 'Water', 0)` (6 rows, newest closing first):
+- P158364 NP Modernization of Rani Jamara Kulariya Irrigatio (Active, closing FY2026, Satisfactory, history: 18 ISRs)
+- P143036 NP Rural Water Supply and Sanitation Improvement P (Closed, closing FY2022, Moderately Satisfactory, history: 18 ISRs)
+- P118179 NP Modernization of Rani Jamara Kulariya Irrigatio (Closed, closing FY2018, Satisfactory, history: 0 ISRs)
+- P071285 Second Rural Water Supply & Sanitation Project (Closed, closing FY2013, Moderately Satisfactory, history: 0 ISRs)
+- P010530 Nepal Irrigation Sector Project (Closed, closing FY2004, Moderately Unsatisfactory, history: 0 ISRs)
+- P010516 Rural Water Supply and Sanitation Project (Closed, closing FY2004, Satisfactory, history: 0 ISRs)
+
+`find_related_projects('NP', 'Digital & AI', 0)`: **0 rows**. P176543 (cancelled, never IEG-rated) has no Global Practice in
+DS00053, so a GP filter can't find it; the agent still gets it when the user names it in the description or ticks it in the
+UI. Known limitation of taking GP from ratings only (D26); a sector-to-GP fallback for unrated projects is a possible follow-up.
