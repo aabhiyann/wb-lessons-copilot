@@ -69,7 +69,7 @@ MIN_SECTION_CHARS = 200        # shorter "sections" are table-of-contents remnan
 HEADING_MAX_CHARS = 90
 _NUMBERING = re.compile(r"^(?:[IVX]{1,4}\.|[A-H]\.|\d{1,2}(?:\.\d+)*\.?)\s+")
 _TOC_LINE = re.compile(r"\.{3,}|\s\d{1,3}$")
-_ANNEX_HEADING = re.compile(r"^ANNEX(ES)?\s*\d*[A-Z]?\s*[.:\-–]?\s+\S{2,}", re.I)
+_ANNEX_HEADING = re.compile(r"^ANNEX(ES)?\s*\d*[A-Z]?\s*[.:\-–]?\s+[A-Z]\S*", re.I)
 
 
 def estimate_tokens(text: str) -> int:

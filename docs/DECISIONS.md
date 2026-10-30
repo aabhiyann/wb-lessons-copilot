@@ -167,8 +167,8 @@ This file is the answer to "why did you do it this way?" Add to it as you build.
   |---|---|---:|---:|
   | IEG lesson rows (D30) | one lesson = one chunk | 13,388 | 4.2M |
   | ICR Reviews (587) | all narrative sections: objectives, relevance, efficacy, efficiency, outcome, risk, Bank and borrower performance, M&E, other issues, lessons (not project data, ratings table, ICR-quality comments) | 19,996 | 7.4M |
-  | ICRs (539) | key factors, risk to development outcome, Bank performance, M&E quality, lessons | 8,171 | 3.2M |
-  | **Total before dedupe** | | **44,262** | **15.9M** |
+  | ICRs (539) | key factors, risk to development outcome, Bank performance, M&E quality, lessons | 10,922 | 4.3M |
+  | **Total before dedupe** | | **44,306** | **15.9M** |
 
   Left out on purpose: ICR "Outcome" sections (about 10,100 chunks and 4.5M tokens over 539 ICRs, mostly indicator-by-indicator discussion that the Review's efficacy section summarises), ICR context sections, all annexes, data sheets and results frameworks. Indexing every ICR in full would be roughly 40M tokens.
 - **Proposal:** index the table above (about 44k chunks, 16M tokens to embed with `databricks-gte-large-en`), after deduping Review "Lessons" chunks against the IEG lesson rows (character-shingle containment >= 0.6). The notebook measures the real count first and stops if it is over 50,000 chunks. History documents (phase 03b) add a few hundred chunks.
