@@ -1,0 +1,20 @@
+{
+  "run_name": "wb-lessons 04_tools (one-time, serverless)",
+  "timeout_seconds": 7200,
+  "tasks": [
+    {
+      "task_key": "04_tools",
+      "environment_key": "default",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/<your-email>/wb-lessons-copilot/notebooks/04_tools",
+        "source": "WORKSPACE"
+      }
+    }
+  ],
+  "environments": [
+    {
+      "environment_key": "default",
+      "spec": {"environment_version": "4", "dependencies": []}
+    }
+  ]
+}
