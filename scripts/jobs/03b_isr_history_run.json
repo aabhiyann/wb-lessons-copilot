@@ -1,0 +1,20 @@
+{
+  "run_name": "wb-lessons 03b_isr_history (one-time, serverless)",
+  "timeout_seconds": 7200,
+  "tasks": [
+    {
+      "task_key": "03b_isr_history",
+      "environment_key": "default",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/<your-email>/wb-lessons-copilot/notebooks/03b_isr_history",
+        "source": "WORKSPACE"
+      }
+    }
+  ],
+  "environments": [
+    {
+      "environment_key": "default",
+      "spec": {"environment_version": "4", "dependencies": ["databricks-ai-search", "openai", "pydantic>=2"]}
+    }
+  ]
+}

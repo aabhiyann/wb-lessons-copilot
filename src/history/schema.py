@@ -49,7 +49,7 @@ class Observation(BaseModel):
     value_norm: str | None
     previous_value_in_report: str | None
     source_page: int | None
-    method: Literal["ai_extract", "llm", "reference"]
+    method: Literal["parser", "ai_extract", "llm", "reference"]
     valid: bool
 
 
@@ -58,7 +58,7 @@ def json_schema_for_llm() -> dict:
     return IsrExtraction.model_json_schema()
 
 
-def to_observations(extraction: IsrExtraction, method: Literal["ai_extract", "llm", "reference"]) -> list[Observation]:
+def to_observations(extraction: IsrExtraction, method: Literal["parser", "ai_extract", "llm", "reference"]) -> list[Observation]:
     """Normalize each rating to the fixed scale. A null current value gives a row with value None and
     valid=True (the report didn't state it); an unmappable value gives valid=False with the raw text kept."""
     rows = []

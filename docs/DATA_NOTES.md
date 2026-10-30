@@ -70,3 +70,19 @@ US$0 total commitment next to 1,285 contracts); treat zero commitments as unknow
 | P154255 | PK-Balochistan Integrated Water Resources Management &  | Pakistan | Moderately Satisfactory | 2026 | 200.0 | 1 | yes/yes | 127 |
 | P158364 | NP Modernization of Rani Jamara Kulariya Irrigation Sch | Nepal | Satisfactory | 2026 | 66.0 | 1 | yes/yes | 80 |
 | P150520 | Punjab Rural Water and Sanitation Sector Improvement Pr | Republic of India | Moderately Satisfactory | 2024 | 0.0 | 1 | yes/yes | 1285 |
+
+## Phase 03: knowledge chunks (Oct 30)
+`gold_knowledge_chunks` built by `notebooks/03_index.py` (index creation off, pending D34):
+
+| source_type | chunks | avg tokens | tokens |
+|---|---:|---:|---:|
+| lesson | 13,388 | 312 | 4.18M |
+| icr | 10,922 | 396 | 4.32M |
+| icrr | 18,957 | 371 | 7.04M |
+| **total** | **43,267** | | **15.5M** |
+
+By section: ICR key_factors 4,733, bank_performance 2,033, lessons 2,010, me_quality 1,163, risk_to_do 983; Review
+efficacy 4,140, objectives 2,918, relevance 1,959, bank_performance 1,824, other_issues 1,800, efficiency 1,743,
+outcome 1,658, me_quality 1,544, risk_to_do 820, borrower_performance 471, lessons 80 (1,039 dropped as duplicates
+of the IEG lesson rows, so the dedupe rule does what it should). 3 documents produced no chunks (ids 18645757,
+18923059, 18417509: two contents pages without page numbers, one text without detectable headings).
