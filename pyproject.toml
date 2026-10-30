@@ -6,6 +6,8 @@ requires-python = ">=3.11"
 [project.optional-dependencies]
 # laptop-only scripts (downloads, preflight checks)
 scripts = ["requests", "pandas", "openpyxl"]
+# agent runtime (SQL warehouse, AI Search, tracing, competing-risks benchmark)
+agent = ["databricks-sdk", "databricks-ai-search", "mlflow>=3", "lifelines", "pydantic>=2"]
 dev = ["pytest"]
 
 [tool.pytest.ini_options]
