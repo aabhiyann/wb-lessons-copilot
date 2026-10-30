@@ -18,7 +18,8 @@ This file is the answer to "why did you do it this way?" Add to it as you build.
 
 ## D3. Download data on the laptop, upload to a Volume
 - **Why:** Free Edition limits outbound internet to trusted domains; World Bank hosts aren't confirmed. Downloading locally with a manifest is reliable and reproducible.
-- **Alternative:** notebooks call the APIs directly in a scheduled job. **OPEN:** preflight checks whether this works; if it does, move ingestion into a Lakeflow Job.
+- **Alternative:** notebooks call the APIs directly in a scheduled job.
+- **Closed 2026-10-30 (preflight B2):** serverless notebooks on Free Edition reach `search.worldbank.org`, `api.worldbank.org`, `datacatalogapi.worldbank.org` and `documents1.worldbank.org` (all HTTP 200 in under 0.4 s; one WDS call timed out at 10 s but the same host answered another call, so use retries). The IEG lessons page returns 403 (Cloudflare) from both laptop and notebook. **Keep laptop downloads for the first load** (already written, cached, reproducible); note in the proposal that ingestion can move into a Lakeflow Job with no network change. The lessons file stays a manual download either way.
 
 ## D4. One `knowledge_chunks` table and one AI Search index
 - **Why:** Free Edition allows one AI Search endpoint; one index with `source_type` and metadata filters is simplest and searches lessons and report text together.
@@ -52,8 +53,13 @@ This file is the answer to "why did you do it this way?" Add to it as you build.
 - **Why:** keeps embedding and indexing inside Free Edition quotas, and supports the Nepal digital demo (D16). Lessons and ratings are loaded in full because they're small. If preflight shows more than about 1,500 documents, keep Digital Development and one other.
 - **Preflight result (2026-10-30):** 1,214 ICR + ICR Review documents in scope (Agriculture 588, Water 567, Digital 59), under the threshold, so all three GPs stay. The GPs are now called Farming and Agribusiness, Water, and Digital & AI (D26). Digital has only 30 rated projects since FY2015, so its comparison pool is thin.
 
-## D12. **OPEN:** Which LLM
-- Decide in preflight from what responds on Free Edition. Need: structured JSON output, context window ≥ 32k. Record the endpoint name, why, and a latency sample.
+## D12. LLM: `databricks-gpt-oss-120b`, fallback `databricks-llama-4-maverick`
+- **Need:** structured JSON output, context window ≥ 32k, acceptable latency, usable from `ai_query` and as an MLflow judge.
+- **What preflight saw (B3, 2026-10-30):** 9 chat endpoints on the workspace; no frontier-model endpoints exist at all. 7 of 9 returned valid JSON to a plain prompt and in OpenAI JSON mode: gpt-oss-120b (1.20 s), gpt-oss-20b (1.24 s), llama-4-maverick (1.17 s / 0.50 s), llama-3-3-70b (0.46 s), qwen3-next-80b (0.33 s), gemma-3-12b (0.68 s), llama-3-1-8b (4.93 s). qwen35-122b answers but its `content` is a list of reasoning parts (not plain text); deepseek-v4-flash is deprecated (HTTP 400).
+- **Decision:** `databricks-gpt-oss-120b` as the primary model: the strongest reasoning model among those that work, 128k context, valid JSON both ways, ~1.2 s for a short reply, and confirmed in `ai_query` ("Hi there friend.") and as the judge model in `mlflow.genai.evaluate`. Fallback order: `databricks-llama-4-maverick`, then `databricks-meta-llama-3-3-70b-instruct` (fastest of the large models). The model name lives in one config constant so a swap is a one-line change, and the eval set (phase 06) can compare them.
+- **Tradeoff:** gpt-oss is a reasoning model, so very short prompts can spend tokens thinking; cap `max_tokens` and keep temperature 0 for extraction. If daily fair-use limits bite, drop to llama-3-3-70b for the cheap steps (filter parsing, verify) and keep gpt-oss for synthesis.
+- **Say it as:** "I tested every endpoint on the workspace with the same JSON prompt and picked the strongest one that passed, with a measured fallback."
+
 
 ## D13. Run the LangGraph agent inside the FastAPI app (not the Agent Bricks CLI)
 - **Why:** the Agent Bricks CLI is Beta, deploys to a separate target (Agent Runtime), and its `doctor` command only inspects local files, so it can't confirm Free Edition support before we commit days to it. One app keeps deployment simple and uses one of the three app slots.
