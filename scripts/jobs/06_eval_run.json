@@ -1,0 +1,21 @@
+{
+  "run_name": "wb-lessons 06_eval (one-time, serverless)",
+  "timeout_seconds": 7200,
+  "tasks": [
+    {
+      "task_key": "06_eval",
+      "environment_key": "default",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/<your-email>/wb-lessons-copilot/notebooks/06_eval",
+        "source": "WORKSPACE",
+        "base_parameters": {"set": "all", "limit": "0"}
+      }
+    }
+  ],
+  "environments": [
+    {
+      "environment_key": "default",
+      "spec": {"environment_version": "4", "dependencies": ["databricks-ai-search", "openai", "pydantic>=2", "langgraph", "lifelines", "mlflow>=3"]}
+    }
+  ]
+}
