@@ -1,0 +1,90 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+
+// Wire format from src/app/main.py: `event: <name>\ndata: <one JSON line>\n\n`, plus `: ping` comments.
+export type StepEvent = { step: string; index: number; total: number; note?: string }
+export type AgentResult = Record<string, unknown>
+export type RunStatus = 'idle' | 'running' | 'done' | 'error'
+
+export type AskRequest = { description: string; filters?: Record<string, unknown>; as_of_date?: string }
+
+/**
+ * Parse complete SSE frames out of a text buffer. Returns the frames and whatever partial frame is
+ * left over, so a chunk boundary in the middle of a frame is handled on the next read.
+ */
+export function parseSseChunk(buffer: string): { frames: { event: string; data: string }[]; rest: string } {
+  const frames: { event: string; data: string }[] = []
+  let rest = buffer
+  let end = rest.indexOf('\n\n')
+  while (end !== -1) {
+    const block = rest.slice(0, end)
+    rest = rest.slice(end + 2)
+    let event = 'message'
+    const dataLines: string[] = []
+    for (const line of block.split('\n')) {
+      if (line.startsWith(':')) continue // heartbeat comment
+      if (line.startsWith('event: ')) event = line.slice(7)
+      else if (line.startsWith('data: ')) dataLines.push(line.slice(6))
+    }
+    if (dataLines.length) frames.push({ event, data: dataLines.join('\n') })
+    end = rest.indexOf('\n\n')
+  }
+  return { frames, rest }
+}
+
+/**
+ * POST to /api/ask and read the SSE stream. EventSource can't POST a body, so this uses fetch +
+ * ReadableStream. A new run aborts the previous one; unmount aborts whatever is in flight.
+ */
+export function useAgentRun() {
+  const [events, setEvents] = useState<StepEvent[]>([])
+  const [result, setResult] = useState<AgentResult | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [status, setStatus] = useState<RunStatus>('idle')
+  const controllerRef = useRef<AbortController | null>(null)
+
+  const run = useCallback(async (request: AskRequest) => {
+    controllerRef.current?.abort()
+    const controller = new AbortController()
+    controllerRef.current = controller
+    setEvents([])
+    setResult(null)
+    setError(null)
+    setStatus('running')
+
+    try {
+      const response = await fetch('/api/ask', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(request),
+        signal: controller.signal,
+      })
+      if (!response.ok || !response.body) throw new Error(`HTTP ${response.status}`)
+
+      const reader = response.body.getReader()
+      const decoder = new TextDecoder()
+      let buffer = ''
+      for (;;) {
+        const { value, done } = await reader.read()
+        if (done) break
+        buffer += decoder.decode(value, { stream: true })
+        const parsed = parseSseChunk(buffer)
+        buffer = parsed.rest
+        for (const frame of parsed.frames) {
+          const data = JSON.parse(frame.data)
+          if (frame.event === 'step') setEvents((previous) => [...previous, data as StepEvent])
+          else if (frame.event === 'result') setResult(data as AgentResult)
+          else if (frame.event === 'error') throw new Error(String(data.message ?? 'agent error'))
+        }
+      }
+      setStatus('done')
+    } catch (caught) {
+      if (controller.signal.aborted) return // superseded by a newer run or unmounted: not an error
+      setError(caught instanceof Error ? caught.message : String(caught))
+      setStatus('error')
+    }
+  }, [])
+
+  useEffect(() => () => controllerRef.current?.abort(), [])
+
+  return { run, events, result, error, status }
+}

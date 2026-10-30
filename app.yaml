@@ -1,0 +1,13 @@
+# Databricks Apps start command. The platform sets DATABRICKS_APP_PORT and injects the app's
+# service-principal credentials as env vars, so the SDK's default config works with no tokens in code.
+command: ["uvicorn", "src.app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+env:
+  - name: DATABRICKS_APP_PORT
+    value: "8000"
+  # Filled in when the real agent lands (phase 04 to 07). Names fixed in docs/ARCHITECTURE.md "Naming".
+  - name: WB_MODEL_ENDPOINT
+    value: "databricks-gpt-oss-120b"
+  - name: WB_AI_SEARCH_INDEX
+    value: "workspace.wb_lessons.gold_knowledge_chunks_index"
+  - name: WB_MLFLOW_EXPERIMENT
+    value: "/Users/<your-email>/wb-lessons-experiment"

@@ -1,0 +1,3 @@
+# Installed by Databricks Apps at deploy time (the app's runtime deps only; laptop tooling is in pyproject.toml).
+fastapi>=0.115
+uvicorn[standard]>=0.30

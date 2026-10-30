@@ -1,0 +1,40 @@
+.form {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.textarea {
+  width: 100%;
+  min-height: 6rem;
+  padding: 0.5rem;
+  font: inherit;
+  box-sizing: border-box;
+}
+
+.button {
+  justify-self: start;
+  padding: 0.5rem 1rem;
+  font: inherit;
+}
+
+.steps {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.step {
+  padding: 0.25rem 0.5rem;
+  border-left: 3px solid currentColor;
+}
+
+.result {
+  padding: 0.75rem;
+  overflow-x: auto;
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+}
+
+.error {
+  color: #b00020;
+}

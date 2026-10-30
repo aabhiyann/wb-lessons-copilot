@@ -11,3 +11,4 @@ node_modules/
 src/app/static/.vite/
 # databricks
 .databricks/
+frontend/*.tsbuildinfo

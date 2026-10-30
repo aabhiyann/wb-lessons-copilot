@@ -120,3 +120,12 @@ This file is the answer to "why did you do it this way?" Add to it as you build.
 - **Tradeoff:** the agent shows current GP names, so a TTL searching "Agriculture and Food" needs the alias table in the query-understanding step too.
 - **Say it as:** "I found the rename by checking the data, and I let the project ID decide instead of trusting the labels."
 
+
+## D27. Frontend styling: CSS modules (no Tailwind)
+- **Why:** the page has a dozen components, not a design system. CSS modules give scoped class names with zero build config beyond what Vite already does, and the styles stay readable as plain CSS Abhiyan can explain line by line (phase 07 teach-back).
+- **Alternative:** Tailwind. Faster to iterate for someone who knows the utility names, but adds a dependency and a config, and turns markup into class soup that's hard to walk through in an interview.
+- **Tradeoff:** more hand-written CSS for layout; acceptable at this size.
+
+## D28. Hello-world app first (Step 0), real agent later
+- **Why:** packaging, auth, SSE streaming through the Databricks Apps proxy and the frontend build path are the things most likely to break in a way that costs a day. Deploying a fake stream first (`src/app/main.py::fake_agent_events`) surfaces them on day one, and the SSE wire format (`step` events then one `result`) is fixed now so `useAgentRun` is written once.
+- **Alternative:** build the agent first and deploy at the end. Leaves the riskiest integration for the last day.

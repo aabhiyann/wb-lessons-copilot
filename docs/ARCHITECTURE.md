@@ -227,7 +227,7 @@ and a long enough context window. Recorded in DECISIONS D12.
 - Evaluation (`mlflow.genai.evaluate`, notebook `06_eval`):
   - Deterministic: **first-draft** citation pass rate and the share of findings dropped by verify (the
     final answer always passes, because verify removes failing claims, so the final pass rate proves nothing).
-  - Built-in judges (VERIFY they run on Free Edition): retrieval groundedness and relevance, plus a guidelines judge ("never states a rating not in the data").
+  - Built-in judges (confirmed on Free Edition in preflight B8, MLflow 3.17.2: `Safety`, `RelevanceToQuery`, `RetrievalGroundedness`, `Correctness`, `Guidelines` all import and run when `model="databricks:/databricks-gpt-oss-120b"` is passed; the default judge model isn't available here): retrieval groundedness and relevance, plus a guidelines judge ("never states a rating not in the data").
   - Point-in-time data: every rating used in a backtest run must have been assigned before the simulated date. Chunks carry `rating_evaluation_fy`, and tools hide `outcome`/`successful` (set to unknown) when `rating_evaluation_fy >= as_of_fy`. The IEG ratings dataset keeps only the latest evaluation per project, so a project whose rating was revised after the simulated date drops out of the pool (conservative).
   - Backtest: 30 in-scope projects evaluated FY2023 or later; query = their PDO; `exclude_project_id` =
     the target and `as_of_fy` = the target's evaluation FY, passed into every tool (filtering at the
