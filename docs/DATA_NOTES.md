@@ -19,6 +19,13 @@ Observations about the data as loaded, with real numbers from the notebooks. Upd
   ("Specific Investment Loan", "Investment Project Financing"). `gold_project_profile` keeps both
   (`instrument`, `instrument_detail`).
 
+### Completion documents downloaded (Oct 30)
+- 620 in-scope projects; **1,126 documents saved** (539 ICRs, 587 ICR Reviews), 165.8M characters in total.
+- 114 failures: 76 with no document of that type in WDS (64 missing ICRs, 12 missing Reviews; older
+  projects often have a "Project Completion Report" instead), and 38 whose `txturl` returns HTTP 403/404
+  (all 38 have a `pdfurl`; a fallback through `ai_parse_document` is possible later, cut-list permitting).
+- So 587 of 620 projects (94.7%) have at least a Review text, which is the document the index relies on most (D34).
+
 ### Row counts and data-quality report
 _Filled from the `02_silver_gold` run (see below)._
 

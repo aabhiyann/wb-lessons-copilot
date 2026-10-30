@@ -34,7 +34,9 @@ ICR_SECTIONS = (
     ("me_quality", r"QUALITY OF MONITORING AND EVALUATION.*|MONITORING AND EVALUATION \(M&E\)"),
     ("compliance", r"ENVIRONMENTAL, SOCIAL,? AND FIDUCIARY COMPLIANCE"),
     ("lessons", r"LESSONS( LEARNED)?( AND RECOMMENDATIONS)?|LESSONS LEARNED AND RECOMMENDATIONS"),
-    ("annex", r"ANNEX(ES)?\b.*|DATA SHEET|RESULTS FRAMEWORK ANALYSIS|COMMENTS ON ISSUES RAISED BY.*|LIST OF SUPPORTING DOCUMENTS"),
+    # The data sheet comes first and is followed by the body, so it must not be "sticky" like the annexes.
+    ("data_sheet", r"DATA SHEET|RESULTS FRAMEWORK ANALYSIS"),
+    ("annex", r"ANNEX(ES)?\b.*|COMMENTS ON ISSUES RAISED BY.*|LIST OF SUPPORTING DOCUMENTS"),
 )
 
 ICRR_SECTIONS = (
@@ -55,7 +57,9 @@ ICRR_SECTIONS = (
 )
 
 # What goes into the index (D34). Everything else in a document is dropped before chunking.
-ICR_KEEP = ("key_factors", "outcome", "risk_to_do", "bank_performance", "me_quality", "lessons")
+# ICR "outcome" is left out: it is the largest section (about 10,000 chunks over 539 ICRs, mostly
+# indicator-by-indicator discussion) and the ICR Review covers outcome, efficacy and efficiency concisely.
+ICR_KEEP = ("key_factors", "risk_to_do", "bank_performance", "me_quality", "lessons")
 ICRR_KEEP = ("objectives", "relevance", "efficacy", "efficiency", "outcome", "risk_to_do", "bank_performance",
              "borrower_performance", "me_quality", "other_issues", "lessons")
 
@@ -127,6 +131,10 @@ def split_sections(text: str, patterns) -> list[Section]:
 
     for line in text.split("\n"):
         key = match_heading(line, patterns)
+        # Once in the annexes, stay there: the borrower's own ICR (an annex) repeats headings like
+        # "Lessons Learned", and only another ANNEX heading can follow an annex in the real template.
+        if key and current_key == "annex" and key != "annex":
+            key = None
         if key:
             flush()
             current_key, current_heading, buffer = key, line.strip(), []

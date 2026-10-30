@@ -56,6 +56,15 @@ def test_chunks_never_cross_a_section_and_only_kept_sections_are_used():
             assert "ANNEX" not in chunk.text
 
 
+def test_headings_inside_annexes_stay_in_the_annex():
+    text = ("2. KEY FACTORS AFFECTING IMPLEMENTATION AND OUTCOMES\n" + PARAGRAPH + "\n\n"
+            "ANNEX 7. SUMMARY OF BORROWER'S ICR\n" + PARAGRAPH + "\n\n"
+            "8. Lessons Learned\n" + PARAGRAPH + "\n\n"
+            "ANNEX 8. COMMENTS OF CO-FINANCIERS\n" + PARAGRAPH + "\n")
+    sections = ch.split_sections(text, ch.ICR_SECTIONS)
+    assert [s.key for s in sections] == ["key_factors", "annex", "annex"]
+
+
 def test_chunk_sizes_within_bounds():
     long_section = "\n\n".join([PARAGRAPH] * 12)       # ~1,500 tokens
     chunks = ch.chunk_text(long_section, target_tokens=400, max_tokens=500)

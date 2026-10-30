@@ -160,13 +160,17 @@ This file is the answer to "why did you do it this way?" Add to it as you build.
 - Ratings: DS00053 holds 12,641 rows for 12,640 project IDs; `silver_ratings` keeps the later `evaluation_fy` for the one duplicate.
 
 ## D34. **OPEN (proposal for Abhiyan):** what to index in phase 03 from the completion documents
-- **Facts (Oct 30, from 683 downloaded texts):** ICRs run 177k to 624k characters (median about 226k, roughly 55k tokens each); ICR Reviews run 30k to 63k characters (median about 45k, roughly 11k tokens). Every ICR has "Lessons Learned" and "Bank Performance" sections; 36 of 40 sampled have "Key Factors Affecting Implementation" and "Assessment of Outcomes"; 34 of 40 have "Risk to Development Outcome". ICR Reviews are numbered 1 to 15 ("6. Outcome", "7. Rationale for Risk to Development Outcome Rating", "8. Assessment of Bank Performance", "13. Lessons").
-- **Sizing:** about 615 projects have both documents. Indexing every ICR in full would be roughly 35M tokens (around 85,000 chunks of 400 tokens) on top of everything else, which is the wrong side of Free Edition's embedding throughput and a single search unit. Proposal, in order of priority:
-  1. **IEG lessons rows:** 13,388 chunks (one lesson each; D30). Always in.
-  2. **ICR Reviews in full,** minus the data sheet / ratings tables (sections 1, 12 and 15 of the numbered template): about 10k tokens each, roughly 15,000 chunks. The Review is IEG's own independent synthesis and the shortest complete account of each project.
-  3. **ICR key sections only:** "Key Factors Affecting Implementation and Outcome", "Lessons Learned", "Risk to Development Outcome", and the outcome assessment ("Assessment of Outcomes" / "Efficacy"), skipping annexes, data sheet, results framework tables and the project context. Estimated 15k to 25k characters per ICR, roughly 6,000 to 9,000 chunks.
-  4. **History documents** (phase 03b): 4 ISRs, 1 restructuring paper, 1 cancellation note for Nepal; 3 ISRs for Samoa, plus 1 or 2 more projects. Small.
-  Total about 35,000 to 40,000 chunks and roughly 12M tokens to embed with `databricks-gte-large-en`. The notebook will measure the real counts and tokens before creating the index and stop if the total is over 50,000 chunks.
-- **Dedupe:** an ICR Review's "Lessons" section repeats the IEG lesson rows for the same project; keep the lesson rows (they carry their own evaluation FY) and drop the overlapping review chunks by normalized-text overlap.
-- **Fallback if embedding is throttled:** drop item 3 (ICR sections) first, then shrink item 2 to the Review's Outcome, Risk, Bank Performance and Lessons sections (cut list item 5 in PLAN.md).
-- **Why not full ICRs:** most of an ICR's length is the results framework, disbursement tables and annexes, which are numbers without narrative and poor retrieval targets; the narrative a TTL wants lives in the four sections above.
+- **Facts (Oct 30, measured on all 1,126 downloaded texts with `src/etl/chunking.py`):** ICRs run 177k to 624k characters (median about 226k); ICR Reviews 30k to 63k (median about 45k). Sectioning works on both ICR templates (pre-2018 "3. Assessment of Outcomes", 2018+ "II. OUTCOME") and on the numbered ICR Review template; table-of-contents lines, data sheets and annexes are recognised and dropped.
+- **Measured chunk counts at 300 to 500 tokens (about 4 characters per token):**
+
+  | Source | What is kept | Chunks | Tokens |
+  |---|---|---:|---:|
+  | IEG lesson rows (D30) | one lesson = one chunk | 13,388 | 4.2M |
+  | ICR Reviews (587) | all narrative sections: objectives, relevance, efficacy, efficiency, outcome, risk, Bank and borrower performance, M&E, other issues, lessons (not project data, ratings table, ICR-quality comments) | 19,996 | 7.4M |
+  | ICRs (539) | key factors, risk to development outcome, Bank performance, M&E quality, lessons | 8,171 | 3.2M |
+  | **Total before dedupe** | | **41,555** | **14.8M** |
+
+  Left out on purpose: ICR "Outcome" sections (about 10,100 chunks and 4.5M tokens over 539 ICRs, mostly indicator-by-indicator discussion that the Review's efficacy section summarises), ICR context sections, all annexes, data sheets and results frameworks. Indexing every ICR in full would be roughly 40M tokens.
+- **Proposal:** index the table above (about 42k chunks, 15M tokens to embed with `databricks-gte-large-en`), after deduping Review "Lessons" chunks against the IEG lesson rows (character-shingle containment >= 0.6). The notebook measures the real count first and stops if it is over 50,000 chunks. History documents (phase 03b) add a few hundred chunks.
+- **Fallback if embedding is throttled or slow:** drop the ICR rows first (about 8,171 chunks), then shrink Reviews to outcome, risk, Bank performance and lessons (cut-list item 5). Each step is one constant (`ICR_KEEP`, `ICRR_KEEP`).
+- **Why not full ICRs:** most of an ICR's length is results tables, annexes and borrower comments: numbers without narrative and poor retrieval targets. The narrative a TTL wants is in the sections kept above, and the Review covers the rest independently.
