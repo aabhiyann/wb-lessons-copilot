@@ -160,7 +160,8 @@ This file is the answer to "why did you do it this way?" Add to it as you build.
 - `bronze_contracts` and `bronze_history_documents` follow the same pattern as the four listed bronze tables and feed `silver_contracts` and (phase 03b) `silver_isr_reports`. They are not yet in `docs/ARCHITECTURE.md` "Naming"; Abhiyan to confirm adding one line there.
 - Ratings: DS00053 holds 12,641 rows for 12,640 project IDs; `silver_ratings` keeps the later `evaluation_fy` for the one duplicate.
 
-## D34. **OPEN (proposal for Abhiyan):** what to index in phase 03 from the completion documents
+## D34. What to index in phase 03 from the completion documents (ACCEPTED by Abhiyan, Oct 31 2026)
+- **Status:** proposal below approved as written on Oct 31; the index is built from `gold_knowledge_chunks` (43,418 rows incl. 151 history chunks) with `03_index create_index=true`. Real counts after the build are in `docs/DATA_NOTES.md`.
 - **Facts (Oct 30, measured on all 1,126 downloaded texts with `src/etl/chunking.py`):** ICRs run 177k to 624k characters (median about 226k); ICR Reviews 30k to 63k (median about 45k). Sectioning works on both ICR templates (pre-2018 "3. Assessment of Outcomes", 2018+ "II. OUTCOME") and on the numbered ICR Review template; table-of-contents lines, data sheets and annexes are recognised and dropped. 536 of 539 ICRs and all 587 Reviews yield chunks; the 3 misses are a contents page without page numbers (2) and one text with no detectable headings.
 - **Measured chunk counts at 300 to 500 tokens (about 4 characters per token):**
 

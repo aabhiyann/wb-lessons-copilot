@@ -8,7 +8,7 @@
       "notebook_task": {
         "notebook_path": "/Workspace/Users/<your-email>/wb-lessons-copilot/notebooks/03_index",
         "source": "WORKSPACE",
-        "base_parameters": {"create_index": "false"}
+        "base_parameters": {"create_index": "true"}
       }
     }
   ],
