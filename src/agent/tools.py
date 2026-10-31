@@ -402,8 +402,8 @@ def time_to_contract_benchmark(runner: SqlRunner, global_practice: str | None, r
         conditions.append(f"global_practice = {sql_literal(global_practice)}")
     if region:
         conditions.append(f"region = {sql_literal(region)}")
-    statement = ("SELECT project_id, approval_date, first_signing_date, closing_date, status, days, event_type, global_practice, region "
-                 f"FROM gold_time_to_first_contract WHERE {' AND '.join(conditions)}")
+    statement = ("SELECT project_id, approval_date, first_signing_date, closing_date, status, days, event_type, global_practice, "
+                 f"global_practice_source, region FROM gold_time_to_first_contract WHERE {' AND '.join(conditions)}")
     try:
         rows, seconds = _timed(lambda: runner.run(statement))
     except Exception as error:  # noqa: BLE001
@@ -420,6 +420,14 @@ def time_to_contract_benchmark(runner: SqlRunner, global_practice: str | None, r
         result = cumulative_incidence(rows)
     except Exception as error:  # noqa: BLE001
         return ToolResult.failure(error, seconds)
+    # D41: most of this cohort is not IEG-rated yet, so its Global Practice label usually comes from the
+    # project's dominant sector. Say so next to the numbers rather than letting the label look authoritative.
+    note = "Projects approved on or after 2019-07-01 only (contracts data starts FY2020)."
+    if global_practice and rows:
+        from_sector = sum(1 for r in rows if r.get("global_practice_source") == "dominant_sector")
+        if from_sector:
+            note += (f" Global Practice label from the project's dominant sector for {from_sector} of {len(rows)} projects "
+                     f"(IEG has not rated them yet); from IEG ratings for the rest.")
     return ToolResult(ok=True, rows=[], seconds=seconds,
                       data={**result, "global_practice": global_practice, "region": region, "as_of_date": as_of_date,
-                            "coverage_note": "Projects approved on or after 2019-07-01 only (contracts data starts FY2020)."})
+                            "coverage_note": note})
