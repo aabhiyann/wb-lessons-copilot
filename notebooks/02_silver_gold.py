@@ -351,8 +351,28 @@ save(profile, "gold_procurement_profile")
 
 # COMMAND ----------
 
-first_signing = (c.groupBy("project_id").agg(F.min("signing_date").alias("first_signing_date")).toPandas())
+first_signing = (c.groupBy("project_id").agg(F.min("signing_date").alias("first_signing_date"),
+                                             F.first("project_global_practice_raw", ignorenulls=True).alias("contract_sectors")).toPandas())
 first_by_project = dict(zip(first_signing["project_id"], first_signing["first_signing_date"]))
+contract_sectors_by_project = dict(zip(first_signing["project_id"], first_signing["contract_sectors"]))
+
+
+def benchmark_global_practice(p: dict) -> tuple[str | None, str | None]:
+    """D41: the ratings GP when IEG has rated the project; otherwise the GP implied by the project's major
+    sectors (projects API), otherwise by the sectors the contracts dataset lists. Most of this cohort was
+    approved after FY2020 and is not rated yet, so without the fallback the benchmark had no Water, Digital
+    or Farming rows at all (Oct 31 run: 1,707 of 1,950 rows had no GP)."""
+    gp = gp_by_project.get(p["project_id"])
+    if gp:
+        return gp, "ratings"
+    gp = clean.global_practice_from_sectors(p.get("major_sector_names"))
+    if gp:
+        return gp, "project_sectors"
+    gp = clean.global_practice_from_sectors(contract_sectors_by_project.get(p["project_id"]))
+    if gp:
+        return gp, "contract_sectors"
+    return None, None
+
 
 ttfc_rows = []
 for p in silver_projects_pd.to_dict("records"):
@@ -362,19 +382,36 @@ for p in silver_projects_pd.to_dict("records"):
     days, event = clean.time_to_first_contract(approval, first, closing, p["status"], TODAY)
     if days is None:
         continue
+    gp, gp_source = benchmark_global_practice(p)
     ttfc_rows.append({"project_id": p["project_id"], "approval_date": approval, "first_signing_date": first,
                       "closing_date": closing, "status": p["status"], "days": days, "event_type": event,
-                      "as_of_computed": TODAY, "global_practice": gp_by_project.get(p["project_id"]),
+                      "as_of_computed": TODAY, "global_practice": gp, "global_practice_source": gp_source,
                       "region": p["region"], "country_iso2": p["country_iso2"], "instrument": p["instrument"],
                       "total_commitment_usd_m": p["total_commitment_usd_m"]})
 ttfc_pd = pd.DataFrame(ttfc_rows)
 print("event_type counts:", ttfc_pd["event_type"].value_counts().to_dict())
+print("global_practice source:", ttfc_pd["global_practice_source"].fillna("none").value_counts().to_dict())
+REPORT["dq"]["time_to_first_contract_gp_source"] = {str(k): int(v) for k, v in ttfc_pd["global_practice_source"].fillna("none").value_counts().items()}
+# How good is the sector mapping? Measured where both the ratings GP and the sectors exist.
+rated = silver_projects_pd[silver_projects_pd["project_id"].isin(gp_by_project)].copy()
+rated["gp_from_sectors"] = rated["major_sector_names"].map(clean.global_practice_from_sectors)
+rated["gp_rated"] = rated["project_id"].map(gp_by_project)
+mapped = rated[rated["gp_from_sectors"].notna()]
+agreement = {gp: {"n_rated": int((rated["gp_rated"] == gp).sum()),
+                  "n_mapped": int((mapped["gp_from_sectors"] == gp).sum()),
+                  "precision": round(float(((mapped["gp_from_sectors"] == gp) & (mapped["gp_rated"] == gp)).sum() / max(1, (mapped["gp_from_sectors"] == gp).sum())), 3),
+                  "recall": round(float(((mapped["gp_from_sectors"] == gp) & (mapped["gp_rated"] == gp)).sum() / max(1, (rated["gp_rated"] == gp).sum())), 3)}
+             for gp in ("Water", "Farming and Agribusiness", "Digital & AI")}
+agreement["all_mapped_exact"] = round(float((mapped["gp_from_sectors"] == mapped["gp_rated"]).mean()), 3) if len(mapped) else None
+print("sector->GP mapping vs ratings GP:", agreement)
+REPORT["dq"]["sector_gp_mapping_vs_ratings"] = agreement
 TTFC_SCHEMA = T.StructType([
     T.StructField("project_id", T.StringType()), T.StructField("approval_date", T.DateType()),
     T.StructField("first_signing_date", T.DateType()), T.StructField("closing_date", T.DateType()),
     T.StructField("status", T.StringType()), T.StructField("days", T.IntegerType()),
     T.StructField("event_type", T.IntegerType()), T.StructField("as_of_computed", T.DateType()),
-    T.StructField("global_practice", T.StringType()), T.StructField("region", T.StringType()),
+    T.StructField("global_practice", T.StringType()), T.StructField("global_practice_source", T.StringType()),
+    T.StructField("region", T.StringType()),
     T.StructField("country_iso2", T.StringType()), T.StructField("instrument", T.StringType()),
     T.StructField("total_commitment_usd_m", T.DoubleType()),
 ])

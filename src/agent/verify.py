@@ -18,6 +18,11 @@ RATING_WORDS = ("Highly Satisfactory", "Satisfactory", "Moderately Satisfactory"
 _PROJECT_ID = re.compile(r"\bP\d{6}\b")
 _RATING = re.compile("|".join(re.escape(w) for w in sorted(RATING_WORDS, key=len, reverse=True)))
 _NUMBER = re.compile(r"\d+(?:\.\d+)?")
+# Dates are checked as whole dates, not as the digits they are made of: without this, "2023-08-28" in a
+# finding failed as "values not in the data: ['08', '28']" (seen in the first live 05_agent run, Oct 31).
+_ISO_DATE = re.compile(r"\b(?:19|20)\d{2}-\d{2}-\d{2}\b")
+_MONTH = r"(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?"
+_MONTH_DATE = re.compile(rf"\b(?:\d{{1,2}}(?:st|nd|rd|th)?\s+)?{_MONTH}\s*(?:\d{{1,2}}(?:st|nd|rd|th)?,?\s*)?(?:19|20)\d{{2}}\b")
 
 
 @dataclass
@@ -69,6 +74,22 @@ def _observed_values(context: Context) -> set[str]:
     return values
 
 
+def _observed_dates(context: Context) -> set[str]:
+    """ISO dates an `observed` finding may quote: any date-shaped string in the events, benchmark rows,
+    base rates or cited evidence (report dates, change dates, document dates, the as-of date)."""
+    dates: set[str] = set()
+    rows = list(context.change_events.values()) + list(context.benchmark_rows.values()) + list(context.evidence.values()) + [context.base_rates]
+    for row in rows:
+        for value in (row or {}).values():
+            if isinstance(value, str) and _ISO_DATE.fullmatch(value[:10]):
+                dates.add(value[:10])
+            elif isinstance(value, date):
+                dates.add(value.isoformat())
+    if context.as_of_date:
+        dates.add(context.as_of_date.isoformat())
+    return dates
+
+
 def _fmt(value) -> str:
     return str(int(value)) if float(value).is_integer() else str(value)
 
@@ -80,6 +101,7 @@ def verify_draft(findings: list[dict], context: Context) -> tuple[list[str], lis
     failing: set[int] = set()
     known_ids = set(context.evidence) | set(context.change_events) | set(context.benchmark_rows)
     observable = _observed_values(context)
+    observable_dates = _observed_dates(context)
 
     for index, finding in enumerate(findings):
         label = f"finding {index + 1} ({finding.get('type')})"
@@ -111,7 +133,15 @@ def verify_draft(findings: list[dict], context: Context) -> tuple[list[str], lis
                         failing.add(index)
         if finding.get("basis") == "observed":
             ratings = set(_RATING.findall(text))
-            numbers = set(_NUMBER.findall(text.replace("%", "")))
+            # Whole dates first: an ISO date must be one the data holds; month-name dates ("28 August 2023",
+            # "Sept. 2022") are removed so their day numbers are not mistaken for quoted values.
+            iso_dates = set(_ISO_DATE.findall(text))
+            bad_dates = iso_dates - observable_dates
+            if bad_dates:
+                problems.append(f"{label}: observed finding quotes dates not in the data: {sorted(bad_dates)}")
+                failing.add(index)
+            without_dates = _MONTH_DATE.sub(" ", _ISO_DATE.sub(" ", text))
+            numbers = set(_NUMBER.findall(without_dates.replace("%", "")))
             quoted = ratings | numbers
             unsupported = {q for q in quoted if q not in observable and not _PROJECT_ID.fullmatch("P" + q)}
             unsupported = {q for q in unsupported if not re.fullmatch(r"(19|20)\d{2}", q)}   # years are fine

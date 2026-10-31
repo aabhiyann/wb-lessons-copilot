@@ -170,3 +170,16 @@ def test_current_global_practice_maps_old_names_only():
     assert clean.current_global_practice("Water") == "Water"
     assert clean.current_global_practice(None) is None
     assert clean.current_global_practice("") is None
+
+
+def test_global_practice_from_sectors_first_mapped_sector_wins():
+    # projects API shape (JSON list string, as stored in silver_projects.major_sector_names)
+    assert clean.global_practice_from_sectors('["Water, Sanitation and Waste Management","Public Administration"]') == "Water"
+    assert clean.global_practice_from_sectors(["Public Administration", "Agriculture, Fishing and Forestry"]) == "Farming and Agribusiness"
+    # contracts dataset shape (semicolon-separated, old spellings)
+    assert clean.global_practice_from_sectors("Public Admin;Info & Communication") == "Digital & AI"
+    assert clean.global_practice_from_sectors("Agriculture;Industry & Trade/Ser") == "Farming and Agribusiness"
+    # unmapped on purpose, empty, NaN
+    assert clean.global_practice_from_sectors("Public Admin") is None
+    assert clean.global_practice_from_sectors(None) is None
+    assert clean.global_practice_from_sectors(float("nan")) is None

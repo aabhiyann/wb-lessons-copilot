@@ -27,6 +27,19 @@ def test_clean_draft_passes():
     assert problems == [] and failing == []
 
 
+def test_observed_dates_are_checked_whole_not_as_digits():
+    # The change event is dated 2023-08-28: quoting that date (ISO or spelled out) is fine, and its digits
+    # must not be reported as unsupported values. A date the data does not hold is a problem.
+    ok = [{"type": "predecessor_history", "basis": "observed", "citations": ["ev:1"],
+           "text": "P176543 fell from Satisfactory to Unsatisfactory on 2023-08-28, i.e. by 28 August 2023 (Sept. 2022 was still fine)."}]
+    problems, failing = verify_draft(ok, CONTEXT)
+    assert problems == [] and failing == []
+    bad = [{"type": "predecessor_history", "basis": "observed", "citations": ["ev:1"],
+            "text": "P176543 was downgraded on 2023-11-30."}]
+    problems, failing = verify_draft(bad, CONTEXT)
+    assert failing == [0] and "dates not in the data: ['2023-11-30']" in problems[0]
+
+
 def test_missing_and_unknown_citations_fail():
     findings = [
         {"type": "risk", "basis": "interpretation", "text": "Risky.", "citations": []},

@@ -6,6 +6,7 @@ Every rule here answers a gotcha listed in docs/DATA_SOURCES.md or a decision in
 
 from __future__ import annotations
 
+import json
 import re
 from datetime import date
 
@@ -191,6 +192,7 @@ __all__ = [
     "OUTCOME_SCORES", "SUCCESS_THRESHOLD", "outcome_score", "is_successful", "usd_millions", "first_and_flag",
     "cdata_text", "fiscal_year", "to_int", "split_lessons", "CONTRACTS_START", "time_to_first_contract",
     "normalize_label", "parse_amount", "parse_date", "GP_RENAMES", "current_global_practice",
+    "SECTOR_TO_GP", "global_practice_from_sectors",
 ]
 
 
@@ -209,6 +211,47 @@ GP_RENAMES = {
     "Health": "Health, Nutrition & Population",
     "Environment": "Environment, Natural Resources & the Blue Economy",
 }
+
+
+# Major sector -> Global Practice (D41). Only IEG-rated projects carry a GP in the ratings data, so projects
+# approved since FY2020 (the contract benchmark cohort) need one from their sectors instead. Keys cover both
+# spellings seen: the projects API ("Water, Sanitation and Waste Management") and the contracts dataset's
+# `project_global_practice` field ("Water/Sanit/Waste", semicolon-separated). "Public Administration" is left
+# unmapped on purpose: it goes to Governance, Urban or Social depending on the project, and a wrong GP is
+# worse than none for a benchmark.
+SECTOR_TO_GP = {
+    "Agriculture, Fishing and Forestry": "Farming and Agribusiness", "Agriculture": "Farming and Agribusiness",
+    "Water, Sanitation and Waste Management": "Water", "Water/Sanit/Waste": "Water",
+    "Information and Communications Technologies": "Digital & AI", "Info & Communication": "Digital & AI",
+    "Education": "Education",
+    "Health": "Health, Nutrition & Population",
+    "Energy and Extractives": "Energy", "Energy & Extractives": "Energy",
+    "Transportation": "Transport and Logistics",
+    "Social Protection": "Social Policy",
+    "Financial Sector": "Finance, Competitiveness and Innovation",
+    "Industry, Trade and Services": "Finance, Competitiveness and Innovation", "Industry & Trade/Ser": "Finance, Competitiveness and Innovation",
+}
+
+
+def global_practice_from_sectors(sectors) -> str | None:
+    """First mapped major sector wins (the lists are ordered by share). Accepts a list, a JSON-encoded list
+    or a semicolon-separated string; None when nothing maps."""
+    if sectors is None or (isinstance(sectors, float) and sectors != sectors):   # NaN from pandas
+        return None
+    if isinstance(sectors, str):
+        text = sectors.strip()
+        if text.startswith("["):
+            try:
+                sectors = json.loads(text)
+            except ValueError:
+                sectors = [text]
+        else:
+            sectors = text.split(";")
+    for sector in sectors:
+        gp = SECTOR_TO_GP.get(str(sector).strip())
+        if gp:
+            return gp
+    return None
 
 
 def current_global_practice(name: str | None) -> str | None:
