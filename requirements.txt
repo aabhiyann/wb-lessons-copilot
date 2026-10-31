@@ -8,3 +8,4 @@ mlflow>=3
 langgraph>=1
 lifelines
 pandas
+openai>=1.50   # the Databricks SDK chat client (serving_endpoints.get_open_ai_client) needs it; the serverless job envs declare it too

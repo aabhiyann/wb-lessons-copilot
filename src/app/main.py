@@ -174,7 +174,11 @@ async def filters() -> dict[str, Any]:
     """Allowed values per field for the UI's selects: {field: [{value, label, n_projects}]}."""
     if AGENT_MODE != "real" and _agent is None:
         return {"global_practice": [], "region": [], "country": [], "instrument": []}
-    values = (await asyncio.to_thread(get_agent)).box.filter_values
+    try:
+        values = (await asyncio.to_thread(get_agent)).box.filter_values
+    except Exception as error:  # noqa: BLE001  a bare 500 hid the cause on the first deploy (service-principal grants)
+        log.exception("filters failed")
+        raise HTTPException(status_code=502, detail=f"{type(error).__name__}: {str(error)[:600]}") from error
     out: dict[str, list] = {}
     for row in values.rows:
         out.setdefault(row["field"], []).append({"value": row["value"], "label": row["label"], "n_projects": row["n_projects"]})
