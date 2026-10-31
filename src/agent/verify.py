@@ -74,11 +74,42 @@ def _number_forms(value) -> set[str]:
     """The ways a model may legitimately write a number from the data: as is, and for a share in [0, 1] as a
     percentage rounded to the unit or to one decimal (0.576 -> "58" and "57.6"; the one-decimal form was
     wrongly rejected in the Oct 31 live run)."""
-    forms = {_fmt(value)}
+    forms = {_fmt(value), _fmt(round(value)), _fmt(round(value, 1)), _fmt(round(value, 2))}
     if 0 <= value <= 1:
         forms.add(_fmt(round(value * 100)))
         forms.add(_fmt(round(value * 100, 1)))
+    # Amounts: 197,820,000 may be written "197.82 million", "198 million" or "197,820 thousand". The first eval
+    # run (Oct 31) rejected 13 of 21 first drafts over such forms taken straight from the procurement rows.
+    if abs(value) >= 1_000:
+        for divisor in (1_000, 1_000_000, 1_000_000_000):
+            scaled = value / divisor
+            if abs(scaled) >= 0.1:
+                forms.update({_fmt(round(scaled)), _fmt(round(scaled, 1)), _fmt(round(scaled, 2))})
     return forms
+
+
+_DASHES = dict.fromkeys(map(ord, "‐‑‒–—―−"), "-")
+_THOUSANDS = re.compile(r"(?<=\d),(?=\d{3}\b)")
+
+
+def _normalize_text(text: str) -> str:
+    """Models write "2019‑07‑01" with a non-breaking hyphen (U+2011) and "1,500,000" with separators; both
+    broke the whole-date and whole-number checks in the first eval run (Oct 31). Dashes become '-', and the
+    separators inside numbers are removed."""
+    return _THOUSANDS.sub("", text.translate(_DASHES))
+
+
+BENCHMARK_ID = "bench:time_to_first_contract"
+
+
+def normalize_citations(findings: list[dict], known_ids: set[str]) -> list[dict]:
+    """Repair the one citation shorthand seen in practice: a bare "bench" for the benchmark row. Anything
+    else is left alone for verify to judge. Returns new dicts; the input is not changed."""
+    repaired = []
+    for finding in findings:
+        citations = [BENCHMARK_ID if c == "bench" and BENCHMARK_ID in known_ids else c for c in (finding.get("citations") or [])]
+        repaired.append({**finding, "citations": citations})
+    return repaired
 
 
 def _observed_dates(context: Context) -> set[str]:
@@ -126,7 +157,7 @@ def verify_draft(findings: list[dict], context: Context) -> tuple[list[str], lis
                 if context.as_of_date and _dated_after(item, context.as_of_date):
                     problems.append(f"{label}: citation {cid!r} is dated after the as-of date {context.as_of_date}")
                     failing.add(index)
-        text = finding.get("text") or ""
+        text = _normalize_text(finding.get("text") or "")
         # A rating word next to a project ID must match what the data says about that project.
         for pid in _PROJECT_ID.findall(text):
             if pid in context.project_outcomes:

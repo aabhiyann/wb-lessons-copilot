@@ -104,4 +104,6 @@ ASSISTANT FINDINGS:
 
 
 def anticipation_prompt(target_lessons: str, findings: str) -> str:
-    return ANTICIPATION_PROMPT.format(target_lessons=target_lessons[:12000], findings=findings[:8000])
+    # str.replace, not str.format: the template's json example {"score": ...} is a literal, and .format() read it as
+    # a placeholder (KeyError '"score"'), which silently nulled every judge score in the first eval run (Oct 31).
+    return ANTICIPATION_PROMPT.replace("{target_lessons}", target_lessons[:12000]).replace("{findings}", findings[:8000])

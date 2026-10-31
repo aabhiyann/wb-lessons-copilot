@@ -22,6 +22,14 @@ OUTPUT = {
 }
 
 
+def test_anticipation_prompt_keeps_the_json_example_and_fills_both_texts():
+    # The template holds a literal {"score": ...} example; str.format read it as a placeholder and the judge
+    # failed on every case of the first eval run. Both texts must appear and the example must survive.
+    prompt = scorers.anticipation_prompt("LESSON ONE", "FINDING ONE")
+    assert "LESSON ONE" in prompt and "FINDING ONE" in prompt
+    assert '{"score": 0|1|2' in prompt and "{target_lessons}" not in prompt
+
+
 def test_citation_pass_and_dropped_share():
     assert scorers.first_draft_citation_pass(OUTPUT) == 0
     assert scorers.dropped_findings_share(OUTPUT) == 0.25        # 1 dropped of 4 drafted

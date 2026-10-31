@@ -36,6 +36,23 @@ def test_observed_share_may_be_written_as_percent_with_one_decimal():
     assert failing == [0] and "57.9" in problems[0]
 
 
+def test_observed_amounts_dates_with_odd_hyphens_and_bench_alias():
+    from src.agent.verify import normalize_citations
+    ctx = Context(evidence=EVIDENCE, change_events=EVENTS,
+                  benchmark_rows={"bench:time_to_first_contract": {"row_id": "bench:time_to_first_contract", "n": 28, "as_of_date": "2019-07-01"},
+                                  "proc:P000001": {"row_id": "proc:P000001", "contract_count": 12, "total_amount_usd": 197820000.0, "prior_review_share": 0.453}},
+                  as_of_date=date(2023, 12, 31))
+    findings = normalize_citations([{"type": "procurement", "basis": "observed", "citations": ["bench", "proc:P000001"],
+                                     "text": "P000001 signed 12 contracts worth US$197.82 million (197,820,000 dollars; about 198 million), 45.3% under prior review, "
+                                             "benchmark of 28 projects as of 2019‑07‑01."}], set(ctx.benchmark_rows))
+    assert findings[0]["citations"] == ["bench:time_to_first_contract", "proc:P000001"]
+    assert verify_draft(findings, ctx) == ([], [])
+    # a number that is not in the rows still fails
+    bad = [{"type": "procurement", "basis": "observed", "citations": ["proc:P000001"], "text": "P000001 signed 14 contracts."}]
+    problems, failing = verify_draft(bad, ctx)
+    assert failing == [0] and "'14'" in problems[0]
+
+
 def test_observed_dates_are_checked_whole_not_as_digits():
     # The change event is dated 2023-08-28: quoting that date (ISO or spelled out) is fine, and its digits
     # must not be reported as unsupported values. A date the data does not hold is a problem.

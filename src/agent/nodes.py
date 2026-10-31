@@ -16,7 +16,7 @@ from src.agent import tools
 from src.agent.filters import FilterValues, normalize_filters
 from src.agent.llm import Llm, load_prompt, schema_hint
 from src.agent.schemas import Draft, Finding, State, Understanding
-from src.agent.verify import Context, verify_draft
+from src.agent.verify import Context, normalize_citations, verify_draft
 from src.etl.clean import fiscal_year
 
 log = logging.getLogger("agent.nodes")
@@ -270,7 +270,10 @@ def synthesize(state: State, box: Toolbox) -> dict:
     except Exception as error:  # noqa: BLE001
         return {"attempts": attempts, "draft": {"findings": [], "error": str(error)},
                 "events": [event("synthesize", "error", f"attempt {attempts}: {error}")]}
-    return {"attempts": attempts, "draft": {**draft.model_dump(), "prompt_version": version, "llm_seconds": round(call.seconds, 2),
+    dumped = draft.model_dump()
+    # "bench" alone was the model's most common citation slip in the first eval run; repair it before verify
+    dumped["findings"] = normalize_citations(dumped["findings"], set(benchmark_rows_for(state)))
+    return {"attempts": attempts, "draft": {**dumped, "prompt_version": version, "llm_seconds": round(call.seconds, 2),
                                             "retried_json": call.retried, "context_chars": len(system) + len(user)},
             "events": [event("synthesize", "done", f"attempt {attempts}: {len(draft.findings)} findings in {call.seconds:.1f}s")]}
 
