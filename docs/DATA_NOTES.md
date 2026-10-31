@@ -205,3 +205,25 @@ passed, respond, result); 23 similar projects, 18 evidence passages, 1 history t
 0 dropped, verification passed on attempt 2; trace `tr-6e01d51b1c3f3ad3e5b5cd10cb882255`. Coverage stays "incomplete"
 because only 2 close matches existed before relaxing (D39). UI screenshots wait for the grants (the deployed app needs a
 signed-in browser; the built-in browser cannot reach a laptop server).
+
+## Phase 06: first full eval run (Oct 31, 17:50 to 18:34 UTC, `06_eval`, 20 design + 30 backtest + 5 temporal, 0 errors)
+Results file `results_20261031T175053Z.json` on the Volume (kept locally as `eval_results_run1.json`). Two defects made the
+run a dress rehearsal rather than the reported result:
+- **The anticipation judge never scored anything** (29 of 30 cases `null`, the 30th had no findings): `anticipation_prompt`
+  filled its template with `str.format`, and the template's literal `{"score": 0|1|2 ...}` example was read as a
+  placeholder (`KeyError '"score"'`), caught and recorded as "judge failed". `tests/test_scorers.py` did not call the
+  function. Fixed (`str.replace`) with a test.
+- **The full agent's first draft passed verification in only 2 of 29 backtest cases (baseline 27 of 30)**, and 17 to 19%
+  of findings were dropped. Traces of 12 cases: 13 of 21 verify events were "observed finding quotes values not in the
+  data" on *procurement* findings (US$197.82 million for 197,820,000; "1,500,000" split on commas; dates with a U+2011
+  hyphen), 5 were citations not in the evidence (3 of them the bare id "bench"), 1 a real rating contradiction. The
+  verifier now accepts amounts scaled to thousands/millions/billions, strips thousands separators and unicode dashes,
+  and the bare "bench" citation is repaired before verify. The baseline's 90 to 95% "pass" is not comparable: it has no
+  verify step, the scorer only checks that its citations exist.
+Numbers that stand regardless: scope accuracy 20/20 (baseline 17/20); per-field filter accuracy global_practice 16/20,
+region 19/20, country 18/20, all three 14/20; leakage violations 0 and target leaked 0 in all 30 backtest cases;
+temporal set 5/5 with no citation after the as-of date and no forbidden later-event term; mean latency 31 s (design) and
+36 s (backtest) for the full agent, 12 to 15 s for the baseline. Filter misses to review with Abhiyan: dq03 (Ethiopia
+irrigation chosen as Water, expected Farming), dq09 (Pakistan placed in South Asia, the region the ratings data uses,
+expected the newer MENAAP name), dq13/dq15 (Energy / Urban given where the design set expected no GP), dq20 (Honduras
+roads-plus-coffee read as Infrastructure), dq02 (no country set). Rerun started 18:4x UTC with both fixes.
