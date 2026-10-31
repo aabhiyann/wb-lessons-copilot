@@ -145,3 +145,24 @@ With `as_of_fy = 2020`: ALL: 447 projects, 70.9% successful (HS 13, S 141, MS 16
 `find_related_projects('NP', 'Digital & AI', 0)`: **0 rows**. P176543 (cancelled, never IEG-rated) has no Global Practice in
 DS00053, so a GP filter can't find it; the agent still gets it when the user names it in the description or ticks it in the
 UI. Known limitation of taking GP from ratings only (D26); a sector-to-GP fallback for unrated projects is a possible follow-up.
+## Phase 05: first live agent run (Oct 31, `05_agent`, model `databricks-gpt-oss-120b`)
+First attempt: all six examples failed in `understand` with HTTP 400 "messages must contain the word json": the
+endpoint checks the user message, not the system prompt. Fixed in `Llm.json`; second run:
+
+| example | as of | s | in scope | filters | similar (close) | evidence (projects S/U) | findings kept / dropped | verify | coverage |
+|---|---|---:|---|---|---|---|---|---|---|
+| nepal_digital_asof_2025 | 2025-06-30 | 52.5 | yes | Digital & AI, South Asia, IPF (NP dropped after relax) | 23 (2) | 12 from 6 (5/1) + 6 history | 6 / 2 | failed after 2 attempts | incomplete |
+| nepal_digital_asof_2023 | 2023-06-30 | 41.6 | yes | same | 10 (1) | 12 from 6 (3/3) + 4 history | 5 / 1 | failed after 2 | incomplete |
+| ethiopia_irrigation | none | 33.0 | yes | Farming, ESA, ET, IPF | 25 (25) | 12 from 4 (3/1) | 8 / 1 | failed after 2 | incomplete |
+| bangladesh_extension | none | 33.7 | yes | Farming, South Asia, BD, IPF | 25 (25) | 12 from 5 (3/2) | 8 / 0 | passed first draft | supported |
+| vague | none | 1.5 | no | | | | | | unavailable |
+| out_of_scope | none | 1.3 | no | | | | | | unavailable |
+
+As-of check passed: with as-of 2023-06-30 the latest history date used was 2023-04-25 (2024-03-05 for the 2025 run). The
+Nepal 2025 run cited the DNA cancellation note and the restructuring paper, and reported the P176543 slide from Satisfactory
+(Sep 2022) to Unsatisfactory (Aug 2023) from the change events. What verify dropped: a finding calling P155235
+"Satisfactory" when the data says Moderately Satisfactory (a real catch), four "procurement" findings quoting numbers
+(27, 390, 700, 89 ...) that the empty benchmark never contained (real catches), and attempt-1 history findings flagged for
+digits of dates like 2023-08-28 (false positives; the verifier now checks dates whole, see commit of Oct 31). The benchmark
+was empty for three of four examples because the cohort table had no GP for unrated projects: D41.
+
