@@ -128,6 +128,9 @@ def project_row(p: dict) -> dict:
         "ida_commitment_usd_m": clean.usd_millions(p.get("idacommamt")),
         "pdo": clean.cdata_text(p.get("pdo")), "project_abstract": clean.cdata_text(p.get("project_abstract")),
         "sector_names": names(p.get("sector")), "major_sector_names": names(p.get("mjsector_namecode"), "name"),
+        # D41: the major sector with the largest summed share (v3 `major_sectors`); the names list above is unordered
+        "dominant_major_sector": clean.dominant_major_sector(p.get("major_sectors"))[0],
+        "dominant_sector_percent": clean.dominant_major_sector(p.get("major_sectors"))[1],
         "theme_names": names(p.get("mjtheme_namecode"), "name"),
         "team_lead": None if p.get("teamleadname") in (None, "NIL") else p.get("teamleadname"),
         "env_category": p.get("envassesmentcategorycode"), "url": p.get("url"),
@@ -147,6 +150,7 @@ PROJECTS_SCHEMA = T.StructType([
     T.StructField("ibrd_commitment_usd_m", T.DoubleType()), T.StructField("ida_commitment_usd_m", T.DoubleType()),
     T.StructField("pdo", T.StringType()), T.StructField("project_abstract", T.StringType()),
     T.StructField("sector_names", T.ArrayType(T.StringType())), T.StructField("major_sector_names", T.ArrayType(T.StringType())),
+    T.StructField("dominant_major_sector", T.StringType()), T.StructField("dominant_sector_percent", T.DoubleType()),
     T.StructField("theme_names", T.ArrayType(T.StringType())), T.StructField("team_lead", T.StringType()),
     T.StructField("env_category", T.StringType()), T.StructField("url", T.StringType()),
 ])
@@ -202,7 +206,8 @@ save(spark.table("silver_projects_stage")
      .select("project_id", "project_name", "status", "global_practice", "region", "country_name", "country_iso2",
              "is_multi_country", "instrument", "product_line", "approval_fy", "board_approval_date", "closing_date",
              "closing_fy", "total_commitment_usd_m", "ibrd_commitment_usd_m", "ida_commitment_usd_m", "pdo",
-             "project_abstract", "sector_names", "major_sector_names", "theme_names", "team_lead", "env_category", "url"),
+             "project_abstract", "sector_names", "major_sector_names", "dominant_major_sector", "dominant_sector_percent",
+             "theme_names", "team_lead", "env_category", "url"),
      "silver_projects")
 spark.sql("DROP TABLE IF EXISTS silver_projects_stage")
 
@@ -351,26 +356,22 @@ save(profile, "gold_procurement_profile")
 
 # COMMAND ----------
 
-first_signing = (c.groupBy("project_id").agg(F.min("signing_date").alias("first_signing_date"),
-                                             F.first("project_global_practice_raw", ignorenulls=True).alias("contract_sectors")).toPandas())
+first_signing = (c.groupBy("project_id").agg(F.min("signing_date").alias("first_signing_date")).toPandas())
 first_by_project = dict(zip(first_signing["project_id"], first_signing["first_signing_date"]))
-contract_sectors_by_project = dict(zip(first_signing["project_id"], first_signing["contract_sectors"]))
 
 
 def benchmark_global_practice(p: dict) -> tuple[str | None, str | None]:
-    """D41: the ratings GP when IEG has rated the project; otherwise the GP implied by the project's major
-    sectors (projects API), otherwise by the sectors the contracts dataset lists. Most of this cohort was
-    approved after FY2020 and is not rated yet, so without the fallback the benchmark had no Water, Digital
-    or Farming rows at all (Oct 31 run: 1,707 of 1,950 rows had no GP)."""
+    """D41: the ratings GP when IEG has rated the project; otherwise the GP implied by the project's dominant
+    major sector (largest summed share in the v3 `major_sectors` field). Most of this cohort was approved
+    after FY2020 and is not rated yet, so without the fallback the benchmark had no Water, Digital or
+    Farming rows at all (Oct 31 run: 1,707 of 1,950 rows had no GP). The first-listed major sector was
+    tried first and rejected: the v2 list is not in share order."""
     gp = gp_by_project.get(p["project_id"])
     if gp:
         return gp, "ratings"
-    gp = clean.global_practice_from_sectors(p.get("major_sector_names"))
+    gp = clean.global_practice_from_sectors([p.get("dominant_major_sector") or ""])
     if gp:
-        return gp, "project_sectors"
-    gp = clean.global_practice_from_sectors(contract_sectors_by_project.get(p["project_id"]))
-    if gp:
-        return gp, "contract_sectors"
+        return gp, "dominant_sector"
     return None, None
 
 
@@ -392,9 +393,11 @@ ttfc_pd = pd.DataFrame(ttfc_rows)
 print("event_type counts:", ttfc_pd["event_type"].value_counts().to_dict())
 print("global_practice source:", ttfc_pd["global_practice_source"].fillna("none").value_counts().to_dict())
 REPORT["dq"]["time_to_first_contract_gp_source"] = {str(k): int(v) for k, v in ttfc_pd["global_practice_source"].fillna("none").value_counts().items()}
-# How good is the sector mapping? Measured where both the ratings GP and the sectors exist.
-rated = silver_projects_pd[silver_projects_pd["project_id"].isin(gp_by_project)].copy()
-rated["gp_from_sectors"] = rated["major_sector_names"].map(clean.global_practice_from_sectors)
+# How good is the dominant-sector mapping? Measured on projects IEG rated in FY2018 or later (Global
+# Practices exist since FY2015 and older evaluations often carry no GP), where both labels exist.
+fy_by_project = dict(zip(silver_ratings_pd["project_id"], silver_ratings_pd["evaluation_fy"]))
+rated = silver_projects_pd[silver_projects_pd["project_id"].map(lambda i: bool(gp_by_project.get(i)) and (fy_by_project.get(i) or 0) >= 2018)].copy()
+rated["gp_from_sectors"] = rated["dominant_major_sector"].map(lambda s: clean.global_practice_from_sectors([s or ""]))
 rated["gp_rated"] = rated["project_id"].map(gp_by_project)
 mapped = rated[rated["gp_from_sectors"].notna()]
 agreement = {gp: {"n_rated": int((rated["gp_rated"] == gp).sum()),

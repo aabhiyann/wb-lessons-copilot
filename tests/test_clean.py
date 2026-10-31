@@ -1,5 +1,6 @@
 """Silver-layer cleaning rules (src/etl/clean.py)."""
 
+import json
 from datetime import date
 
 import pytest
@@ -170,6 +171,25 @@ def test_current_global_practice_maps_old_names_only():
     assert clean.current_global_practice("Water") == "Water"
     assert clean.current_global_practice(None) is None
     assert clean.current_global_practice("") is None
+
+
+def test_dominant_major_sector_sums_shares_and_strips_fy_prefix():
+    # P158364 as the v3 API returns it: irrigation 60 + extension 8 + admin 5 = 73 beats roads 19 and markets 8
+    major_sectors = [
+        {"major_sector": {"major_sector_name": "FY17 - Agriculture, Fishing and Forestry", "sectors": [
+            {"sector_name": "FY17 - Agricultural Extension", "sector_percent": "8.0"},
+            {"sector_name": "FY17 - Irrigation and Drainage", "sector_percent": "60.0"},
+            {"sector_name": "FY17 - Public Administration - Agriculture", "sector_percent": "5.0"}]}},
+        {"major_sector": {"major_sector_name": "FY17 - Transportation", "sectors": [{"sector_percent": "19.0"}]}},
+        {"major_sector": {"major_sector_name": "FY17 - Industry, Trade and Services", "sectors": [{"sector_percent": "8.0"}]}},
+    ]
+    assert clean.dominant_major_sector(major_sectors) == ("Agriculture, Fishing and Forestry", 73.0)
+    assert clean.dominant_major_sector(json.dumps(major_sectors))[0] == "Agriculture, Fishing and Forestry"
+    assert clean.dominant_major_sector(None) == (None, None)
+    assert clean.dominant_major_sector([]) == (None, None)
+    assert clean.dominant_major_sector(float("nan")) == (None, None)
+    # percentages missing: the name still wins over nothing
+    assert clean.dominant_major_sector([{"major_sector": {"major_sector_name": "Health", "sectors": []}}]) == ("Health", 0.0)
 
 
 def test_global_practice_from_sectors_first_mapped_sector_wins():

@@ -192,7 +192,7 @@ __all__ = [
     "OUTCOME_SCORES", "SUCCESS_THRESHOLD", "outcome_score", "is_successful", "usd_millions", "first_and_flag",
     "cdata_text", "fiscal_year", "to_int", "split_lessons", "CONTRACTS_START", "time_to_first_contract",
     "normalize_label", "parse_amount", "parse_date", "GP_RENAMES", "current_global_practice",
-    "SECTOR_TO_GP", "global_practice_from_sectors",
+    "SECTOR_TO_GP", "global_practice_from_sectors", "dominant_major_sector",
 ]
 
 
@@ -231,6 +231,40 @@ SECTOR_TO_GP = {
     "Financial Sector": "Finance, Competitiveness and Innovation",
     "Industry, Trade and Services": "Finance, Competitiveness and Innovation", "Industry & Trade/Ser": "Finance, Competitiveness and Innovation",
 }
+
+
+_FY_PREFIX = re.compile(r"^FY\d{2}\s*-\s*")
+
+
+def dominant_major_sector(major_sectors) -> tuple[str | None, float | None]:
+    """The major sector with the largest summed share, from the v3 API's `major_sectors` field
+    ([{"major_sector": {"major_sector_name": "FY17 - Agriculture...", "sectors": [{"sector_percent": "60.0"}, ...]}}]).
+    Returns (name without the "FY17 - " prefix, percent). The v2 field `mjsector_namecode` is NOT ordered by
+    share (P158364 lists Transportation first for a 19% roads component), which is why this exists (D41)."""
+    if not major_sectors or isinstance(major_sectors, float):
+        return None, None
+    if isinstance(major_sectors, str):
+        try:
+            major_sectors = json.loads(major_sectors)
+        except ValueError:
+            return None, None
+    totals: dict[str, float] = {}
+    for item in major_sectors:
+        block = item.get("major_sector", item) if isinstance(item, dict) else {}
+        name = _FY_PREFIX.sub("", str(block.get("major_sector_name") or "")).strip()
+        if not name:
+            continue
+        share = 0.0
+        for sector in block.get("sectors") or []:
+            try:
+                share += float(sector.get("sector_percent") or 0)
+            except (TypeError, ValueError):
+                continue
+        totals[name] = totals.get(name, 0.0) + share
+    if not totals:
+        return None, None
+    name = max(totals, key=lambda n: (totals[n], n))
+    return name, round(totals[name], 1)
 
 
 def global_practice_from_sectors(sectors) -> str | None:
