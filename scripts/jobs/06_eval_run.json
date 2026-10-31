@@ -1,6 +1,6 @@
 {
   "run_name": "wb-lessons 06_eval (one-time, serverless)",
-  "timeout_seconds": 7200,
+  "timeout_seconds": 10800,
   "tasks": [
     {
       "task_key": "06_eval",
