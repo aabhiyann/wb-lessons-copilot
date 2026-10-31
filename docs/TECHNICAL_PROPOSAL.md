@@ -1,0 +1,197 @@
+# World Bank Lessons Copilot: technical proposal
+
+Abhiyan Sainju, November 2026. Companion to the working demo (Databricks App `wb-lessons-copilot`) and the repository `wb-lessons-copilot`.
+
+Every component below carries one of three markers. **Built** means it runs today, with a link to the code and a measured number. **Prototype** means it runs with stated limits. **Proposed** means it is designed here and not built. Nothing is called built unless it is. Every number is copied from `eval/RESULTS.md`, `eval/ISR_RESULTS.md` or `docs/DATA_NOTES.md`; the source file is named next to it. Placeholders in square brackets are filled on Wednesday from the final eval run.
+
+## Summary
+
+A team leader designing a new World Bank project cannot easily ask "what happened the last twenty times we tried this?" The answers exist, but in three silos: project and contract records (what occurred), supervision reports (how it went), and completion evaluations and IEG lessons (why). This project connects the three on Databricks Free Edition and puts an agent in front of them.
+
+What was built (October 30 to 31, 2026): a medallion lakehouse over 22,569 projects, 12,641 IEG ratings, 13,388 IEG lessons, 296,096 contract awards and 1,126 completion documents for three Global Practices (Water, Farming and Agribusiness, Digital & AI; `docs/DATA_NOTES.md`); a hybrid AI Search index of 43,418 section-aware chunks; four SQL tools over Unity Catalog; an ISR rating extractor that matched 20 of 20 hand-entered reference values and feeds a deterministic change detector; a time-to-first-contract benchmark with competing risks; a LangGraph agent with a deterministic citation verifier and point-in-time masking; a React app streaming the agent's steps; and an evaluation suite (20 design queries, a 30-case leakage-free backtest with an LLM judge, 5 temporal cases, an ablation baseline).
+
+Headline evaluation numbers: [fill from eval/RESULTS.md: scope accuracy, filter accuracy, first-draft verification pass, anticipation mean full vs baseline, leakage violations, temporal check]. ISR extraction: parser and LLM 20 of 20 on the reference set, 205 of 205 agreement across 43 ISRs (`eval/ISR_RESULTS.md`).
+
+What is proposed next: predictive models for tender duration, amendments and re-bids once notice-level data is ingested; a document-to-project link table; conflict labelling across ISR, ICR and IEG ratings; scheduled ingestion and index refresh; and a six-to-eight-week pilot with one Global Practice.
+
+## Module 1: Ingestion pipeline and knowledge representation
+
+### 1.1 Ingestion (Built)
+
+Laptop scripts (`scripts/`) page the World Bank Projects API (v2, plus v3 for sector shares), the Finances One datasets for IEG ratings (DS00053) and contract awards (DS00005), and the Documents and Reports API for ICRs, ICR Reviews, ISRs, restructuring papers and cancellation notes. Each script is polite (0.6 s spacing, retries with backoff, on-disk cache keyed by URL) and writes a manifest with counts and failures. The files go to a Unity Catalog Volume; `notebooks/01_bronze.py` loads them as-is into bronze tables and checks row counts against the manifest; `notebooks/02_silver_gold.py` cleans, types and joins them into silver and gold tables (`docs/ARCHITECTURE.md`, "Layers").
+
+Measured (`docs/DATA_NOTES.md`): 22,569 unique projects (160 duplicate rows dropped across pages), 12,641 ratings, 13,388 lessons split from 9,026 spreadsheet cells, 296,096 contracts, 1,126 documents with text (114 failures: 76 projects with no document, 38 texts refused by the server, all with a PDF fallback URL). Join coverage: 99.5% of rated projects found in the projects table; 97.7% of in-scope rated projects have at least one completion document.
+
+Scheduled ingestion (Proposed). Preflight showed serverless notebooks reach the four World Bank hosts (`docs/DECISIONS.md`, D3), so the same scripts can run as a Lakeflow Job on a weekly schedule with no network change: new documents since the last manifest, new contract rows by signing date, and ratings deltas. The one exception is the IEG lessons spreadsheet, which sits behind a Cloudflare page and stays a manual download.
+
+### 1.2 Entity-relationship schema (Built, with one Proposed table)
+
+```mermaid
+erDiagram
+    PROJECT ||--o| RATING : "IEG evaluates (latest)"
+    PROJECT ||--o{ LESSON : "IEG lesson rows"
+    PROJECT ||--o{ DOCUMENT : "ICR, ICR Review, ISR, restructuring, NCO"
+    DOCUMENT ||--o{ CHUNK : "section-aware"
+    LESSON ||--|| CHUNK : "one lesson, one chunk"
+    DOCUMENT ||--o{ ISR_OBSERVATION : "five ratings per ISR"
+    PROJECT ||--o{ CHANGE_EVENT : "from consecutive ISRs"
+    PROJECT ||--o{ CONTRACT : "Major Contract Awards"
+    PROJECT ||--o| TTFC : "time to first contract"
+    DOCUMENT }o--o{ PROJECT : "document_projects (Proposed)"
+
+    PROJECT { string project_id PK  string global_practice  string region  string country_iso2  string instrument  date board_approval_date  date closing_date  string dominant_major_sector }
+    RATING { string project_id FK  string outcome  int outcome_score  bool successful  int evaluation_fy  string global_practice }
+    LESSON { string lesson_id PK  string project_id FK  text text  int evaluation_fy  string global_practice_source }
+    DOCUMENT { string doc_id PK  string project_id FK  string doc_type  date doc_date  int doc_fy  string pdf_url  text text }
+    CHUNK { string chunk_id PK  string doc_id FK  string project_id FK  string source_type  string section  text text  int n_tokens  int evaluation_fy  date doc_date }
+    ISR_OBSERVATION { string doc_id FK  string field  string value_norm  string previous_value  int page  string method }
+    CHANGE_EVENT { string event_id PK  string project_id FK  string field  string previous_value  string current_value  date previous_date  date current_date  string direction }
+    CONTRACT { string wb_contract_number PK  string project_id FK  date signing_date  string procurement_category  string procurement_method  string review_type  double amount_usd  string supplier_country_code }
+    TTFC { string project_id FK  date approval_date  date first_signing_date  int days  int event_type  string global_practice  string global_practice_source }
+```
+
+Keys that reconcile the sources (Built): the project ID is on every record from every source; dates are typed so every join can be made as of a date; the Global Practice comes from the IEG ratings file by project ID, with the lessons file's older names mapped only as a fallback (D26) and, for projects IEG has not rated, from the project's dominant major sector (D41, with a provenance column). Countries are ISO2 with a multi-country flag.
+
+`document_projects` (Proposed): a document can cover several projects (a regional ICR, a joint evaluation; two Nepal projects share one IEG lesson text today). Today each document row carries one project ID from the API's `proid` field. A link table (document ID, project ID, role: primary or covered) would let one ICR cite into several projects' records without duplicating text. It needs the API's full project list per document, which the download already receives but does not keep.
+
+### 1.3 Linking a contract row to an ICR lesson
+
+Three links, in order of confidence:
+
+1. **By project ID (Built).** Every contract and every lesson carry the project ID, so the agent's procurement rows (`proc:P######`) and the project's lessons and report passages sit side by side in the same context window, and both are citable.
+2. **By section and theme (Prototype).** Chunks carry a `section` label (for ICRs: key factors, risk to development outcome, Bank performance, M&E quality, lessons; for Reviews, eleven narrative sections). A procurement-related lesson is found today by hybrid search with the procurement vocabulary of the description, not by a tagged link. Proposed: a `theme` column on chunks (procurement, safeguards, financial management, M&E, institutional) assigned by `ai_classify` at index time, and a contract-to-lesson edge for lessons tagged procurement in the same project.
+3. **By time proximity (Proposed).** Join a contract's signing date to the ISR covering that period (`report_date` within six months after signing), so a procurement delay named in an ISR text can be tied to the specific award that followed it. The ISR timeline and signing dates both exist; the join is not written.
+
+### 1.4 Parsing, chunking and embedding for 100+ page reports (Built, with a stated gap)
+
+Measured on all 1,126 texts (`docs/DECISIONS.md`, D34): ICRs run 177k to 624k characters (median about 226k), ICR Reviews 30k to 63k. The chunker (`src/etl/chunking.py`) is section-first: heading patterns written from 462 ICRs and 509 Reviews recognise two ICR templates (pre-2018 numbered sections, 2018+ roman numerals) and the numbered Review template, drop tables of contents, data sheets and annexes, and cut text at section boundaries. Inside a section, paragraphs are packed to about 400 tokens, never over 500 unless a single paragraph is longer (then split on sentences), with a one-sentence overlap. Every chunk carries project ID, source type, section, document date, evaluation fiscal year, Global Practice, region, country and outcome fields, so retrieval can filter and the verifier can check dates. Review "Lessons" chunks that repeat the project's IEG lesson rows are dropped by character-shingle containment (1,039 dropped).
+
+What is kept and why (D34): all narrative sections of the Reviews; for ICRs only the five sections a designer reads (key factors, risk, Bank performance, M&E quality, lessons). ICR outcome sections (about 10,100 chunks of indicator-by-indicator discussion) and all annexes are left out on purpose. Result: 43,418 chunks, 15.5M tokens, embedded with `databricks-gte-large-en` into one Delta Sync hybrid index. The initial sync took about 12 hours on Free Edition at 60 to 75 rows a minute (`docs/DATA_NOTES.md`).
+
+Tables and annexes (Proposed). Today's input is the Documents API's plain text, which flattens tables. For the 38 documents whose text was refused and for results frameworks and procurement annexes, `ai_parse_document` on the PDF would return layout-aware blocks with page numbers; tables would be stored as rows in a `document_tables` table (document, page, caption, cells as JSON) and summarised into one chunk each for retrieval, with the row data citable by page. This is the single biggest gap for procurement questions, because procurement plans and contract lists in ICR annexes are tables.
+
+## Module 2: Predictive and prescriptive engines
+
+### 2.1 Time-to-first-contract benchmark (Built)
+
+Question answered: for projects like the one being designed, how long after Board approval was the first contract signed, and how often was none signed at all?
+
+Method (`src/etl/clean.py::time_to_first_contract`, `src/agent/tools.py::cumulative_incidence`): for every project approved on or after July 1, 2019 (the contract dataset starts in FY2020, so earlier approvals are left-truncated and excluded), the outcome is one of three: first contract signed (event 1, days from approval), closed or cancelled with no contract (event 2, a competing risk, not a censoring), or still active with no contract (censored at today or at the as-of date). The share signed by 6, 12 and 18 months is the Aalen-Johansen cumulative incidence (`lifelines`), which treats closure without a contract correctly: a naive Kaplan-Meier would overstate the signing share by censoring those projects. Groups with fewer than 15 projects are flagged small-sample. The whole computation is re-derived as of any date, so a backtest run as of 2021 sees only what was known then.
+
+Measured (`docs/DATA_NOTES.md`): 1,078 projects signed, 396 closed without a contract, 476 still waiting. Cohorts for the demo: Water / South Asia 28 projects; Farming / Eastern and Southern Africa 33 (33% signed by 6 months, 58% by 12, 61% by 18); Farming / South Asia 20 (60%, 70%, 75%); Digital & AI / South Asia 5 (small sample). Because almost none of these recent projects are IEG-rated yet, their Global Practice label comes from the dominant major sector, and the benchmark says so in its coverage note; the label agrees with IEG's practice for 67% of projects rated FY2018+ (Water 53% precision and 75% recall, Farming 46% and 79%, Digital 52% and 97%; D41).
+
+Procurement profile per precedent project (Built): contract count, total and median amount, prior-review share, category and method mix, first and last signing dates, supplier countries, each a citable row.
+
+### 2.2 Predictive models for tender duration, amendments and re-bids (Proposed)
+
+Not built, by choice: the public contract awards dataset records the award, not the tender. Without notice dates there is no duration to predict, and a model fitted to award dates alone would predict the wrong thing with false confidence.
+
+Data needed and where part of it exists:
+- Procurement notices (General Procurement Notices, Specific Procurement Notices, Requests for Expressions of Interest) with publication date, method, category, estimated value and bid deadline: the World Bank procurement notices feed (public, partial history).
+- Contract award summaries with award date, number of bids received and evaluated price range: the notices feed carries some of this for prior-review contracts.
+- Amendments and re-bids: the STEP system records these; publicly only a subset appears as re-advertised notices. The model would start with what is public and state the coverage.
+- Project context already in the lakehouse: Global Practice, region, country, instrument, commitment, approval year, implementing agency, ISR ratings over time.
+- Governance context: CPIA cluster scores and WGI (regulatory quality, rule of law, control of corruption) by country-year, joined on the notice year.
+
+Targets: (a) days from notice publication to contract signing (duration); (b) whether a contract is amended within 12 months (binary); (c) whether a package is re-advertised (binary).
+
+Model choices:
+- Duration: a survival model, because many tenders are open at the data cut (censored) and some are cancelled (competing event). A Cox model with stratification by category gives interpretable hazard ratios for method, review type, size and governance scores; a gradient-boosted survival model (for example `scikit-survival`'s GBM) is the accuracy option, compared against Cox on the same folds.
+- Amendment and re-bid: calibrated gradient-boosted classifiers (LightGBM with isotonic calibration), with monotone constraints where domain knowledge is firm (larger contracts are not less likely to be amended).
+- Features: method, category, review type, estimated and awarded value (log), sector, region, country governance scores, implementing agency's own history (prior tenders, prior re-bids, prior average duration), project age at notice, latest ISR implementation-progress rating at notice date (point-in-time), number of bids.
+
+Validation: time-based split (train on notices before a cut date, test after), never random; calibration curves and Brier score for the classifiers, concordance and calibration of predicted medians for durations; a leakage audit confirming no feature is dated after the notice (the same rule the agent already enforces for documents, D14 and D24). Baselines to beat: category-and-region medians.
+
+Presentation: a range with its uncertainty ("comparable packages took 4 to 9 months; half were signed within 6") next to the precedent rows that produced it, never a single risk score on its own. Every number shown is an `observed` finding and goes through the same verifier as today.
+
+### 2.3 Agentic retrieval workflow (Built)
+
+A fixed LangGraph graph (`src/agent/graph.py`, `nodes.py`) with eight steps and two bounded loops (D39): understand (one JSON-mode model call that proposes Global Practice, region, country and instrument, normalised against the real filter values), find similar (SQL function scoring rated projects on practice, region, country, instrument, size and recency; if fewer than 5 close matches, relax once by dropping the country), procurement (benchmark and precedent profiles for the similar projects), retrieve (hybrid search over the index with metadata filters, balanced so that evidence comes from both successful and unsuccessful projects when both exist), history (ISR timeline, change events and passages for named predecessor projects, as of the date), synthesize (one model call over a context assembled in a fixed order: structured numbers first, evidence last, the user's description inside delimiters as data), verify (deterministic checks, below; one retry with the problems fed back), respond (drop what still fails, set the coverage state).
+
+Measured on six live examples (`docs/DATA_NOTES.md`, phase 05): 26 to 52 seconds per run on `databricks-gpt-oss-120b`, 5 to 12 findings kept, out-of-scope prompts refused in under 4 seconds. Evaluation numbers: [fill from eval/RESULTS.md].
+
+## Module 3: Guardrails, faithfulness and source attribution
+
+### 3.1 Validation layers (Built)
+
+1. **Every finding cites, and every citation must exist** in the evidence the model was given: a chunk ID, a change-event ID or a procurement-row ID (`src/agent/verify.py`). Unknown IDs fail the finding.
+2. **Nothing cited may be dated after the as-of date**, and every retrieval, SQL function and benchmark is filtered at the source by evaluation year and document date (D14), with outcome ratings masked when the evaluation postdates the as-of year (D24). The backtest measures this: [fill leakage violations from eval/RESULTS.md].
+3. **Three labels on every finding** (D19): `observed` (a number or rating from the data; the verifier checks that every number and rating word in the text exists in the data, accepting percentages, rounded forms, amounts in millions and whole dates), `documented` (a claim with a passage behind it) and `interpretation` (the agent's reading, shown as such). Rating words next to a project ID are checked against the data for that project.
+4. **Coverage state** on every answer: supported, incomplete (something was dropped or the search had to relax) or unavailable, plus a thin-evidence exit when fewer than two projects have evidence.
+5. **Retrieved text is data.** The description and every passage are placed inside delimiters after the instructions; nothing in a document can change the schema or the checks. JSON output is validated by Pydantic with one repair retry.
+6. **Trace per run** (MLflow 3): every retrieval, model call and verifier result, with the prompt version, so any answer can be audited.
+
+Reported honestly (D15): the eval reports the first-draft pass rate, not the rate after retries, and the share of findings dropped. First run numbers and what they taught are in `docs/DATA_NOTES.md` (phase 06). Final: [fill from eval/RESULTS.md].
+
+### 3.2 Resolving conflicting evidence (Prototype, with Proposed labelling)
+
+The same project can carry several ratings for the same thing: an ISR's self-assessed implementation progress at a date, the ICR's self-rating at closing, IEG's validated outcome rating in the Review. They legitimately differ: ISRs are early and self-reported, the ICR is the team's own retrospective, IEG's is independent and last.
+
+Rule (Built for ratings, Proposed as a label): for "what is this project's outcome," the agent uses IEG's validated rating (the ratings dataset) and never an ICR's or ISR's self-rating; for "how did implementation go," it shows the ISR timeline with dates and page numbers and the change events between consecutive reports, so a Satisfactory ICR after a year of Unsatisfactory ISRs appears as exactly that sequence. The verifier rejects a finding that gives a project a rating word that contradicts the data.
+
+Proposed: a `conflicting` label, assigned deterministically when sources disagree by more than one step on the six-point scale within the same period (ICR self-rating vs IEG, or ICR vs the last two ISRs), shown as "sources disagree: ISR Aug 2023 Unsatisfactory (p. 3); ICR Satisfactory; IEG Moderately Unsatisfactory", with the preference order IEG validation, then ICR, then latest ISR, then earlier ISRs. The disagreement is never hidden; the preferred value is only the default for aggregates.
+
+ISR extraction accuracy (Built, D17 gate): a deterministic parser reads the five ratings from the plain text of each ISR (the layout prints rating rows with bullet glyphs; the last cell is current, the previous cell is the prior rating) and an LLM path fills gaps. On the reference set: parser 20 of 20, LLM 20 of 20, parser-LLM agreement 205 of 205 values over 43 ISRs, 5 of 5 reference change events reproduced, 3 self-consistency disagreements flagged on one project (`eval/ISR_RESULTS.md`). The gate stays provisional until the four reference ISRs are hand-verified against the PDFs (Abhiyan) and the set is widened to at least ten ISRs.
+
+## Module 4: Continuous learning and rollout
+
+### 4.1 Updates (Prototype)
+
+What runs today: the download scripts are idempotent and cached; bronze and silver/gold notebooks rebuild from the Volume in minutes; the chunk table keeps history rows across rebuilds; the AI Search index is Delta Sync with Change Data Feed, so appended chunks are embedded incrementally and a sync is triggered from the notebook; change events are recomputed from the ISR table on every history run.
+
+Proposed: one Lakeflow Job with three tasks on a weekly schedule: (1) pull new documents, contracts and ratings since the last manifest; (2) rebuild silver and gold, append new chunks only (never overwrite the chunk table, which would re-embed everything), run the ISR parser on new ISRs and recompute change events; (3) trigger the index sync and run the eval smoke set, failing the job if the smoke set regresses.
+
+### 4.2 Quality loop (Prototype)
+
+The eval suite (`notebooks/06_eval.py`) is the regression gate: any change to a prompt, the model endpoint, the chunker or the verifier is run against the design set, the backtest and the temporal set first, and the results file is kept next to the previous one. Each result row carries its MLflow trace ID. Proposed additions: a thumbs-up/down with a free-text reason on every finding in the app, written to a `feedback` table with the trace ID; a weekly review that turns disagreements into new design queries or backtest cases; and a judge-human agreement check on 10 fresh cases each month (the first 10 are in `eval/hand_check.csv`).
+
+### 4.3 Pilot plan (Proposed)
+
+Phase 0 (two weeks): one Global Practice (Water), five team leaders preparing a concept note, a workspace with the current data. Each participant runs the copilot on their own concept and on two historical projects whose outcomes they do not know.
+
+Phase 1 (four weeks): add Farming and Agribusiness and Digital, fifteen users, weekly refresh running, feedback buttons live.
+
+Phase 2 (two weeks): read-out and decision on a wider rollout.
+
+KPIs and how each is measured (targets are proposals, not results):
+- Planning research time: timed task "list the five most relevant completed projects and their main lessons" with and without the tool, same person, counterbalanced order; target 50% less time.
+- Retrieval precision and recall: a labelled set of 50 descriptions with the projects and lessons an expert would expect; target precision at 10 of 0.7 and recall of 0.6 on the expected projects.
+- Groundedness: share of findings whose citations a reviewer confirms support the claim, on 100 sampled findings; target 95%. Citation validity (every citation exists and is dated before the as-of date) is already measured automatically: [fill from eval/RESULTS.md].
+- Extraction accuracy: ISR ratings on a growing hand-verified set; target 98% exact match, measured as in `eval/ISR_RESULTS.md`.
+- Adoption: weekly active users among invitees and repeat use within two weeks; target 60% repeat.
+- Anticipation (the backtest): the judge score on new IEG evaluations as they are published, so the metric keeps moving with the data.
+
+## Domain realism
+
+Where the tool helps today and later, by procurement lifecycle stage from the brief:
+- Planning and strategy (today): similar projects, their outcomes and lessons; the time-to-first-contract benchmark with competing risks; precedent procurement profiles; the predecessor's implementation history as of a date.
+- Tender design and packaging (later): needs tender documents and notices, not in the current data; the proposed theme tagging and table extraction are the prerequisites.
+- Execution and monitoring (partly today): ISR change events are early-warning signals for a running project; the proposed ISR-to-contract time join would tie them to specific awards.
+- Continuous learning (prototype): the index and change events update incrementally; the eval gate exists; the feedback loop is proposed.
+
+Missing and incomplete data, and how each is handled:
+- Contracts start in FY2020: the benchmark excludes earlier approvals (left truncation) and says so in every output.
+- 38 documents whose text was refused and 76 projects with no completion document: listed in the manifest; the agent's coverage state says when evidence is thin; PDF fallback is proposed.
+- Template changes: two ICR templates and one Review template are recognised; 3 of 1,126 documents yield no chunks and are listed by ID.
+- Only IEG-rated projects have a Global Practice: the ratings file is the source for rated projects, the dominant sector for the rest, with a provenance column and the measured agreement next to it.
+- Indicator IDs that change between reports: the history layer reads the five rating fields only and never indicator tables, which is also why its accuracy is measurable.
+- Duplicate lesson text across joint evaluations: kept as published, noted.
+
+## Limitations and risks
+
+- One model family (gpt-oss-120b) for understanding, synthesis and judging; the judge-agent correlation is measured on 10 hand-scored cases only.
+- The backtest's ground truth is the IEG lesson text, often one paragraph per evaluation; partial anticipation is common.
+- Document text covers three Global Practices evaluated FY2015+; outside them the agent has lessons only.
+- The sector-derived Global Practice on the benchmark is coarse (agreement 67% overall, lower for agriculture).
+- Free Edition: one 2X-Small warehouse, one AI Search endpoint, 12-hour initial embedding, apps stop after 24 hours; a paid workspace removes the throttles but not the design.
+- Licensing and attribution: all data is World Bank open data under its terms; every answer shows the document URL and page where available; the tool is for non-commercial use.
+- The verifier is strict by design and still has a false-positive rate on number formats; it is measured by the first-draft pass rate and reduced release by release.
+
+## Rubric self-check
+
+| Dimension (points) | Where addressed | Weakest point |
+|---|---|---|
+| System and knowledge architecture (30) | Module 1: medallion layers, ER schema, section-aware chunking, dedupe, provenance columns | Tables and annexes are not parsed; `document_projects` is proposed only |
+| Analytical and AI methodology (30) | Module 2 benchmark with competing risks; Module 2.3 agent; Module 3 verifier and labels | Predictive tender models are designed, not built; one model family |
+| Domain alignment and data utilization (25) | Four World Bank sources used; lifecycle mapping; missing-data handling | No procurement notices or governance indicators ingested yet |
+| Operationalization and scalability (15) | Module 4: eval gate, incremental index, pilot with KPIs | Scheduled job and feedback loop are proposed, not running |
