@@ -61,17 +61,24 @@ def _observed_values(context: Context) -> set[str]:
     for row in list(context.benchmark_rows.values()) + [context.base_rates]:
         for value in (row or {}).values():
             if isinstance(value, (int, float)) and not isinstance(value, bool):
-                values.add(_fmt(value))
-                if 0 <= value <= 1:
-                    values.add(_fmt(round(value * 100)))
+                values.update(_number_forms(value))
             elif isinstance(value, dict):
                 for key, inner in value.items():
                     values.update(re.findall(r"\d+", str(key)))     # horizon labels like "6m", "12m"
                     if isinstance(inner, (int, float)) and not isinstance(inner, bool):
-                        values.add(_fmt(inner))
-                        if 0 <= inner <= 1:
-                            values.add(_fmt(round(inner * 100)))
+                        values.update(_number_forms(inner))
     return values
+
+
+def _number_forms(value) -> set[str]:
+    """The ways a model may legitimately write a number from the data: as is, and for a share in [0, 1] as a
+    percentage rounded to the unit or to one decimal (0.576 -> "58" and "57.6"; the one-decimal form was
+    wrongly rejected in the Oct 31 live run)."""
+    forms = {_fmt(value)}
+    if 0 <= value <= 1:
+        forms.add(_fmt(round(value * 100)))
+        forms.add(_fmt(round(value * 100, 1)))
+    return forms
 
 
 def _observed_dates(context: Context) -> set[str]:

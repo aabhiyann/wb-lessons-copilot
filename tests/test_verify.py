@@ -27,6 +27,15 @@ def test_clean_draft_passes():
     assert problems == [] and failing == []
 
 
+def test_observed_share_may_be_written_as_percent_with_one_decimal():
+    ctx = Context(evidence=EVIDENCE, benchmark_rows={"bench:x": {"row_id": "bench:x", "n": 33, "by_horizon": {"12m": 0.576}}})
+    ok = [{"type": "procurement", "basis": "observed", "citations": ["bench:x"], "text": "57.6% of 33 projects signed within 12 months (about 58%)."}]
+    assert verify_draft(ok, ctx) == ([], [])
+    bad = [{"type": "procurement", "basis": "observed", "citations": ["bench:x"], "text": "57.9% signed within 12 months."}]
+    problems, failing = verify_draft(bad, ctx)
+    assert failing == [0] and "57.9" in problems[0]
+
+
 def test_observed_dates_are_checked_whole_not_as_digits():
     # The change event is dated 2023-08-28: quoting that date (ISO or spelled out) is fine, and its digits
     # must not be reported as unsupported values. A date the data does not hold is a problem.
