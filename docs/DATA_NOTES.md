@@ -199,3 +199,9 @@ developer's own credentials, `/api/filters` returns the four filter lists (India
 takes about 5 s and returns Digital & AI / South Asia / Nepal / IPF with P176543 for the Nepal description. The AI Search
 client needs `DATABRICKS_HOST` + `DATABRICKS_TOKEN` locally (it does not read the CLI's OAuth profile); the app gets the
 service principal's credentials from the platform.
+Local end-to-end through `/api/ask` (SSE, Nepal digital description, related P176543, as of 2025-06-30): 12 frames
+(understand, find_similar relaxing + done, procurement, retrieve, history, synthesize, verify retry, synthesize, verify
+passed, respond, result); 23 similar projects, 18 evidence passages, 1 history timeline, benchmark n = 5; 8 findings kept,
+0 dropped, verification passed on attempt 2; trace `tr-6e01d51b1c3f3ad3e5b5cd10cb882255`. Coverage stays "incomplete"
+because only 2 close matches existed before relaxing (D39). UI screenshots wait for the grants (the deployed app needs a
+signed-in browser; the built-in browser cannot reach a laptop server).
