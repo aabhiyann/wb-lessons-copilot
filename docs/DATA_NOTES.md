@@ -174,3 +174,17 @@ Nepal 2025 run cited the DNA cancellation note and the restructuring paper, and 
 digits of dates like 2023-08-28 (false positives; the verifier now checks dates whole, see commit of Oct 31). The benchmark
 was empty for three of four examples because the cohort table had no GP for unrated projects: D41.
 
+Third run (17:50 UTC, after D41 and the date fix in the verifier):
+
+| example | s | findings kept / dropped | first draft passed | benchmark n (signed / closed without / waiting) | share signed by 6 / 12 / 18 months |
+|---|---:|---|---|---|---|
+| nepal_digital_asof_2025 | 38.0 | 12 / 0 | yes | 5 (3 / 1 / 1), small sample | 0 / 20% / 40% |
+| nepal_digital_asof_2023 | 46.3 | 5 / 1 | no (2 attempts) | 3 (1 / 0 / 2), small sample | 0 / 0 / 0 |
+| ethiopia_irrigation | 38.5 | 7 / 1 | no (2 attempts) | 33 (23 / 4 / 6) | 33% / 58% / 61% |
+| bangladesh_extension | 25.9 | 6 / 0 | yes | 20 (17 / 0 / 3) | 60% / 70% / 75% |
+
+Every benchmark row's Global Practice came from the dominant sector (5/5, 3/3, 33/33, 19/20), which the coverage note
+now states. The two drops: Ethiopia's procurement finding wrote 57.6% and 60.6% for shares the verifier only knew as 58
+and 61 (fixed the same day: one-decimal percentages are accepted); the Nepal 2023 drop quoted an "8" not in the data.
+No date false positives this time; the as-of check passed again (latest history date 2023-04-25 for as-of 2023-06-30).
+
