@@ -84,8 +84,11 @@ class Llm:
     @mlflow.trace(span_type="LLM", name="llm_json")
     def json(self, schema: type[T], system: str, user: str) -> tuple[T, LlmCall]:
         """Ask for JSON matching `schema`; on a validation error retry once with the error text. The word
-        'json' must appear in the messages for the endpoint's JSON mode, so the system prompt says so."""
+        'json' must appear in the messages for the endpoint's JSON mode. The Databricks endpoint only checks
+        the user message (seen in the 05_agent run on Oct 31: a system-prompt mention was rejected with
+        400 'messages must contain the word json'), so both messages say so."""
         system = system + "\n\nRespond with a single json object and nothing else."
+        user = user + "\n\nAnswer as json."
         content, meta = self._complete(system, user)
         try:
             parsed = schema.model_validate_json(_strip_fences(content))

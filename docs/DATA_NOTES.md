@@ -94,7 +94,13 @@ blocked until the job's 2-hour timeout (run 898615659523640, TIMEDOUT at 03:13);
 Measured initial-sync progress on Free Edition: 17,450 rows at 06:30, 33,650 rows at 10:05, so roughly 60 to 75 rows
 (about 25k tokens) a minute; the full 43,418 rows take around 10 hours. The notebook now has `rebuild_table` and
 `wait_minutes` widgets so a re-run verifies the index without rewriting the table (an overwrite would re-embed everything).
-Final indexed row count and smoke-test timings: filled in below once the sync finished.
+The sync finished at 13:24 EDT (about 12 hours end to end). Verify run (`rebuild_table=false`, 17:25 UTC):
+**43,418 rows indexed = 43,418 table rows**, state `ONLINE_NO_PENDING_UPDATE`, 0 duplicate chunk ids. 24 hybrid smoke
+queries (8 queries x no filter / `successful = true` / `evaluation_fy < 2020`): every query returned 5 hits, no hit
+violated its filter, latency 0.21 to 2.29 s (median 0.30 s). Top hits are on topic (rural water O&M returns community
+management lessons; procurement delays returns ICR key-factor and Review other-issues passages). One thing seen: P073369
+and P055454 carry the same IEG lesson text (a joint evaluation), so both appear for the same query; D30 treats them as two
+projects' lessons, which is what IEG published.
 
 ## Phase 03b: implementation history (Oct 30)
 `silver_isr_reports` 53 rows (43 ISRs, 9 restructuring papers, 1 cancellation note over P176543, P181456, P143036, P158364);
