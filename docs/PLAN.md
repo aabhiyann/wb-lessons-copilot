@@ -57,7 +57,14 @@ Never cut: the citation check, the backtest, extraction accuracy on the referenc
   `GRANT USE SCHEMA, SELECT, EXECUTE, READ VOLUME ON SCHEMA workspace.wb_lessons TO \`07bfbd2f-4120-4ec7-9f31-239e52d227b5\`;`
   then CAN QUERY on the serving endpoints `databricks-gpt-oss-120b` and `databricks-gte-large-en` (Serving UI → Permissions),
   and CAN EDIT on the experiment `/Users/<your-email>/wb-lessons-experiment` (so traces land there).
+  The AI Search index `gold_knowledge_chunks_index` is a Unity Catalog object under the same schema, so the schema
+  SELECT grant covers it; if search still fails afterwards, grant SELECT on the index itself.
   Done on Oct 30: CAN USE on the warehouse `d6ec87fe0ec1a87c`.
+  Confirmed Oct 31 (app redeployed with the real agent): `/api/health` is 200 and `/api/filters` answers
+  `502 INSUFFICIENT_PRIVILEGES: Principal 'app-3dfwmg wb-lessons-copilot' does not have USE SCHEMA on Schema
+  'workspace.wb_lessons'`, so the grants above are the only thing between the deployed app and a live demo.
+  Check after granting (no browser sign-in needed):
+  `curl -H "Authorization: Bearer $(databricks auth token --profile wb | jq -r .access_token)" https://wb-lessons-copilot-<org-id>.aws.databricksapps.com/api/filters | head -c 300`
 - If only compute stopped (no code change): `databricks apps start wb-lessons-copilot --profile wb`.
 - Logs: `databricks apps logs wb-lessons-copilot --profile wb`. The whole repo is the app source
   (`app.yaml` + `requirements.txt` at the root), so `src/agent` imports work without a separate copy.

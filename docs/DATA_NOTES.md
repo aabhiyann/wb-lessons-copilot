@@ -188,3 +188,14 @@ now states. The two drops: Ethiopia's procurement finding wrote 57.6% and 60.6% 
 and 61 (fixed the same day: one-decimal percentages are accepted); the Nepal 2023 drop quoted an "8" not in the data.
 No date false positives this time; the as-of check passed again (latest history date 2023-04-25 for as-of 2023-06-30).
 
+
+## Phase 07: app redeployed with the real agent (Oct 31)
+App `wb-lessons-copilot` (URL in PLAN.md) was auto-stopped; `apps start` queued a deployment of the synced repo, a second
+deployment (17:5x UTC) added `openai` to `requirements.txt` after the first local real run failed with "Open AI is not
+installed", and the filters route now returns a 502 with the cause. Deployed checks with a user bearer token:
+`/api/health` 200 (`agent_mode: real`, static built); `/api/filters` 502 `INSUFFICIENT_PRIVILEGES ... does not have USE
+SCHEMA on Schema 'workspace.wb_lessons'`: the service-principal grants in PLAN.md are outstanding. Locally, with the
+developer's own credentials, `/api/filters` returns the four filter lists (India 522 projects first) and `/api/understand`
+takes about 5 s and returns Digital & AI / South Asia / Nepal / IPF with P176543 for the Nepal description. The AI Search
+client needs `DATABRICKS_HOST` + `DATABRICKS_TOKEN` locally (it does not read the CLI's OAuth profile); the app gets the
+service principal's credentials from the platform.
