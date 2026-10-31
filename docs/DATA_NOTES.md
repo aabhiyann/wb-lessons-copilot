@@ -108,6 +108,14 @@ projects' lessons, which is what IEG published.
 14 improved, 2 appeared). History chunks added to `gold_knowledge_chunks`: 151 (89 ISR, 54 restructuring, 8 NCO), table
 total now **43,418**. Full accuracy and self-consistency numbers: `eval/ISR_RESULTS.md`. LLM extraction took 359 s for 43 ISRs (about 8 s each).
 
+## Phase 02 addendum: benchmark Global Practice from the dominant sector (Oct 31, D41)
+Projects re-downloaded with the v3 API's `major_sectors` shares: 21,676 of 22,569 projects have them. `silver_projects`
+gained `dominant_major_sector` and `dominant_sector_percent`. `gold_time_to_first_contract.global_practice_source`:
+dominant_sector 1,353, ratings 243, none 354 (events unchanged: 1,078 signed, 396 closed without, 476 censored).
+Agreement of the dominant-sector label with IEG's GP on FY2018+ rated projects: 67% exact over all mapped projects;
+Water precision 0.53 / recall 0.75, Farming and Agribusiness 0.46 / 0.79, Digital & AI 0.52 / 0.97. The first version
+(first-listed sector, v2 list) scored 0.34 / 0.49, 0.12 / 0.49 and 0.06 / 0.77 against all rated projects and was dropped.
+
 ## Phase 04: SQL tool functions (Oct 30, run `04_tools`)
 Functions created: find_related_projects, find_similar_projects, get_project, rating_breakdown.
 
