@@ -87,6 +87,15 @@ outcome 1,658, me_quality 1,544, risk_to_do 820, borrower_performance 471, lesso
 of the IEG lesson rows, so the dedupe rule does what it should). 3 documents produced no chunks (ids 18645757,
 18923059, 18417509: two contents pages without page numbers, one text without detectable headings).
 
+## Phase 03: AI Search index build (Oct 31, after D34 was accepted)
+`gold_knowledge_chunks_index` (Delta Sync, TRIGGERED, HYBRID, embeddings `databricks-gte-large-en` on `text`, 17 columns
+synced) was created by `03_index create_index=true` at about 01:20 EDT on Oct 31. The notebook's `wait_until_ready()`
+blocked until the job's 2-hour timeout (run 898615659523640, TIMEDOUT at 03:13); the index kept syncing on its own.
+Measured initial-sync progress on Free Edition: 17,450 rows at 06:30, 33,650 rows at 10:05, so roughly 60 to 75 rows
+(about 25k tokens) a minute; the full 43,418 rows take around 10 hours. The notebook now has `rebuild_table` and
+`wait_minutes` widgets so a re-run verifies the index without rewriting the table (an overwrite would re-embed everything).
+Final indexed row count and smoke-test timings: filled in below once the sync finished.
+
 ## Phase 03b: implementation history (Oct 30)
 `silver_isr_reports` 53 rows (43 ISRs, 9 restructuring papers, 1 cancellation note over P176543, P181456, P143036, P158364);
 `silver_isr_observations` 450 rows (215 parser, 215 llm, 20 reference); `gold_change_events` 37 rows (21 worsened,

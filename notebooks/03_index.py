@@ -32,6 +32,16 @@ MAX_CHUNKS = 50_000          # D34: stop before embedding if the table is bigger
 
 dbutils.widgets.text("create_index", "false")
 CREATE_INDEX = dbutils.widgets.get("create_index").strip().lower() == "true"
+# rebuild_table=false keeps gold_knowledge_chunks as it is. An overwrite rewrites every row, and the
+# Delta Sync index would then re-embed all of them (Change Data Feed sees delete + insert), so once the
+# index exists the table is only rebuilt on purpose.
+dbutils.widgets.text("rebuild_table", "true")
+REBUILD_TABLE = dbutils.widgets.get("rebuild_table").strip().lower() == "true"
+# How long to wait for the index to finish syncing before giving up on the smoke tests. The first sync of
+# 43k chunks took hours on Free Edition (about 60 rows a minute), longer than a job is allowed to run, so
+# the default is to report the sync state and exit rather than block.
+dbutils.widgets.text("wait_minutes", "0")
+WAIT_MINUTES = int(dbutils.widgets.get("wait_minutes").strip() or "0")
 
 spark.sql(f"USE CATALOG {CATALOG}")
 spark.sql(f"USE SCHEMA {SCHEMA}")
@@ -70,7 +80,8 @@ lesson_chunks = (lessons.join(profile, "project_id", "left").select(
     "evaluation_fy", F.col("text_url").alias("doc_url"), F.lit(None).cast("string").alias("doc_id"),
     F.lit(None).cast("date").alias("doc_date"),
     F.ceil(F.length("text") / 4).cast("int").alias("n_tokens")))
-print("lesson chunks:", lesson_chunks.count())
+if REBUILD_TABLE:
+    print("lesson chunks:", lesson_chunks.count())
 
 # COMMAND ----------
 
@@ -88,7 +99,7 @@ for row in lessons.select("project_id", "text").toLocalIterator():
 docs = spark.table("silver_documents").select("doc_id", "project_id", "doc_type", "doc_date", "doc_fy", "pdf_url", "text")
 rows, dropped_total, docs_without_chunks = [], 0, []
 started = time.monotonic()
-for doc in docs.toLocalIterator():
+for doc in (docs.toLocalIterator() if REBUILD_TABLE else []):  # skipped when the table is kept
     if doc["doc_type"] not in ("icr", "icrr") or not doc["text"]:
         continue
     chunks = ch.chunk_document(doc["doc_id"], doc["doc_type"], doc["text"])
@@ -129,13 +140,17 @@ doc_chunks = (spark.createDataFrame(rows, schema=DOC_SCHEMA).join(profile, "proj
 
 # COMMAND ----------
 
-new_rows = lesson_chunks.unionByName(doc_chunks)
-if spark.catalog.tableExists(TABLE):
-    history_rows = spark.table(TABLE).filter(~F.col("source_type").isin("lesson", "icr", "icrr"))
-    new_rows = new_rows.unionByName(history_rows.select(new_rows.columns))
-(new_rows.write.mode("overwrite").option("overwriteSchema", "true")
- .option("delta.enableChangeDataFeed", "true").saveAsTable(TABLE))
-spark.sql(f"ALTER TABLE {TABLE} SET TBLPROPERTIES (delta.enableChangeDataFeed = true)")
+if REBUILD_TABLE:
+    new_rows = lesson_chunks.unionByName(doc_chunks)
+    if spark.catalog.tableExists(TABLE):
+        history_rows = spark.table(TABLE).filter(~F.col("source_type").isin("lesson", "icr", "icrr"))
+        new_rows = new_rows.unionByName(history_rows.select(new_rows.columns))
+    (new_rows.write.mode("overwrite").option("overwriteSchema", "true")
+     .option("delta.enableChangeDataFeed", "true").saveAsTable(TABLE))
+    spark.sql(f"ALTER TABLE {TABLE} SET TBLPROPERTIES (delta.enableChangeDataFeed = true)")
+else:
+    print("rebuild_table is false: existing gold_knowledge_chunks kept")
+REPORT["rebuilt_table"] = REBUILD_TABLE
 
 table = spark.table(TABLE)
 by_source = {r["source_type"]: {"chunks": r["chunks"], "avg_tokens": round(r["avg_tokens"]), "tokens": r["tokens"]}
@@ -170,22 +185,39 @@ if CREATE_INDEX:
     if not client.endpoint_exists(ENDPOINT):
         client.create_endpoint_and_wait(ENDPOINT, endpoint_type="STANDARD")
     started = time.monotonic()
+
+    def index_status(idx):
+        status = idx.describe().get("status") or {}
+        return status.get("ready", False), status.get("indexed_row_count"), status.get("detailed_state") or status.get("message")
+
     if client.index_exists(index_name=INDEX):
         index = client.get_index(endpoint_name=ENDPOINT, index_name=INDEX)
-        index.sync()
-        print("index exists: sync triggered")
+        ready, _, _ = index_status(index)
+        # A sync request while the initial sync is still running is refused, so only ask for one when the
+        # table was rebuilt on a ready index (new rows to pick up).
+        if ready and REBUILD_TABLE:
+            index.sync()
+            print("index exists and is ready: sync triggered for the rebuilt table")
+        else:
+            print("index exists:", "ready, table not rebuilt, nothing to sync" if ready else "initial sync still running")
     else:
         index = client.create_delta_sync_index(
             endpoint_name=ENDPOINT, index_name=INDEX, primary_key="chunk_id", source_table_name=TABLE,
             pipeline_type="TRIGGERED", embedding_source_column="text", embedding_model_endpoint_name=EMBEDDING_ENDPOINT,
             columns_to_sync=SYNC_COLUMNS)
         print("index created")
-    index.wait_until_ready(verbose=True, wait_for_updates=True)
-    description = index.describe()
-    indexed_rows = (description.get("status") or {}).get("indexed_row_count")
-    REPORT["index"] = {"seconds_to_ready": round(time.monotonic() - started), "indexed_row_count": indexed_rows,
-                       "table_rows": total, "status": (description.get("status") or {}).get("detailed_state")}
+
+    # Poll instead of wait_until_ready(): that call blocked past the job timeout on the first build.
+    ready, indexed_rows, state = index_status(index)
+    while not ready and time.monotonic() - started < WAIT_MINUTES * 60:
+        time.sleep(60)
+        ready, indexed_rows, state = index_status(index)
+        print(f"  {round(time.monotonic() - started)}s: {indexed_rows} rows indexed, {state}")
+    REPORT["index"] = {"ready": ready, "seconds_waited": round(time.monotonic() - started), "indexed_row_count": indexed_rows,
+                       "table_rows": total, "status": state}
     print(json.dumps(REPORT["index"], indent=2, default=str))
+    if not ready:
+        index = None   # no smoke tests against a half-built index
 else:
     print("create_index is false: table built, index not touched")
 
@@ -230,7 +262,7 @@ if index is not None and REPORT.get("index", {}).get("indexed_row_count"):
                 print(f"   {h['project_id']} {h['source_type']:<6} {h['section']:<18} succ={h['successful']} fy={h['evaluation_fy']}  {h['text'][:110]!r}")
     REPORT["smoke_tests"] = smoke
 else:
-    print("no index to query")
+    print("no ready index to query")
 
 # COMMAND ----------
 
