@@ -28,7 +28,7 @@ def render(report: dict) -> str:
     sets = report.get("sets", {})
     lines = ["# Evaluation results", "",
              f"Run `{report['run_at']}` on serverless (`notebooks/06_eval.py`); model `{report['model']}`; judge `databricks-gpt-oss-120b`.",
-             f"Results file: `{report.get('results_path')}`. MLflow experiment: `/Users/<you>/wb-lessons-experiment` (trace ids per case are in the results file).", "",
+             f"Results file: `{report.get('results_path')}`. MLflow experiment: `/Users/<your-email>/wb-lessons-experiment` (trace ids per case are in the results file).", "",
              "## Full agent vs baseline", "",
              "Baseline (ablation): plain hybrid search over all chunks with the description as the query, same leakage parameters,",
              "no SQL similarity, no outcome balance, no history, no verify, same synthesize prompt.", "",
@@ -82,6 +82,8 @@ def main() -> None:
     report = json.loads(source.read_text())
     if "notebook_output" in report:
         report = json.loads(report["notebook_output"]["result"])
+    # the Volume file is written before the notebook records its own path, so name the file we were given
+    report.setdefault("results_path", f"/Volumes/workspace/wb_lessons/raw/eval/{source.name}" if source.name.startswith("results_") else str(source))
     OUT.write_text(render(report), encoding="utf-8")
     print(f"wrote {OUT.relative_to(REPO_ROOT)}")
 
