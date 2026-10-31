@@ -227,3 +227,12 @@ temporal set 5/5 with no citation after the as-of date and no forbidden later-ev
 irrigation chosen as Water, expected Farming), dq09 (Pakistan placed in South Asia, the region the ratings data uses,
 expected the newer MENAAP name), dq13/dq15 (Energy / Urban given where the design set expected no GP), dq20 (Honduras
 roads-plus-coffee read as Infrastructure), dq02 (no country set). Rerun started 18:4x UTC with both fixes.
+
+## Phase 06: second full eval run (Oct 31, 18:40 to 19:3x UTC), the reported one
+Results `results_20261031T184014Z.json` (Volume; local copy `eval_results_run2.json`); rendered to `eval/RESULTS.md` with the
+hand-written reading. Full agent: first-draft pass 24% (design) / 31% (backtest), dropped 9%, scope 100%, filters all-three
+15/20, anticipation 0.63 (2: 1, 1: 17, 0: 12), leakage 0, target leaked 0, 28.5 to 28.8 s. Baseline: scope 85%, anticipation
+0.70 (1: 21, 0: 9), 14 to 16 s. Temporal 5/5 clean. Per case anticipation: tie 20, baseline higher 6, full higher 4; by GP
+(full vs baseline summed): Water 12 vs 9 (n 15), Farming 6 vs 9 (n 12), Digital 1 vs 3 (n 3). Remaining first-draft failures
+(15 traces read): 12 procurement findings quoting derived numbers, 3 real rating contradictions. `eval/hand_check.csv`
+rewritten from this run for Abhiyan's scoring.
