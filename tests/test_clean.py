@@ -190,6 +190,19 @@ def test_dominant_major_sector_sums_shares_and_strips_fy_prefix():
     assert clean.dominant_major_sector(float("nan")) == (None, None)
     # percentages missing: the name still wins over nothing
     assert clean.dominant_major_sector([{"major_sector": {"major_sector_name": "Health", "sectors": []}}]) == ("Health", 0.0)
+    # the shape Spark -> pandas produces in the notebook: numpy arrays of Row-like objects (failed the first 02 run)
+    import numpy as np
+
+    class Row:   # stand-in for pyspark.sql.Row (not installed locally): a mapping exposed through asDict()
+        def __init__(self, **kw):
+            self._d = kw
+
+        def asDict(self):
+            return dict(self._d)
+
+    spark_shape = np.array([Row(major_sector=Row(major_sector_name="FY17 - Water, Sanitation and Waste Management",
+                                                 sectors=np.array([Row(sector_percent="70.0"), Row(sector_percent="30.0")], dtype=object)))], dtype=object)
+    assert clean.dominant_major_sector(spark_shape) == ("Water, Sanitation and Waste Management", 100.0)
 
 
 def test_global_practice_from_sectors_first_mapped_sector_wins():
