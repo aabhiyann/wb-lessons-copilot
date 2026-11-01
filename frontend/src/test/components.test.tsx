@@ -88,3 +88,58 @@ describe('Findings and EvidenceDrawer', () => {
     expect(screen.getByText('interpretation')).toBeInTheDocument()
   })
 })
+
+describe('FilterChips: typed related project ids', () => {
+  it('adds a typed project id, normalises its case, and rejects anything else', async () => {
+    const user = userEvent.setup()
+    render(<Harness onRun={() => {}} />)
+    const box = screen.getByLabelText('Add a project id')
+    await user.type(box, 'p176543')
+    await user.click(screen.getByRole('button', { name: 'Add' }))
+    expect(screen.getByRole('checkbox', { name: /P176543 \(added by you\)/ })).toBeChecked()
+    await user.type(box, 'nepal')
+    await user.keyboard('{Enter}')
+    expect(screen.getByRole('alert')).toHaveTextContent('P followed by six digits')
+  })
+})
+
+describe('DescribeForm presets', () => {
+  it('fills the box and reports the preset without submitting', async () => {
+    const { DescribeForm } = await import('../components/DescribeForm')
+    const user = userEvent.setup()
+    const onSubmit = vi.fn()
+    const onPreset = vi.fn()
+    const preset = { label: 'Nepal digital', description: 'Nepal digital project, follows P176543.', asOfDate: '2025-10-01' }
+    render(<DescribeForm onSubmit={onSubmit} busy={false} presets={[preset]} onPreset={onPreset} />)
+    await user.click(screen.getByRole('button', { name: 'Nepal digital' }))
+    expect((screen.getByLabelText('Describe the project you are designing') as HTMLTextAreaElement).value).toBe(preset.description)
+    expect(onPreset).toHaveBeenCalledWith(preset)
+    expect(onSubmit).not.toHaveBeenCalled()
+  })
+})
+
+describe('HowMade and the drawer explain retrieval', () => {
+  it('breaks evidence down by retrieval and links the trace to the experiment', async () => {
+    const { HowMade } = await import('../components/HowMade')
+    const output = {
+      in_scope: true, filters: { global_practice: 'Water' }, relaxed: false, similar_projects: [], base_rates: {},
+      procurement: { precedents: { rows: [] }, benchmark: {}, errors: [] }, history: [], findings: [], coverage: 'supported',
+      evidence: [
+        { chunk_id: 'a', text: 'x', retrieval: 'balanced' }, { chunk_id: 'b', text: 'y', retrieval: 'open' }, { chunk_id: 'c', text: 'z', retrieval: 'history' },
+      ],
+      thin_evidence: false, trace_id: 'tr-abc',
+      verification: { passed: true, problems: [], first_draft_passed: true, attempts: 1, dropped_findings: 0 },
+      how_made: { evidence_sides: { projects_total: 1, projects_successful: 1, projects_unsuccessful: 0 }, experiment_url: 'https://x/ml/experiments/1/traces' },
+    }
+    render(<HowMade output={output as never} />)
+    expect(screen.getByText(/3 passages: 1 from 1 similar projects/)).toBeInTheDocument()
+    expect(screen.getByText(/1 from an open search across all projects, 1 from the predecessor's own reports/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: "open the experiment's traces" })).toHaveAttribute('href', 'https://x/ml/experiments/1/traces')
+  })
+
+  it('names the retrieval route of a passage in the drawer', () => {
+    const evidence = { chunk_id: 'icrr:9:0', project_id: 'P000009', source_type: 'icrr', text: 'Open passage.', retrieval: 'open' }
+    render(<EvidenceDrawer item={{ kind: 'evidence', evidence }} onClose={() => {}} />)
+    expect(screen.getByRole('dialog')).toHaveTextContent('open search across all completed projects')
+  })
+})

@@ -132,3 +132,9 @@ def test_heartbeat_pings_keep_the_stream_alive_until_the_result(monkeypatch):
     frames = asyncio.run(collect())
     assert frames[0].startswith("event: step") and frames[-1].startswith("event: result")
     assert frames.count(": ping\n\n") >= 2
+
+
+def test_experiment_traces_url_adds_scheme_and_handles_missing_parts():
+    assert main.experiment_traces_url("dbc-123.cloud.databricks.com", "42") == "https://dbc-123.cloud.databricks.com/ml/experiments/42/traces"
+    assert main.experiment_traces_url("https://x.databricks.com/", "42") == "https://x.databricks.com/ml/experiments/42/traces"
+    assert main.experiment_traces_url(None, "42") is None and main.experiment_traces_url("h", None) is None

@@ -74,6 +74,8 @@ function EvidenceBody({ evidence }: { evidence: Evidence }) {
         </dd>
         <dt>IEG outcome</dt>
         <dd>{evidence.outcome ?? 'unknown at the as-of date'}</dd>
+        <dt>Retrieved by</dt>
+        <dd>{retrievalName(evidence.retrieval)}</dd>
         <dt>Chunk</dt>
         <dd>
           <code>{evidence.chunk_id}</code>
@@ -135,6 +137,17 @@ function RowBody({ id, row }: { id: string; row: Record<string, unknown> }) {
       </dl>
     </>
   )
+}
+
+export function retrievalName(retrieval?: string | null): string {
+  switch (retrieval) {
+    case 'open':
+      return 'the open search across all completed projects (not a comparable; not counted in the contrast)'
+    case 'history':
+      return "the predecessor's own reports"
+    default:
+      return 'the balanced search over the similar projects'
+  }
 }
 
 export function sourceName(type?: string | null): string {

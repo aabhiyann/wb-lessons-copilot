@@ -47,6 +47,8 @@ export type Finding = {
 
 export type Evidence = {
   chunk_id: string
+  /** balanced = search over the similar projects; open = search across all projects; history = a predecessor's own reports */
+  retrieval?: 'balanced' | 'open' | 'history' | string | null
   project_id?: string | null
   source_type?: string | null
   section?: string | null

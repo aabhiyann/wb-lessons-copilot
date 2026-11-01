@@ -3,18 +3,31 @@ import styles from './DescribeForm.module.css'
 
 export const EXAMPLE = 'Rural water supply and sanitation in Nepal, IDA credit of about US$100m, community-managed schemes, follows P143036.'
 
+export type Preset = { label: string; description: string; asOfDate?: string }
+
 type Props = {
   onSubmit: (description: string) => void
   busy: boolean
+  presets?: Preset[]
+  onPreset?: (preset: Preset) => void
 }
 
-/** Textarea plus "Find lessons". Submitting an empty box uses the example so the demo never stalls. */
-export function DescribeForm({ onSubmit, busy }: Props) {
+/**
+ * Textarea plus "Find lessons". Submitting an empty box uses the example so the demo never stalls.
+ * Presets fill the box (and tell the parent about an as-of date) without submitting, so the user still
+ * sees and can edit the text before the copilot reads it.
+ */
+export function DescribeForm({ onSubmit, busy, presets = [], onPreset }: Props) {
   const [description, setDescription] = useState('')
 
   function handleSubmit(submitEvent: FormEvent<HTMLFormElement>) {
     submitEvent.preventDefault()
     onSubmit(description.trim() || EXAMPLE)
+  }
+
+  function applyPreset(preset: Preset) {
+    setDescription(preset.description)
+    onPreset?.(preset)
   }
 
   return (
@@ -28,6 +41,16 @@ export function DescribeForm({ onSubmit, busy }: Props) {
         placeholder={EXAMPLE}
         rows={4}
       />
+      {presets.length > 0 ? (
+        <div className={styles.presets} aria-label="Example projects">
+          <span className={styles.hint}>Try an example:</span>
+          {presets.map((preset) => (
+            <button key={preset.label} type="button" className={styles.preset} onClick={() => applyPreset(preset)} disabled={busy}>
+              {preset.label}
+            </button>
+          ))}
+        </div>
+      ) : null}
       <div className={styles.row}>
         <button type="submit" className={styles.button} disabled={busy}>
           {busy ? 'Working…' : 'Find lessons'}

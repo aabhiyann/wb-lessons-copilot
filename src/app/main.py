@@ -63,11 +63,23 @@ def sse(event: str, data: dict) -> str:
 
 _agent = None
 _agent_lock = threading.Lock()
+EXPERIMENT_URL: str | None = None   # the experiment's traces page, shown next to the trace id in the UI
+
+
+def experiment_traces_url(host: str | None, experiment_id: str | None) -> str | None:
+    """https://<workspace>/ml/experiments/<id>/traces, or None when either part is missing.
+    Databricks Apps inject DATABRICKS_HOST without a scheme."""
+    if not host or not experiment_id:
+        return None
+    host = host.strip().rstrip("/")
+    if "://" not in host:
+        host = "https://" + host
+    return f"{host}/ml/experiments/{experiment_id}/traces"
 
 
 def get_agent():
     """Build the real agent once, on first request (warehouse, index, model and filter values)."""
-    global _agent
+    global _agent, EXPERIMENT_URL
     if _agent is None:
         with _agent_lock:
             if _agent is None:
@@ -76,7 +88,8 @@ def get_agent():
                 if experiment:
                     try:
                         mlflow.set_tracking_uri("databricks")
-                        mlflow.set_experiment(experiment)
+                        found = mlflow.set_experiment(experiment)
+                        EXPERIMENT_URL = experiment_traces_url(os.environ.get("DATABRICKS_HOST"), getattr(found, "experiment_id", None))
                     except Exception as error:  # noqa: BLE001  tracing is observability, not the product
                         log.warning("mlflow experiment not set: %s", error)
                 from src.agent.graph import Agent, default_toolbox
@@ -143,7 +156,10 @@ async def real_agent_events(request: AskRequest) -> AsyncIterator[str]:
                                "note": item.get("detail"), "node": item.get("node"),
                                **{k: v for k, v in item.items() if k not in ("type", "step", "status", "detail", "node")}})
         elif item.get("type") == "result":
-            yield sse("result", item["output"])
+            output = item["output"]
+            if EXPERIMENT_URL and isinstance(output.get("how_made"), dict):
+                output["how_made"]["experiment_url"] = EXPERIMENT_URL
+            yield sse("result", output)
         elif item.get("type") == "error":
             yield sse("error", {"message": item.get("message")})
 

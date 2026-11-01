@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { fetchFilterOptions, understand } from './api'
-import { DescribeForm } from './components/DescribeForm'
+import { DescribeForm, EXAMPLE, type Preset } from './components/DescribeForm'
 import { EvidenceDrawer, type Citable } from './components/EvidenceDrawer'
 import { FilterChips } from './components/FilterChips'
 import { Findings } from './components/Findings'
@@ -17,6 +17,18 @@ function today(): string {
   return new Date().toISOString().slice(0, 10)
 }
 
+/** Demo presets (docs/PLAN.md): the Nepal digital case with its predecessor and an as-of date before the
+ * predecessor's later documents, and the water example. Each only fills the form; the user still runs it. */
+export const PRESETS: Preset[] = [
+  {
+    label: 'Nepal digital transformation (follows P176543)',
+    description:
+      'Nepal Digital Transformation project: expand broadband to rural municipalities, build a national data exchange platform and digital ID integration, and strengthen the cybersecurity agency. IPF, roughly USD 140 million. Follows the Digital Nepal Acceleration project P176543.',
+    asOfDate: '2025-10-01',
+  },
+  { label: 'Nepal rural water (follows P143036)', description: EXAMPLE },
+]
+
 /**
  * Two steps: describe -> the copilot proposes filters (POST /api/understand) -> the user edits and runs
  * (POST /api/ask, streamed). Results render below; any citation opens the evidence drawer.
@@ -31,7 +43,7 @@ export default function App() {
   const [asOfDate, setAsOfDate] = useState(today())
   const [options, setOptions] = useState<FilterOptions | null>(null)
   const [citation, setCitation] = useState<Citable | null>(null)
-  const { run, events, result, error, status } = useAgentRun()
+  const { run, cancel, events, result, error, status } = useAgentRun()
 
   useEffect(() => {
     fetchFilterOptions().then(setOptions).catch(() => setOptions(null))
@@ -83,7 +95,12 @@ export default function App() {
         <p className={styles.tagline}>What completed World Bank projects can tell you while you design a new one. Every finding cites its source.</p>
       </header>
 
-      <DescribeForm onSubmit={handleDescribe} busy={understanding_busy || running} />
+      <DescribeForm
+        onSubmit={handleDescribe}
+        busy={understanding_busy || running}
+        presets={PRESETS}
+        onPreset={(preset) => setAsOfDate(preset.asOfDate ?? today())}
+      />
       {understandError ? (
         <p role="alert" className={styles.error}>
           Could not analyse the description: {understandError}
@@ -99,11 +116,13 @@ export default function App() {
           unmatched={understanding.understanding?.unmatched}
           suggested={understanding.suggested_related_projects ?? []}
           related={related}
+          named={understanding.related_project_ids ?? []}
           asOfDate={asOfDate}
           onChange={setFilters}
           onRelatedChange={setRelated}
           onAsOfDateChange={setAsOfDate}
           onRun={handleRun}
+          onStop={cancel}
           busy={running}
         />
       ) : null}

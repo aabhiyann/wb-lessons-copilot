@@ -1,7 +1,17 @@
-import type { AgentOutput } from '../types'
+import type { AgentOutput, Evidence } from '../types'
 import styles from './HowMade.module.css'
 
 type Props = { output: AgentOutput }
+
+/** Passages by how they were retrieved: the balanced search over similar projects, the open search, a predecessor's reports. */
+export function evidenceBreakdown(evidence: Evidence[]): { balanced: number; open: number; history: number } {
+  const counts = { balanced: 0, open: 0, history: 0 }
+  for (const e of evidence) {
+    const key = e.retrieval === 'open' ? 'open' : e.retrieval === 'history' ? 'history' : 'balanced'
+    counts[key] += 1
+  }
+  return counts
+}
 
 /** "How this answer was made": filters, relaxation, counts, base rate, verification, model, prompts, trace. */
 export function HowMade({ output }: Props) {
@@ -9,6 +19,8 @@ export function HowMade({ output }: Props) {
   const sides = (how.evidence_sides as Record<string, number> | undefined) ?? {}
   const prompts = (how.prompt_versions as Record<string, string> | undefined) ?? {}
   const traceId = output.trace_id
+  const experimentUrl = typeof how.experiment_url === 'string' ? how.experiment_url : null
+  const breakdown = evidenceBreakdown(output.evidence)
   return (
     <details className={styles.wrap}>
       <summary>How this answer was made</summary>
@@ -34,7 +46,10 @@ export function HowMade({ output }: Props) {
         </dd>
         <dt>Evidence</dt>
         <dd>
-          {output.evidence.length} passages from {sides.projects_total ?? '?'} projects ({sides.projects_successful ?? 0} successful, {sides.projects_unsuccessful ?? 0} unsuccessful)
+          {output.evidence.length} passages: {breakdown.balanced} from {sides.projects_total ?? '?'} similar projects ({sides.projects_successful ?? 0} successful,{' '}
+          {sides.projects_unsuccessful ?? 0} unsuccessful)
+          {breakdown.open ? `, ${breakdown.open} from an open search across all projects` : ''}
+          {breakdown.history ? `, ${breakdown.history} from the predecessor's own reports` : ''}
           {output.thin_evidence ? ' · thin' : ''}
         </dd>
         <dt>Verification</dt>
@@ -55,7 +70,17 @@ export function HowMade({ output }: Props) {
           </>
         ) : null}
         <dt>Trace</dt>
-        <dd>{traceId ? <code>{traceId}</code> : 'not recorded'}</dd>
+        <dd>
+          {traceId ? <code>{traceId}</code> : 'not recorded'}
+          {traceId && experimentUrl ? (
+            <>
+              {' · '}
+              <a href={experimentUrl} target="_blank" rel="noreferrer">
+                open the experiment's traces
+              </a>
+            </>
+          ) : null}
+        </dd>
       </dl>
     </details>
   )

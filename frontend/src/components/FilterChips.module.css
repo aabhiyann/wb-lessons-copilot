@@ -68,3 +68,52 @@
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+.addRow {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-top: 0.25rem;
+}
+
+.addRow input {
+  font: inherit;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: inherit;
+  width: 9rem;
+}
+
+.addRow button {
+  font: inherit;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: inherit;
+  cursor: pointer;
+}
+
+.addRow button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.bad {
+  color: var(--bad);
+  font-size: 0.85rem;
+}
+
+.stop {
+  justify-self: start;
+  padding: 0.4rem 0.9rem;
+  font: inherit;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: inherit;
+  cursor: pointer;
+}
