@@ -350,10 +350,18 @@ def verify(state: State, box: Toolbox) -> dict:
     context = Context(evidence=evidence, change_events=events_by_id, benchmark_rows=benchmark_rows_for(state),
                       project_outcomes=outcomes, history_ratings=history_ratings, history_dates=history_dates, base_rates={k: v for k, v in (state.get("base_rates") or {}).items() if k != "all"},
                       as_of_date=as_of_date)
-    findings = (state.get("draft") or {}).get("findings") or []
-    problems, failing = verify_draft(findings, context)
+    draft = state.get("draft") or {}
     attempts = state.get("attempts") or 0
     previous = state.get("verification") or {}
+    if draft.get("error"):
+        # Nothing to verify: the model call failed. Not a pass (first_draft_passed stays None for the eval),
+        # and the graph may still retry synthesize once (seen Nov 1 as "verify passed, 0 findings" on a 429).
+        problem = f"synthesize failed: {str(draft['error'])[:300]}"
+        return {"verification": {"passed": False, "problems": [problem], "failing": [], "attempts": attempts,
+                                 "first_draft_passed": previous.get("first_draft_passed") if attempts > 1 else None},
+                "events": [event("verify", "retry" if attempts < MAX_SYNTHESIZE_ATTEMPTS else "failed", problem)]}
+    findings = draft.get("findings") or []
+    problems, failing = verify_draft(findings, context)
     verification = {"passed": not problems, "problems": problems, "failing": failing, "attempts": attempts,
                     "first_draft_passed": previous.get("first_draft_passed") if attempts > 1 else not problems}
     status = "passed" if not problems else ("retry" if attempts < MAX_SYNTHESIZE_ATTEMPTS else "failed")
@@ -379,6 +387,8 @@ def respond(state: State, box: Toolbox) -> dict:
         coverage, message = "incomplete", "Fewer than 2 comparable projects have evidence for this design; showing what exists."
     elif errors:
         coverage, message = "unavailable" if not findings else "incomplete", "Some tools failed: " + "; ".join(errors)
+    elif draft.get("error"):
+        coverage, message = "unavailable", f"The model call failed, so there are no findings: {str(draft['error'])[:200]}"
     elif not findings:
         coverage, message = "incomplete", "No verified findings."
     elif dropped:

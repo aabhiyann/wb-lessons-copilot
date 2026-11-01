@@ -53,6 +53,15 @@ def _default_chat():
     return WorkspaceClient().serving_endpoints.get_open_ai_client()
 
 
+RATE_LIMIT_WAITS = (20, 40)   # seconds before the 2nd and 3rd try of a rate-limited call
+_sleep = time.sleep           # module-level so tests can replace it
+
+
+def _is_rate_limit(error: Exception) -> bool:
+    text = f"{type(error).__name__}: {error}"
+    return getattr(error, "status_code", None) == 429 or "429" in text or "REQUEST_LIMIT_EXCEEDED" in text or "rate limit" in text.lower()
+
+
 class Llm:
     def __init__(self, model: str = MODEL, chat=None, temperature: float = 0.0, max_tokens: int = 3000):
         self.model = model
@@ -69,10 +78,20 @@ class Llm:
 
     def _complete(self, system: str, user: str) -> tuple[str, dict]:
         started = time.monotonic()
-        response = self.chat.chat.completions.create(
-            model=self.model, temperature=self.temperature, max_tokens=self.max_tokens,
-            response_format={"type": "json_object"},
-            messages=[{"role": "system", "content": system}, {"role": "user", "content": user}])
+        for attempt, wait in enumerate(RATE_LIMIT_WAITS + (None,)):
+            try:
+                response = self.chat.chat.completions.create(
+                    model=self.model, temperature=self.temperature, max_tokens=self.max_tokens,
+                    response_format={"type": "json_object"},
+                    messages=[{"role": "system", "content": system}, {"role": "user", "content": user}])
+                break
+            except Exception as error:  # noqa: BLE001
+                # The workspace's per-minute token limit is shared by every caller (a running eval starved the
+                # deployed app on Nov 1). One or two short waits beat failing the whole run.
+                if wait is None or not _is_rate_limit(error):
+                    raise
+                log.warning("llm %s rate limited (attempt %d), waiting %ss: %s", self.model, attempt + 1, wait, str(error)[:120])
+                _sleep(wait)
         seconds = time.monotonic() - started
         content = response.choices[0].message.content or ""
         usage = getattr(response, "usage", None)

@@ -215,3 +215,14 @@ def test_synthesize_prompt_v11_carries_the_copy_exact_and_no_arithmetic_rules():
     version, template = load_prompt("synthesize")
     assert version.startswith("1.1")
     assert "IEG outcome facts" in template and "Do not compute averages" in template and 'retrieval="open"' in template
+
+
+def test_failed_synthesize_is_not_a_verified_pass():
+    # Nov 1: a 429 on synthesize surfaced as "verify passed, 0 findings" with first_draft_passed True.
+    box = Toolbox(runner=FakeRunner(), index=FakeIndex(), llm=Llm(model="fake", chat=FakeChat([])), filter_values=FilterValues(FILTER_ROWS))
+    state = {"description": "x", "draft": {"findings": [], "error": "Error code: 429 - REQUEST_LIMIT_EXCEEDED"}, "attempts": 1,
+             "similar_projects": [], "in_scope": True}
+    verified = nodes.verify(state, box)["verification"]
+    assert verified["passed"] is False and verified["first_draft_passed"] is None and "synthesize failed" in verified["problems"][0]
+    out = nodes.respond({**state, "verification": verified, "attempts": 2}, box)["output"]
+    assert out["coverage"] == "unavailable" and "model call failed" in out["message"] and out["findings"] == []
