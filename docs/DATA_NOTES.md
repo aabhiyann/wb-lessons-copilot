@@ -369,3 +369,7 @@ hand-written reading. Full agent: first-draft pass 24% (design) / 31% (backtest)
 (full vs baseline summed): Water 12 vs 9 (n 15), Farming 6 vs 9 (n 12), Digital 1 vs 3 (n 3). Remaining first-draft failures
 (15 traces read): 12 procurement findings quoting derived numbers, 3 real rating contradictions. `eval/hand_check.csv`
 rewritten from this run for Abhiyan's scoring.
+Verified in Brave after the redeploy (Nov 1, 23:30 UTC): preset fills the description and sets as of 2025-10-01;
+"nepal" in the id box shows the format alert; "p143036" is added as "P143036 (added by you)"; Stop appears while
+running; the run passed its first draft (9 findings, 0 problems); the drawer labels the predecessor's NCO passage
+"the predecessor's own reports"; the trace id links to the experiment's traces page. Screenshots 08 to 11.
