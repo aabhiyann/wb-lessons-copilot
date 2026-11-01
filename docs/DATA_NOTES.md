@@ -373,3 +373,12 @@ Verified in Brave after the redeploy (Nov 1, 23:30 UTC): preset fills the descri
 "nepal" in the id box shows the format alert; "p143036" is added as "P143036 (added by you)"; Stop appears while
 running; the run passed its first draft (9 findings, 0 problems); the drawer labels the predecessor's NCO passage
 "the predecessor's own reports"; the trace id links to the experiment's traces page. Screenshots 08 to 11.
+Phone width (Brave window resized to 400 px, measured with `document.documentElement.scrollWidth`): the page was
+719 px wide for a 591 px viewport. Two causes, both fixed and redeployed: the page grid's default track
+`minmax(auto, 1fr)` let one unbreakable token (the trace id) set the minimum width of the whole page, so the
+tracks are `minmax(0, 1fr)` and `code` wraps; and a `<select>` takes its longest option label as minimum width
+("Middle East, North Africa, Afghanistan, and Pakistan (146)"), so selects are `width: 100%; min-width: 0` inside
+`min-width: 0` cells. After the fix scrollWidth equals the viewport (591 = 591) with the filters panel open; the
+similar-projects and timeline tables scroll inside their own wrappers. Screenshot 12. The results section was
+measured before the select fix only: the table was the one remaining wide element and it is inside an
+`overflow-x: auto` wrapper, so it does not widen the page.
