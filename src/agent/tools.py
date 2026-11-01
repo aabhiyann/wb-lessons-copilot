@@ -210,7 +210,9 @@ def ai_search_credentials(env: dict | os._Environ | None = None) -> dict:
     service principal; a laptop has DATABRICKS_HOST + DATABRICKS_TOKEN. Anything else returns {} so the
     client's own defaults (and its own error) apply."""
     env = os.environ if env is None else env
-    host = env.get("DATABRICKS_HOST")
+    host = env.get("DATABRICKS_HOST") or ""
+    if host and "://" not in host:
+        host = "https://" + host   # Databricks Apps inject the bare hostname; requests needs the scheme
     if host and env.get("DATABRICKS_CLIENT_ID") and env.get("DATABRICKS_CLIENT_SECRET"):
         return {"workspace_url": host, "service_principal_client_id": env["DATABRICKS_CLIENT_ID"],
                 "service_principal_client_secret": env["DATABRICKS_CLIENT_SECRET"]}

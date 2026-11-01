@@ -183,3 +183,9 @@ def test_ai_search_credentials_laptop_token_and_empty_fallback():
                                                 "personal_access_token": "pat"}
     assert tools.ai_search_credentials({"DATABRICKS_HOST": "https://x"}) == {}   # OAuth profile only
     assert tools.ai_search_credentials({}) == {}
+
+
+def test_ai_search_credentials_adds_scheme_to_bare_host():
+    # Databricks Apps set DATABRICKS_HOST without https://, which made the token URL invalid (Nov 1 2026)
+    env = {"DATABRICKS_HOST": "dbc-123.cloud.databricks.com", "DATABRICKS_CLIENT_ID": "cid", "DATABRICKS_CLIENT_SECRET": "sec"}
+    assert tools.ai_search_credentials(env)["workspace_url"] == "https://dbc-123.cloud.databricks.com"
