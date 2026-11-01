@@ -27,6 +27,10 @@ MIN_PROJECTS_PER_SIDE = 2       # fewer on a side -> no contrast
 MAX_SYNTHESIZE_ATTEMPTS = 2
 SIMILAR_MAX_ROWS = 25
 EVIDENCE_PER_SIDE = 6
+# D43: an open search across all projects runs beside the balanced one. The eval's search-only baseline, which
+# searches everything, anticipated IEG lessons slightly better (0.70 vs 0.63); the balanced set is kept for the
+# contrast and the open rows are added for breadth. Same leakage parameters as every other search.
+OPEN_EVIDENCE_K = 6
 HISTORY_EVIDENCE_K = 6
 RELAX_DROPS = ("country_iso2",)
 
@@ -140,12 +144,31 @@ def retrieve(state: State, box: Toolbox) -> dict:
                 "tool_errors": (state.get("tool_errors") or []) + [f"retrieve: {result.error}"],
                 "events": [event("retrieve", "error", result.error)]}
     sides = {k: v for k, v in result.data.items()}
+    # Thin-evidence and contrast counts come from the balanced rows only: open rows are breadth, not comparables.
     thin = sides.get("projects_total", 0) < MIN_PROJECTS_WITH_EVIDENCE
-    detail = (f"{len(result.rows)} passages from {sides.get('projects_total', 0)} projects "
+    balanced = [dict(c, retrieval="balanced") for c in result.rows]
+    open_rows, open_error = open_evidence(box, query, balanced, OPEN_EVIDENCE_K, as_of_fy, state.get("exclude_project_id"))
+    sides["open_passages"] = len(open_rows)
+    detail = (f"{len(balanced)} passages from {sides.get('projects_total', 0)} projects "
               f"({sides.get('projects_successful', 0)} successful, {sides.get('projects_unsuccessful', 0)} unsuccessful)"
+              + (f"; {len(open_rows)} more from an open search across all projects" if open_rows else "")
               + ("; evidence thin" if thin else ""))
-    return {"evidence_chunks": result.rows, "evidence_sides": sides, "thin_evidence": thin,
+    errors = (state.get("tool_errors") or []) + ([f"retrieve (open search): {open_error}"] if open_error else [])
+    return {"evidence_chunks": balanced + open_rows, "evidence_sides": sides, "thin_evidence": thin, "tool_errors": errors,
             "events": [event("retrieve", "thin" if thin else "done", detail, **{k: v for k, v in sides.items() if isinstance(v, int)})]}
+
+
+def open_evidence(box: Toolbox, query: str, already: list[dict], k: int, as_of_fy: int | None,
+                  exclude_project_id: str | None) -> tuple[list[dict], str | None]:
+    """Passages from any project, minus the ones the balanced search already returned, tagged retrieval="open".
+    A failure here is reported, not fatal: the balanced rows still stand on their own."""
+    if k <= 0:
+        return [], None
+    result = tools.search_evidence(box.index, query, k=k, as_of_fy=as_of_fy, exclude_project_id=exclude_project_id)
+    if not result.ok:
+        return [], result.error
+    seen = {c["chunk_id"] for c in already}
+    return [dict(c, retrieval="open") for c in result.rows if c["chunk_id"] not in seen], None
 
 
 def history(state: State, box: Toolbox) -> dict:
@@ -241,7 +264,35 @@ def _history_block(state: State) -> str:
 
 def _evidence_block(chunks: list[dict]) -> str:
     return "\n".join(f'<evidence id="{c["chunk_id"]}" project="{c.get("project_id")}" outcome="{c.get("outcome")}" '
-                     f'source="{c.get("source_type")}" section="{c.get("section")}">{c["text"]}</evidence>' for c in chunks)
+                     f'source="{c.get("source_type")}" section="{c.get("section")}" retrieval="{c.get("retrieval") or "balanced"}">'
+                     f'{c["text"]}</evidence>' for c in chunks)
+
+
+def known_outcomes(similar: list[dict], chunks: list[dict], as_of_fy: int | None) -> dict[str, str | None]:
+    """project_id -> IEG outcome as it was known at the as-of date, or None. Similar projects first (their
+    outcome is masked here by evaluation_fy, D24); projects that only appear through evidence passages use the
+    passage's outcome, which search_evidence already masked the same way."""
+    outcomes: dict[str, str | None] = {}
+    for p in similar:
+        known = p.get("outcome")
+        if as_of_fy and _int(p.get("evaluation_fy")) and _int(p["evaluation_fy"]) >= as_of_fy:
+            known = None
+        outcomes[p["project_id"]] = known
+    for c in chunks:
+        pid = c.get("project_id")
+        if pid and pid not in outcomes:
+            outcome = c.get("outcome")
+            outcomes[pid] = None if outcome in (None, "", tools.UNKNOWN) else outcome
+    return outcomes
+
+
+def _outcome_facts(outcomes: dict[str, str | None]) -> str:
+    """The copy-exact list the synthesize prompt (v1.1) points to for rating words (D43)."""
+    if not outcomes:
+        return "IEG outcome facts: none."
+    lines = ["IEG outcome facts (copy the rating word for word; 'unknown' means give no rating):"]
+    lines += [f"- {pid}: {outcome or 'unknown as of the as-of date'}" for pid, outcome in outcomes.items()]
+    return "\n".join(lines)
 
 
 def synthesize(state: State, box: Toolbox) -> dict:
@@ -258,6 +309,7 @@ def synthesize(state: State, box: Toolbox) -> dict:
         f"Design filters: {state.get('filters')}; as-of date: {as_of_date or 'today'}" + ("; filters were relaxed (country dropped)" if state.get("relaxed") else ""),
         f"Base rate ({base.get('scope')}): {base.get('n')} evaluated projects, share successful {base.get('share_successful')}",
         "Similar projects:\n" + _similar_table(state.get("similar_projects") or [], as_of_fy),
+        _outcome_facts(known_outcomes(state.get("similar_projects") or [], state.get("evidence_chunks") or [], as_of_fy)),
         _procurement_block(state),
         _history_block(state),
         f"Contrast possible (>= {MIN_PROJECTS_PER_SIDE} projects with evidence on each side): {contrast_ok}",
@@ -284,14 +336,16 @@ def verify(state: State, box: Toolbox) -> dict:
     for h in state.get("history") or []:
         evidence.update({c["chunk_id"]: c for c in h.get("evidence") or []})
     events_by_id = {e["event_id"]: e for h in state.get("history") or [] for e in h.get("change_events") or []}
-    outcomes = {}
-    for p in state.get("similar_projects") or []:
-        known = p.get("outcome")
-        if as_of_fy and _int(p.get("evaluation_fy")) and _int(p["evaluation_fy"]) >= as_of_fy:
-            known = None
-        outcomes[p["project_id"]] = known
+    outcomes = known_outcomes(state.get("similar_projects") or [], state.get("evidence_chunks") or [], as_of_fy)
+    history_ratings: dict[str, set[str]] = {}
+    for h in state.get("history") or []:
+        seen = history_ratings.setdefault(h["project_id"], set())
+        for t in h.get("timeline") or []:
+            seen.update(str(v) for v in (t.get("ratings") or {}).values() if v)
+        for e in h.get("change_events") or []:
+            seen.update(str(e[k]) for k in ("previous_value", "current_value") if e.get(k))
     context = Context(evidence=evidence, change_events=events_by_id, benchmark_rows=benchmark_rows_for(state),
-                      project_outcomes=outcomes, base_rates={k: v for k, v in (state.get("base_rates") or {}).items() if k != "all"},
+                      project_outcomes=outcomes, history_ratings=history_ratings, base_rates={k: v for k, v in (state.get("base_rates") or {}).items() if k != "all"},
                       as_of_date=as_of_date)
     findings = (state.get("draft") or {}).get("findings") or []
     problems, failing = verify_draft(findings, context)
@@ -340,7 +394,7 @@ def respond(state: State, box: Toolbox) -> dict:
                         "outcome": outcome, "outcome_score": score, "successful": successful, "evaluation_fy": _int(p.get("evaluation_fy")),
                         "match_score": _int(p.get("match_score")), "is_close_match": str(p.get("is_close_match")).lower() == "true",
                         "has_lessons": str(p.get("has_lessons")).lower() == "true", "has_docs": str(p.get("has_docs")).lower() == "true"})
-    evidence = [{"chunk_id": c["chunk_id"], "project_id": c.get("project_id"), "source_type": c.get("source_type"), "section": c.get("section"),
+    evidence = [{"chunk_id": c["chunk_id"], "retrieval": c.get("retrieval") or "history", "project_id": c.get("project_id"), "source_type": c.get("source_type"), "section": c.get("section"),
                  "text": c["text"], "outcome": None if c.get("outcome") in (None, "unknown") else c.get("outcome"),
                  "successful": c.get("successful"), "evaluation_fy": _int(c.get("evaluation_fy")),
                  "doc_date": str(c.get("doc_date")) if c.get("doc_date") else None, "url": c.get("doc_url")}

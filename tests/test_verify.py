@@ -97,3 +97,28 @@ def test_rating_claims_about_projects_are_checked():
     unknown = [{"type": "success_factor", "basis": "documented", "text": "P000003 was rated Satisfactory.", "citations": ["icrr:1:0"]}]
     problems, failing = verify_draft(unknown, CONTEXT)
     assert failing == [0] and "unknown as of the as-of date" in problems[0]
+
+
+# --- D43: a rating word belongs to the nearest project ID, and ISR ratings of a related project are facts ------
+
+def test_rating_word_is_attributed_to_the_nearest_project_id():
+    ctx = Context(evidence=EVIDENCE, project_outcomes={"P000001": "Satisfactory", "P000002": "Unsatisfactory"})
+    two = [{"type": "success_factor", "basis": "documented",
+            "text": "P000002 stalled on procurement, while P000001 was rated Satisfactory after a quick start.", "citations": ["icrr:1:0"]}]
+    assert verify_draft(two, ctx) == ([], [])
+    swapped = [{"type": "success_factor", "basis": "documented",
+                "text": "P000001 stalled on procurement, while P000002 was rated Satisfactory after a quick start.", "citations": ["icrr:1:0"]}]
+    problems, failing = verify_draft(swapped, ctx)
+    assert failing == [0] and "says P000002 was rated Satisfactory, data says Unsatisfactory" in problems[0]
+
+
+def test_isr_ratings_of_a_related_project_are_not_outcome_claims():
+    ctx = Context(evidence=EVIDENCE, project_outcomes={"P000009": None},
+                  history_ratings={"P000009": {"Satisfactory", "Moderately Satisfactory", "Unsatisfactory"}})
+    finding = [{"type": "predecessor_history", "basis": "documented",
+                "text": "P000009's implementation progress fell from Satisfactory to Unsatisfactory by 2024.", "citations": ["icrr:1:0"]}]
+    assert verify_draft(finding, ctx) == ([], [])
+    outcome_claim = [{"type": "predecessor_history", "basis": "documented",
+                      "text": "P000009 was rated Highly Unsatisfactory by IEG.", "citations": ["icrr:1:0"]}]
+    problems, failing = verify_draft(outcome_claim, ctx)
+    assert failing == [0] and "whose outcome is unknown" in problems[0]

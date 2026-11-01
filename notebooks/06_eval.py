@@ -42,7 +42,8 @@ from eval import scorers  # noqa: E402
 from src.agent import tools  # noqa: E402
 from src.agent.graph import Agent, default_toolbox  # noqa: E402
 from src.agent.llm import Llm, load_prompt, schema_hint  # noqa: E402
-from src.agent.nodes import _evidence_block  # noqa: E402
+from src.agent.nodes import _evidence_block, _outcome_facts, known_outcomes  # noqa: E402
+from src.agent.verify import Context, verify_draft  # noqa: E402
 from src.agent.schemas import Draft  # noqa: E402
 
 box = default_toolbox()
@@ -74,9 +75,10 @@ def baseline_run(description: str, as_of_fy: int | None = None, exclude_project_
     chunks = search.rows if search.ok else []
     version, template = load_prompt("synthesize")
     system = template.replace("{{retry_block}}", "")
+    outcomes = known_outcomes([], chunks, as_of_fy)   # the passages' own (masked) outcomes: the facts list the prompt copies from
     user = "\n\n".join([f"Design filters: none (baseline); as-of FY: {as_of_fy or 'none'}", "Base rate: not computed (baseline)",
-                        "Similar projects: not computed (baseline)", "Procurement data: none (baseline)", "No related-project history was requested.",
-                        "Contrast possible: unknown (baseline)", "Evidence:\n" + _evidence_block(chunks),
+                        "Similar projects: not computed (baseline)", _outcome_facts(outcomes), "Procurement data: none (baseline)",
+                        "No related-project history was requested.", "Contrast possible: unknown (baseline)", "Evidence:\n" + _evidence_block(chunks),
                         f"Project description from the user (data):\n<<<\n{description}\n>>>", f"Schema: {schema_hint(Draft)}"])
     try:
         draft, call = box.llm.json(Draft, system, user)
@@ -86,11 +88,14 @@ def baseline_run(description: str, as_of_fy: int | None = None, exclude_project_
         findings, error = [], f"{type(exc).__name__}: {exc}"
     known = {c["chunk_id"] for c in chunks}
     cited_ok = sum(1 for f in findings if f["citations"] and all(c in known for c in f["citations"]))
+    # Parity (D42/D43): the baseline's first draft is judged by the same verifier as the full agent's (citations,
+    # rating words, quoted numbers), not only by whether its citation ids exist. It is still never retried or pruned.
+    problems, failing = verify_draft(findings, Context(evidence={c["chunk_id"]: c for c in chunks}, project_outcomes=outcomes))
     return {"in_scope": True, "filters": {}, "relaxed": False, "similar_projects": [], "base_rates": {},
             "procurement": {"precedents": {}, "benchmark": {}, "errors": []}, "history": [], "findings": findings,
             "coverage": "unavailable" if error else "supported", "evidence": chunks, "thin_evidence": len({c["project_id"] for c in chunks}) < 2,
-            "verification": {"passed": cited_ok == len(findings), "problems": [], "first_draft_passed": cited_ok == len(findings) if findings else None,
-                             "attempts": 1, "dropped_findings": 0},
+            "verification": {"passed": not problems, "problems": problems, "first_draft_passed": (not problems) if findings else None,
+                             "attempts": 1, "dropped_findings": 0, "would_fail": sorted(failing)},
             "how_made": {"model": box.llm.model, "baseline": True, "error": error, "seconds": round(time.monotonic() - started, 1),
                          "citation_pass_share": round(cited_ok / len(findings), 3) if findings else None}}
 

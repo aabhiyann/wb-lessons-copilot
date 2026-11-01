@@ -32,6 +32,7 @@ class Context:
     change_events: dict[str, dict] = field(default_factory=dict)   # event_id -> event
     benchmark_rows: dict[str, dict] = field(default_factory=dict)  # row_id -> row (procurement / benchmark)
     project_outcomes: dict[str, str | None] = field(default_factory=dict)   # project_id -> outcome as known at as-of
+    history_ratings: dict[str, set[str]] = field(default_factory=dict)      # related project -> ISR rating values seen
     base_rates: dict = field(default_factory=dict)
     as_of_date: date | None = None
 
@@ -158,17 +159,19 @@ def verify_draft(findings: list[dict], context: Context) -> tuple[list[str], lis
                     problems.append(f"{label}: citation {cid!r} is dated after the as-of date {context.as_of_date}")
                     failing.add(index)
         text = _normalize_text(finding.get("text") or "")
-        # A rating word next to a project ID must match what the data says about that project.
-        for pid in _PROJECT_ID.findall(text):
-            if pid in context.project_outcomes:
-                known = context.project_outcomes[pid]
-                for word in _RATING.findall(text):
-                    if known in (None, "unknown"):
-                        problems.append(f"{label}: claims a rating ({word}) for {pid}, whose outcome is unknown as of the as-of date")
-                        failing.add(index)
-                    elif word != known and _mentions_rating_of(text, pid, word):
-                        problems.append(f"{label}: says {pid} was rated {word}, data says {known}")
-                        failing.add(index)
+        # A rating word is read as a claim about the nearest project ID, and must match what the data says about
+        # that project. ISR ratings of a related project (its timeline) are facts in the data too, not outcome claims.
+        for match in _RATING.finditer(text):
+            word, pid = match.group(0), _rating_subject(text, match)
+            if pid is None or pid not in context.project_outcomes or word in context.history_ratings.get(pid, ()):
+                continue
+            known = context.project_outcomes[pid]
+            if known in (None, "unknown"):
+                problems.append(f"{label}: claims a rating ({word}) for {pid}, whose outcome is unknown as of the as-of date")
+                failing.add(index)
+            elif word != known:
+                problems.append(f"{label}: says {pid} was rated {word}, data says {known}")
+                failing.add(index)
         if finding.get("basis") == "observed":
             ratings = set(_RATING.findall(text))
             # Whole dates first: an ISO date must be one the data holds; month-name dates ("28 August 2023",
@@ -189,10 +192,16 @@ def verify_draft(findings: list[dict], context: Context) -> tuple[list[str], lis
     return problems, sorted(failing)
 
 
-def _mentions_rating_of(text: str, project_id: str, word: str) -> bool:
-    """True when the rating word sits within ~120 characters of the project ID (a loose 'about this project')."""
-    for match in re.finditer(re.escape(project_id), text):
-        window = text[max(0, match.start() - 120): match.end() + 120]
-        if word in window:
-            return True
-    return False
+_RATING_WINDOW = 120
+
+
+def _rating_subject(text: str, rating: re.Match) -> str | None:
+    """The project ID a rating word is about: the nearest ID within ~120 characters (the one before it on a tie).
+    Before D43 every ID in the window was treated as the subject, so "P1 failed while P2 was rated Satisfactory"
+    was read as a claim about P1 as well."""
+    best, best_distance = None, _RATING_WINDOW + 1
+    for match in _PROJECT_ID.finditer(text):
+        distance = max(match.start() - rating.end(), rating.start() - match.end(), 0)
+        if distance < best_distance:
+            best, best_distance = match.group(0), distance
+    return best

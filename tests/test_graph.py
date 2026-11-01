@@ -171,3 +171,47 @@ def test_json_repair_retries_once_then_fails_cleanly():
     llm2 = Llm(model="fake", chat=FakeChat(["garbage", '{"n": 3}']))
     parsed, call = llm2.json(Small, "system", "user")
     assert parsed.n == 3 and call.retried is True
+
+
+# --- D43: open search beside the balanced one, and the outcome facts the prompt copies from -------------------
+
+from src.agent import nodes  # noqa: E402
+from src.agent.llm import load_prompt  # noqa: E402
+
+
+def test_retrieve_adds_open_rows_from_projects_outside_the_similar_set():
+    outsider = {"chunk_id": "icrr:999:0", "project_id": "P000099", "source_type": "icrr", "section": "lessons",
+                "text": "Lesson from a project nobody matched.", "outcome": "Moderately Satisfactory", "successful": True,
+                "rating_evaluation_fy": 2016, "evaluation_fy": 2016, "doc_url": None, "doc_date": None}
+    box = Toolbox(runner=FakeRunner(), index=FakeIndex([outsider] + HITS), llm=Llm(model="fake", chat=FakeChat([])),
+                  filter_values=FilterValues(FILTER_ROWS))
+    out = nodes.retrieve({"description": "water", "similar_projects": SIMILAR, "filters": {}}, box)
+    by_retrieval = {}
+    for c in out["evidence_chunks"]:
+        by_retrieval.setdefault(c["retrieval"], []).append(c["chunk_id"])
+    assert "icrr:999:0" in by_retrieval["open"] and "icrr:999:0" not in by_retrieval["balanced"]
+    assert set(by_retrieval["balanced"]) == {h["chunk_id"] for h in HITS}       # balanced rows untouched
+    assert out["evidence_sides"]["open_passages"] == 1 and out["thin_evidence"] is False
+    assert "1 more from an open search" in out["events"][0]["detail"]
+    assert out["evidence_sides"]["projects_total"] == 6                          # open rows do not count as comparables
+
+
+def test_known_outcomes_masks_similar_by_fy_and_takes_chunk_outcomes_for_outsiders():
+    similar = [{"project_id": "P000001", "outcome": "Satisfactory", "evaluation_fy": 2022}]
+    chunks = [{"project_id": "P000001", "outcome": "Satisfactory"},                      # similar wins
+              {"project_id": "P000099", "outcome": "Moderately Satisfactory"},           # outsider: from the chunk
+              {"project_id": "P000098", "outcome": "unknown"}]                           # masked by search_evidence
+    assert nodes.known_outcomes(similar, chunks, as_of_fy=2020) == {"P000001": None, "P000099": "Moderately Satisfactory", "P000098": None}
+    assert nodes.known_outcomes(similar, chunks, as_of_fy=None)["P000001"] == "Satisfactory"
+
+
+def test_outcome_facts_block_lists_every_project_and_names_unknowns():
+    text = nodes._outcome_facts({"P000001": "Satisfactory", "P000099": None})
+    assert "- P000001: Satisfactory" in text and "- P000099: unknown as of the as-of date" in text
+    assert nodes._outcome_facts({}) == "IEG outcome facts: none."
+
+
+def test_synthesize_prompt_v11_carries_the_copy_exact_and_no_arithmetic_rules():
+    version, template = load_prompt("synthesize")
+    assert version.startswith("1.1")
+    assert "IEG outcome facts" in template and "Do not compute averages" in template and 'retrieval="open"' in template
