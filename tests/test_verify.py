@@ -148,3 +148,10 @@ def test_isr_report_dates_without_a_rating_change_are_observable():
     without = Context(evidence=EVIDENCE, change_events=EVENTS)
     problems, failing = verify_draft(finding, without)
     assert failing == [0] and "2024-09-30" in problems[0]
+
+
+def test_dates_written_inside_a_row_text_field_are_observable():
+    rows = {"bench:x": {"row_id": "bench:x", "n": 5, "coverage_note": "Projects approved on or after 2019-07-01 only (contracts data starts FY2020)."}}
+    finding = [{"type": "procurement", "basis": "observed", "citations": ["bench:x"],
+                "text": "The benchmark covers 5 projects approved on or after 2019-07-01."}]
+    assert verify_draft(finding, Context(evidence=EVIDENCE, benchmark_rows=rows)) == ([], [])

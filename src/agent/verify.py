@@ -126,8 +126,10 @@ def _observed_dates(context: Context) -> set[str]:
     rows = list(context.change_events.values()) + list(context.benchmark_rows.values()) + list(context.evidence.values()) + [context.base_rates]
     for row in rows:
         for value in (row or {}).values():
-            if isinstance(value, str) and _ISO_DATE.fullmatch(value[:10]):
-                dates.add(value[:10])
+            if isinstance(value, str):
+                # a date field, or a date written inside a text field such as the benchmark's coverage note
+                # ("Projects approved on or after 2019-07-01 only"; flagged in eval run 4, bt_P117449)
+                dates.update(_ISO_DATE.findall(value))
             elif isinstance(value, date):
                 dates.add(value.isoformat())
     if context.as_of_date:
