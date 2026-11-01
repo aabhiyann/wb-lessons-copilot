@@ -325,6 +325,16 @@ date fix included): 0 errors, scope 20 of 20, filters GP 16 / region 19 / countr
 (fails dq01, dq05, dq20), dropped 3%, coverage supported 7 / incomplete 10 / unavailable 3 (the three out-of-scope
 queries), 21.4 s per run. Reported in `eval/RESULTS.md` under the main table.
 
+## Phase 07 addendum: UI improvements (Nov 1, evening)
+After the eval reporting, the React app gained: a validated "Add a project id" box next to the suggested
+predecessors (labelled "added by you" against "named in your description"); two presets under the description
+box (Nepal digital transformation with as-of 2025-10-01, Nepal rural water) that fill the form without submitting;
+a "Retrieved by" row in the evidence drawer (balanced search over similar projects / open search across all
+projects / the predecessor's own reports) and the same breakdown in "How this answer was made"; a link from the
+trace id to the experiment's traces page (`/ml/experiments/<id>/traces`, built in the backend from the injected
+host and the experiment id returned by `mlflow.set_experiment`); and a Stop button that aborts the stream. 12
+frontend tests (4 new), build 1.5 s; the bundle is above 500 kB because of recharts, left as is.
+
 Also seen, recorded, not changed (gold data): P176543's change events carry `current_date` 2023-04-24 while the
 ISR they come from is dated 2023-04-25 in the timeline; the other dates match. One day off in one report; likely a
 timezone conversion in the change detector or the ISR date parser. For Abhiyan to check against the PDF (D17).

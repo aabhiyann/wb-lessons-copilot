@@ -78,8 +78,9 @@ Never cut: the citation check, the backtest, extraction accuracy on the referenc
       running eval starved the app with HTTP 429 on Nov 1 (the client now retries after 20 s and 40 s, but a demo
       should not depend on that)
 - [x] Nepal Digital Transformation query with as-of 2025 and related project P176543 works end to end
-      (Nov 1 in Brave: 10 findings, timeline, benchmark; screenshots in docs/screenshots/). The description must
-      name P176543, because the form only offers related projects the understand step found in the text.
+      (Nov 1 in Brave: 10 findings, timeline, benchmark; screenshots in docs/screenshots/). Since Nov 1 evening
+      the form has a "Nepal digital transformation" preset that fills the description and the as-of date
+      2025-10-01, and a box to type any project id; P176543 is still suggested automatically when named.
 - [ ] One agriculture or water query that works, and one that triggers "evidence thin"
 - [ ] Eval results table open in a tab
 - [ ] One MLflow trace open to walk through (use a notebook or laptop trace: traces from the deployed app have no
