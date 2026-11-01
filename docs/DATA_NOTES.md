@@ -260,6 +260,23 @@ Two things observed and not fixed:
    tables in a schema and the service principal would need write access to them, so it is a decision for Abhiyan
    (ARCHITECTURE "Naming"). Until then the trace panel in a demo should use a notebook or laptop trace.
 
+## Phase 05/06: D43 changes and their local smoke (Nov 1, evening)
+Two local runs of the Nepal digital query (laptop, user credentials, `related P176543`, as of 2025-10-01) with the
+D43 code, before eval run 3:
+1. Prompt 1.1 + open search, verifier unchanged: retrieve "12 passages from 8 projects (6 successful, 2 unsuccessful);
+   4 more from an open search"; synthesize attempt 1 gave 8 findings in 26.8 s; verify failed twice (first: an
+   observed finding quoting a derived number, 43; second: 8 problems, of which 6 were the predecessor-history finding
+   quoting P176543's ISR ratings, Satisfactory to Unsatisfactory, flagged because the open search had put P176543
+   into the known-outcomes map with outcome unknown, and 1 was a rating word attributed to the wrong project id in a
+   sentence naming two projects). Result: 6 findings after 2 attempts, 2 dropped. Both flags were verifier false
+   positives that the old retrieval never triggered because related projects were never in the known-outcomes map.
+2. After the verifier fixes (nearest-id attribution, related project ISR ratings accepted): retrieve "12 passages
+   from 7 projects (5 successful, 2 unsuccessful); 4 more from an open search"; 7 findings in 24.9 s, verify passed
+   on the first draft, coverage "supported", open passages all four from P176543 (its NCO and restructuring papers
+   match a Nepal digital query best), two of them cited. Saved as `data/logs/smoke_d43_result.json`.
+The app was redeployed with D43 at about 21:25 UTC. Eval run 3 (`eval_run3`) started right after; numbers go to
+`eval/RESULTS.md` as produced.
+
 ## Phase 06: first full eval run (Oct 31, 17:50 to 18:34 UTC, `06_eval`, 20 design + 30 backtest + 5 temporal, 0 errors)
 Results file `results_20261031T175053Z.json` on the Volume (kept locally as `eval_results_run1.json`). Two defects made the
 run a dress rehearsal rather than the reported result:
