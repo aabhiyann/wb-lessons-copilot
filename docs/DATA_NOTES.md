@@ -302,6 +302,25 @@ Deployed runs of the same Nepal query after each redeploy (raw SSE in `data/logs
 Eval run 3 was cancelled 27 minutes in because it had started before the verifier fixes; run 4 started at about
 21:48 UTC on the complete D43 code (the 429 retry and the error reporting landed after its start and do not
 change scores).
+## Phase 06: eval run 4 (Nov 1, 21:29 to 22:05 UTC, `06_eval`, after D43), the reported one
+Results `/Volumes/workspace/wb_lessons/raw/eval/results_20261101T212926Z.json` (copy in `data/logs/`); run 3 was
+cancelled 27 minutes in because it had started before the verifier fixes. 0 errors in 55 cases × 2 systems.
+Headline against run 2 (Oct 31): backtest anticipation full 0.63 -> 0.73, baseline 0.70 -> 0.60 (same judge; the
+baseline shares prompt 1.1 and the facts list); per case tie 20, full higher 7, baseline higher 3 (run 2: 20/4/6);
+first-draft pass full 31% -> 57%, dropped 9% -> 2%; baseline 93% -> 86% because it is judged by the same verifier
+now; design scope 100% -> 90%: dq10 and dq12 are HTTP 429 `RateLimitError` on the understand call (traces
+`tr-024bf8d052b07f0483f99d702d42a48d`, `tr-ae8a9884dcf38661833723ecc806b12a`), caused by the deployed-app test runs
+at 21:35 to 21:50 UTC competing for the endpoint, so a design-set-only rerun (`eval_run5_design`) follows; filters
+GP 15, region 17, country 18, all 13 (run 2: 16/20/19/15; the 429 cases count as misses in every field);
+leakage 0/0; temporal 5 of 5 clean; coverage supported 21 (run 2: 9), incomplete 9; latency 28.4 s vs 13.1 s.
+First-draft problems of the 13 failing full cases, read from the retry prompts in the traces: citation ids not in
+the input 9, rating words 7, dates 2, numbers 0 (run 2: numbers 12 of 15, mostly the string-row verifier bug).
+Every trace of this run has three `search_evidence` spans (successful, unsuccessful, open). Rendered table in
+`eval/RESULTS.md`; the hand-written sections were rewritten for this run; the run 2 report is in git history
+(commit a9d6e44 and after) and `data/logs/RESULTS_run2_backup.md`.
+One more verifier false positive from this run, fixed after it: `2019-07-01` quoted from the benchmark's coverage
+note text was not observable because only whole date-valued fields were read (bt_P117449).
+
 Also seen, recorded, not changed (gold data): P176543's change events carry `current_date` 2023-04-24 while the
 ISR they come from is dated 2023-04-25 in the timeline; the other dates match. One day off in one report; likely a
 timezone conversion in the change detector or the ISR date parser. For Abhiyan to check against the PDF (D17).
