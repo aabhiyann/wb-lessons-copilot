@@ -74,9 +74,12 @@ Never cut: the citation check, the backtest, extraction accuracy on the referenc
 
 ## Demo-day checklist
 - [ ] App redeployed the same morning and opened once to warm it up
-- [ ] Nepal Digital Transformation query with as-of 2025 and related project P176543 works end to end
+- [x] Nepal Digital Transformation query with as-of 2025 and related project P176543 works end to end
+      (Nov 1 in Brave: 10 findings, timeline, benchmark; screenshots in docs/screenshots/). The description must
+      name P176543, because the form only offers related projects the understand step found in the text.
 - [ ] One agriculture or water query that works, and one that triggers "evidence thin"
 - [ ] Eval results table open in a tab
-- [ ] One MLflow trace open to walk through
+- [ ] One MLflow trace open to walk through (use a notebook or laptop trace: traces from the deployed app have no
+      span data, see DATA_NOTES Nov 1)
 - [ ] DECISIONS.md open for "why" questions
 - [ ] Backup: screen recording of a full run in case the workspace is slow

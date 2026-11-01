@@ -231,6 +231,35 @@ Also seen in the build log: `databricks sync` had been uploading the local `mlru
 because it was not gitignored; it is now. The platform's "Security scan completed: 8 finding(s)" line is not expanded in
 the logs and was not investigated.
 
+### Nov 1, later: UI end-to-end in Brave, screenshots, trace storage
+Abhiyan ran the experiment grant (CAN EDIT confirmed with `experiments get-permissions`), installed the browser automation
+extension in Brave, and the app was driven through the real UI. Screenshots in `docs/screenshots/` (01 form, filters and
+steps; 02 steps and first findings; 03/03b findings; 05 similar projects; 06 predecessor timeline; 07 benchmark and
+"How this answer was made").
+Run as the demo plan specifies: Nepal digital description ending "Follows the Digital Nepal Acceleration project
+P176543", proposed filters Digital & AI / South Asia / Nepal / IPF accepted, P176543 ticked (the understand step
+suggests only projects named in the description), as of 2025-10-01. Result: 25 similar projects (2 close; country
+relaxed, D39), benchmark n = 5 (3 signed, 1 closed without, 1 waiting; 0% by 6 m, 20% by 12 m, 40% by 18 m),
+12 evidence passages from 7 projects plus 6 history passages, P176543 timeline of 4 ISRs with 5 worsening events,
+10 findings, verification passed on the first draft, coverage "incomplete" (no contrast possible: fewer than two
+documented projects on one side), context 50,837 chars, trace `tr-9978303532217f46e03521d2e52f6b82`.
+Abhiyan's own earlier run (as of left at 2026-11-01, no predecessor named) gave 9 findings after one verify retry: the
+first draft claimed P148537 was rated Moderately Satisfactory when the data says Satisfactory, and the second draft
+lost one finding for the same kind of error on P144140/P164188.
+Two things observed and not fixed:
+1. One `/api/ask` stream ended after the history step with no result and no error frame (1,116 bytes after 26 s),
+   while a run from Abhiyan's phone started 11 s later completed (48,829 bytes). The rerun a minute later completed.
+   `Agent.stream` keeps no per-run state on the instance (only `box` and `graph`), and the worker thread reports
+   exceptions as error frames, so the cause is not a Python exception in the agent; most likely the connection was
+   closed between the proxy and the browser. Seen once; not reproduced.
+2. Traces from the deployed app now get a record in the experiment but no span data: the exporter fails with
+   `HTTPSConnectionPool(host='us-east-2.storage.cloud.databricks.com') Max retries exceeded` on the
+   `traces.json` artifact upload, so `mlflow.get_trace` says "missing span data". Notebook and laptop traces are
+   complete. The MLflow hint in the app log suggests Unity Catalog trace storage (MLflow 3.17 has
+   `UCSchemaLocation` + `mlflow.tracing.set_destination`), which would avoid the storage host, but it creates
+   tables in a schema and the service principal would need write access to them, so it is a decision for Abhiyan
+   (ARCHITECTURE "Naming"). Until then the trace panel in a demo should use a notebook or laptop trace.
+
 ## Phase 06: first full eval run (Oct 31, 17:50 to 18:34 UTC, `06_eval`, 20 design + 30 backtest + 5 temporal, 0 errors)
 Results file `results_20261031T175053Z.json` on the Volume (kept locally as `eval_results_run1.json`). Two defects made the
 run a dress rehearsal rather than the reported result:
