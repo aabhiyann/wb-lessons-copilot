@@ -22,10 +22,14 @@
   display: grid;
   gap: 0.25rem;
   font-size: 0.9rem;
+  min-width: 0; /* a select's longest option label must not widen the grid cell (phone layout, Nov 1) */
 }
 
 .field select,
 .field input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   font: inherit;
   padding: 0.4rem;
   border: 1px solid var(--border);
