@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { fetchFilterOptions, understand } from './api'
 import { DescribeForm, EXAMPLE, type Preset } from './components/DescribeForm'
-import { EvidenceDrawer, type Citable } from './components/EvidenceDrawer'
+import { EvidenceDrawer, asHistory, type Citable } from './components/EvidenceDrawer'
 import { FilterChips } from './components/FilterChips'
 import { Findings } from './components/Findings'
 import { HistoryTimeline } from './components/HistoryTimeline'
@@ -75,7 +75,8 @@ export default function App() {
     if (!result) return map
     for (const e of result.evidence) map.set(e.chunk_id, { kind: 'evidence', evidence: e })
     for (const h of result.history) {
-      for (const e of h.evidence) map.set(e.chunk_id, { kind: 'evidence', evidence: e })
+      // history passages arrive without a retrieval tag; they are the predecessor's own reports
+      for (const e of h.evidence) map.set(e.chunk_id, { kind: 'evidence', evidence: asHistory(e) })
       for (const ev of h.change_events) map.set(ev.event_id, { kind: 'event', event: ev })
     }
     const bench = result.procurement?.benchmark

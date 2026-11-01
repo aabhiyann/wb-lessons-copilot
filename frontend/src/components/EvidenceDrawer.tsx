@@ -139,6 +139,11 @@ function RowBody({ id, row }: { id: string; row: Record<string, unknown> }) {
   )
 }
 
+/** A passage from a predecessor's history block, tagged as such unless the server already tagged it. */
+export function asHistory(evidence: Evidence): Evidence {
+  return evidence.retrieval ? evidence : { ...evidence, retrieval: 'history' }
+}
+
 export function retrievalName(retrieval?: string | null): string {
   switch (retrieval) {
     case 'open':

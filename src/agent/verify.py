@@ -23,6 +23,10 @@ _NUMBER = re.compile(r"\d+(?:\.\d+)?")
 _ISO_DATE = re.compile(r"\b(?:19|20)\d{2}-\d{2}-\d{2}\b")
 _MONTH = r"(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?"
 _MONTH_DATE = re.compile(rf"\b(?:\d{{1,2}}(?:st|nd|rd|th)?\s+)?{_MONTH}\s*(?:\d{{1,2}}(?:st|nd|rd|th)?,?\s*)?(?:19|20)\d{{2}}\b")
+# "2023/08/28", "28/08/2023", "28.08.2023", "2023-08" and "08/2023": date-shaped, so their digits are not values.
+_OTHER_DATE = re.compile(r"\b(?:19|20)\d{2}[/.]\d{1,2}[/.]\d{1,2}\b|\b\d{1,2}[/.]\d{1,2}[/.](?:19|20)\d{2}\b|\b(?:19|20)\d{2}-\d{2}\b|\b\d{1,2}/(?:19|20)\d{2}\b")
+# "event:P176543:2", "proc:P155235", "bench:time_to_first_contract", "icrr:34127305:2": a citation id written in the text.
+_CITATION_TOKEN = re.compile(r"\b(?:event|proc|bench|icrr|icr|lesson|nco|restructuring|isr):[A-Za-z0-9_:-]+")
 
 
 @dataclass
@@ -202,9 +206,12 @@ def verify_draft(findings: list[dict], context: Context) -> tuple[list[str], lis
             if bad_dates:
                 problems.append(f"{label}: observed finding quotes dates not in the data: {sorted(bad_dates)}")
                 failing.add(index)
-            # Project IDs are removed before numbers are read. The old rule skipped any six-digit number as a
-            # possible ID, which let a derived "270,807 USD" pass (Nov 1).
-            without_dates = _MONTH_DATE.sub(" ", _ISO_DATE.sub(" ", _PROJECT_ID.sub(" ", text)))
+            # Citation ids ("event:P176543:2"), project IDs and dates in any common written form are removed
+            # before numbers are read: their digits are not quoted values. The old rule skipped any six-digit
+            # number as a possible ID, which let a derived "270,807 USD" pass (Nov 1).
+            stripped = _CITATION_TOKEN.sub(" ", text)
+            stripped = _PROJECT_ID.sub(" ", stripped)
+            without_dates = _MONTH_DATE.sub(" ", _OTHER_DATE.sub(" ", _ISO_DATE.sub(" ", stripped)))
             numbers = set(_NUMBER.findall(without_dates.replace("%", "")))
             quoted = ratings | numbers
             unsupported = {q for q in quoted if q not in observable}

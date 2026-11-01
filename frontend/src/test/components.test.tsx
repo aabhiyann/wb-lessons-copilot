@@ -143,3 +143,11 @@ describe('HowMade and the drawer explain retrieval', () => {
     expect(screen.getByRole('dialog')).toHaveTextContent('open search across all completed projects')
   })
 })
+
+describe('asHistory', () => {
+  it('tags an untagged predecessor passage as history and leaves server tags alone', async () => {
+    const { asHistory } = await import('../components/EvidenceDrawer')
+    expect(asHistory({ chunk_id: 'nco:1:0', text: 'x' }).retrieval).toBe('history')
+    expect(asHistory({ chunk_id: 'nco:1:0', text: 'x', retrieval: 'open' }).retrieval).toBe('open')
+  })
+})

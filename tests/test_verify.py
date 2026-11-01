@@ -155,3 +155,12 @@ def test_dates_written_inside_a_row_text_field_are_observable():
     finding = [{"type": "procurement", "basis": "observed", "citations": ["bench:x"],
                 "text": "The benchmark covers 5 projects approved on or after 2019-07-01."}]
     assert verify_draft(finding, Context(evidence=EVIDENCE, benchmark_rows=rows)) == ([], [])
+
+
+def test_citation_ids_and_non_iso_dates_in_the_text_are_not_quoted_values():
+    # Nov 1 (deployed run): "08" flagged in a predecessor finding that wrote a date in another form and named
+    # its event ids inline.
+    ctx = Context(evidence=EVIDENCE, change_events=EVENTS, history_dates={"2023-08-28"})
+    finding = [{"type": "predecessor_history", "basis": "observed", "citations": list(EVENTS)[:1],
+                "text": "Implementation progress fell to Unsatisfactory on 28/08/2023 (event:P176543:2), also written 2023.08.28 and 2023-08."}]
+    assert verify_draft(finding, ctx) == ([], [])
