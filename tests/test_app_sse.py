@@ -112,3 +112,23 @@ def test_understand_and_filters_endpoints(monkeypatch):
     main.set_agent(None)
     monkeypatch.setattr(main, "AGENT_MODE", "fake")
     assert client.post("/api/understand", json={"description": "x"}).status_code == 503
+
+
+def test_heartbeat_pings_keep_the_stream_alive_until_the_result(monkeypatch):
+    """A quiet gap longer than HEARTBEAT_SECONDS must produce pings and still deliver every later frame.
+    The old wait_for-based wrapper closed the generator on the first ping (two cut streams on Nov 1)."""
+    import asyncio
+
+    monkeypatch.setattr(main, "HEARTBEAT_SECONDS", 0.05)
+
+    async def slow_events():
+        yield "event: step\ndata: {}\n\n"
+        await asyncio.sleep(0.18)          # three or four heartbeats' worth of silence
+        yield "event: result\ndata: {}\n\n"
+
+    async def collect():
+        return [frame async for frame in main.with_heartbeat(slow_events())]
+
+    frames = asyncio.run(collect())
+    assert frames[0].startswith("event: step") and frames[-1].startswith("event: result")
+    assert frames.count(": ping\n\n") >= 2

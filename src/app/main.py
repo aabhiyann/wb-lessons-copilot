@@ -150,14 +150,22 @@ async def real_agent_events(request: AskRequest) -> AsyncIterator[str]:
 
 async def with_heartbeat(events: AsyncIterator[str]) -> AsyncIterator[str]:
     """Interleave `: ping` comments when the agent is quiet. A comment line is ignored by SSE parsers."""
+    # The pending read is kept as a task across pings. `asyncio.wait_for` would cancel it on timeout, and a
+    # cancelled `__anext__` closes the async generator, so the first ping ended the stream with no result and no
+    # error (seen twice on Nov 1: every clean capture had 0 pings, the two cut ones had exactly 1).
     iterator = events.__aiter__()
+    pending = asyncio.ensure_future(iterator.__anext__())
     while True:
-        try:
-            yield await asyncio.wait_for(iterator.__anext__(), timeout=HEARTBEAT_SECONDS)
-        except asyncio.TimeoutError:
+        done, _ = await asyncio.wait({pending}, timeout=HEARTBEAT_SECONDS)
+        if not done:
             yield ": ping\n\n"
+            continue
+        try:
+            item = pending.result()
         except StopAsyncIteration:
             return
+        yield item
+        pending = asyncio.ensure_future(iterator.__anext__())
 
 
 # ---------------------------------------------------------------------------------------------
