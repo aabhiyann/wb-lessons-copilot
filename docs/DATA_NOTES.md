@@ -320,6 +320,10 @@ Every trace of this run has three `search_evidence` spans (successful, unsuccess
 (commit a9d6e44 and after) and `data/logs/RESULTS_run2_backup.md`.
 One more verifier false positive from this run, fixed after it: `2019-07-01` quoted from the benchmark's coverage
 note text was not observable because only whole date-valued fields were read (bt_P117449).
+Run 5, design set only (`results_20261101T221331Z.json`, 22:13 to 22:27 UTC, nothing else on the endpoint, the
+date fix included): 0 errors, scope 20 of 20, filters GP 16 / region 19 / country 19 / all 14, first-draft pass 81%
+(fails dq01, dq05, dq20), dropped 3%, coverage supported 7 / incomplete 10 / unavailable 3 (the three out-of-scope
+queries), 21.4 s per run. Reported in `eval/RESULTS.md` under the main table.
 
 Also seen, recorded, not changed (gold data): P176543's change events carry `current_date` 2023-04-24 while the
 ISR they come from is dated 2023-04-25 in the timeline; the other dates match. One day off in one report; likely a
