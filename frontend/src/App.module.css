@@ -1,5 +1,8 @@
 .main {
   display: grid;
+  /* minmax(0, 1fr), not the default minmax(auto, 1fr): otherwise one unbreakable token (a trace id, a long
+     chunk id) sets the minimum width of the whole page and a phone gets a horizontal scrollbar (seen Nov 1). */
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.25rem;
 }
 
@@ -15,6 +18,7 @@
 
 .results {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.25rem;
 }
 

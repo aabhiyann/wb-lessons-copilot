@@ -36,3 +36,13 @@ body {
 a {
   color: var(--accent);
 }
+
+code {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 40rem) {
+  body {
+    padding: 1rem;
+  }
+}
