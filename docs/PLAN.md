@@ -52,7 +52,9 @@ Never cut: the citation check, the backtest, extraction accuracy on the referenc
   `cd frontend && npm run build && cd ..` (writes `src/app/static/`)
   `databricks sync . /Workspace/Users/<your-email>/wb-lessons-copilot --profile wb`
   `databricks apps deploy wb-lessons-copilot --source-code-path /Workspace/Users/<your-email>/wb-lessons-copilot --mode SNAPSHOT --profile wb`
-- **Permissions the app's service principal still needs (Abhiyan runs these; the CLI session was not allowed to grant):**
+- **Permissions the app's service principal still needs (Abhiyan runs these; the coding assistant's auto-mode classifier
+  refuses every permission grant, tried Oct 30 as SQL and Oct 31 as `databricks grants update`).**
+  One command does all of them and runs the check at the end: `scripts/grant_app_sp.sh`. The same grants by hand:
   in a SQL editor, `GRANT USE CATALOG ON CATALOG workspace TO \`07bfbd2f-4120-4ec7-9f31-239e52d227b5\`;` and
   `GRANT USE SCHEMA, SELECT, EXECUTE, READ VOLUME ON SCHEMA workspace.wb_lessons TO \`07bfbd2f-4120-4ec7-9f31-239e52d227b5\`;`
   then CAN QUERY on the serving endpoints `databricks-gpt-oss-120b` and `databricks-gte-large-en` (Serving UI → Permissions),
