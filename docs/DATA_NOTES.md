@@ -206,6 +206,31 @@ passed, respond, result); 23 similar projects, 18 evidence passages, 1 history t
 because only 2 close matches existed before relaxing (D39). UI screenshots wait for the grants (the deployed app needs a
 signed-in browser; the built-in browser cannot reach a laptop server).
 
+### Nov 1: grants applied, deployed app runs the full agent
+Abhiyan ran `scripts/grant_app_sp.sh` (the CLI session is not allowed to grant). Step 1 (USE CATALOG; USE SCHEMA,
+SELECT, EXECUTE, READ VOLUME on `workspace.wb_lessons`) succeeded. Step 2 failed: `serving-endpoints update-permissions
+databricks-gpt-oss-120b` answers "not a valid Inference Endpoint ID"; pay-per-token foundation model endpoints have no
+permission object, and the app queried both without any grant, so the step is now a note. Step 3 (CAN EDIT on the
+experiment) was not reached in that run and is still outstanding: the app log shows `mlflow experiment not set:
+PERMISSION_DENIED ... does not have read permission` and traces from the app are not stored (local runs still are).
+The app had auto-stopped overnight (24 h rule); `apps start` brought it back in about 80 s and `/api/filters` then
+returned the filter lists through the deployed app.
+Three deployed `/api/ask` runs of the Nepal digital description (related P176543, as of 2025-10-01), each a fix:
+1. retrieve error `InvalidInputException: Please specify either personal access token or service principal client ID
+   and secret`: `AISearchClient` does not use the SDK's unified auth, so the app's injected `DATABRICKS_CLIENT_ID` and
+   `DATABRICKS_CLIENT_SECRET` were ignored. Fix: `ai_search_credentials()` in `src/agent/tools.py` passes them explicitly
+   (laptop: `DATABRICKS_TOKEN`). Result that run: 25 similar projects, 0 findings, thin evidence.
+2. retrieve error `MissingSchema: Invalid URL 'dbc-...cloud.databricks.com/oidc/v1/token'`: the platform's
+   `DATABRICKS_HOST` has no scheme. Fix: prepend `https://` when missing.
+3. clean run, 9 step frames + result: 25 similar projects (relaxed, D39), 18 evidence passages, history timeline for
+   P176543 (4 ISRs, 5 worsening events), benchmark row (South Asia Digital & AI: 40% signed within 18 months, median 12
+   months), 7 findings, verification passed on the first draft, 0 dropped, coverage "supported", trace
+   `tr-79551145343d7d1a1c9e5a4ba831c2ba` (not persisted; see the experiment grant above). Raw SSE in
+   `data/logs/deployed_ask_sse{,2,3}.txt`.
+Also seen in the build log: `databricks sync` had been uploading the local `mlruns/` trace cache (264 KB of test traces)
+because it was not gitignored; it is now. The platform's "Security scan completed: 8 finding(s)" line is not expanded in
+the logs and was not investigated.
+
 ## Phase 06: first full eval run (Oct 31, 17:50 to 18:34 UTC, `06_eval`, 20 design + 30 backtest + 5 temporal, 0 errors)
 Results file `results_20261031T175053Z.json` on the Volume (kept locally as `eval_results_run1.json`). Two defects made the
 run a dress rehearsal rather than the reported result:

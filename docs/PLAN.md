@@ -62,9 +62,10 @@ Never cut: the citation check, the backtest, extraction accuracy on the referenc
   The AI Search index `gold_knowledge_chunks_index` is a Unity Catalog object under the same schema, so the schema
   SELECT grant covers it; if search still fails afterwards, grant SELECT on the index itself.
   Done on Oct 30: CAN USE on the warehouse `d6ec87fe0ec1a87c`.
-  Confirmed Oct 31 (app redeployed with the real agent): `/api/health` is 200 and `/api/filters` answers
-  `502 INSUFFICIENT_PRIVILEGES: Principal 'app-3dfwmg wb-lessons-copilot' does not have USE SCHEMA on Schema
-  'workspace.wb_lessons'`, so the grants above are the only thing between the deployed app and a live demo.
+  **Nov 1: catalog and schema grants done** (Abhiyan ran the script); the deployed app answers `/api/filters` and a
+  full `/api/ask` run (7 verified findings, history, benchmark). The serving endpoints turned out to need no grant
+  (pay-per-token endpoints have no permission object). **Still outstanding: CAN EDIT on the experiment**, so app
+  traces are not stored yet; re-running the script does only that step plus the check.
   Check after granting (no browser sign-in needed):
   `curl -H "Authorization: Bearer $(databricks auth token --profile wb | jq -r .access_token)" https://wb-lessons-copilot-<org-id>.aws.databricksapps.com/api/filters | head -c 300`
 - If only compute stopped (no code change): `databricks apps start wb-lessons-copilot --profile wb`.

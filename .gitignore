@@ -13,3 +13,5 @@ src/app/static/.vite/
 .databricks/
 frontend/*.tsbuildinfo
 mlflow.db
+# local mlflow trace cache from tests and local runs
+mlruns/
