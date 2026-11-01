@@ -74,6 +74,9 @@ Never cut: the citation check, the backtest, extraction accuracy on the referenc
 
 ## Demo-day checklist
 - [ ] App redeployed the same morning and opened once to warm it up
+- [ ] No eval or notebook job running during the demo: the model endpoint's per-minute token limit is shared, and a
+      running eval starved the app with HTTP 429 on Nov 1 (the client now retries after 20 s and 40 s, but a demo
+      should not depend on that)
 - [x] Nepal Digital Transformation query with as-of 2025 and related project P176543 works end to end
       (Nov 1 in Brave: 10 findings, timeline, benchmark; screenshots in docs/screenshots/). The description must
       name P176543, because the form only offers related projects the understand step found in the text.

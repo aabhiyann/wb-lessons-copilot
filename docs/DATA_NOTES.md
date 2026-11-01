@@ -287,6 +287,21 @@ run 3 measures the verifier without them; the eval's own numbers say which):
   Numeric strings are now parsed and their forms added;
 - an ISR report date with no rating change (P176543's 2024-03-05) was not an observable date, only change-event
   dates and document dates were. Timeline report dates are now included.
+Deployed runs of the same Nepal query after each redeploy (raw SSE in `data/logs/deployed_ask_sse{4..7}.txt`):
+- sse4 (D43 agent, old heartbeat): cut after one `: ping` during the verify retry (see item 1 above).
+- sse5 (heartbeat fix): 1 ping, result delivered; first draft failed on a rating word and two numbers from
+  string-valued procurement rows (the false positives fixed next), 6 findings kept, 2 dropped.
+- sse6 (verifier fixes): synthesize got HTTP 429 `REQUEST_LIMIT_EXCEEDED: Exceeded workspace output tokens per
+  minute rate limit for databricks-gpt-oss-120b` because eval run 4 had just started on the same endpoint, and the
+  app reported "verify passed, 0 findings, first draft passed". Fixed: the client waits 20 s then 40 s on a rate
+  limit before giving up; a failed synthesize is a verify failure with `first_draft_passed` None and coverage
+  "unavailable". **Demo-day rule: nothing else may call the model endpoint while the demo runs; the per-minute
+  limit is shared by every caller in the workspace.**
+- sse7 (all fixes): 1 ping, 93,241 bytes; first draft had 8 findings and one real error (P155645 written as
+  Moderately Satisfactory, data says Satisfactory); second draft 12 findings, verify passed, coverage "supported".
+Eval run 3 was cancelled 27 minutes in because it had started before the verifier fixes; run 4 started at about
+21:48 UTC on the complete D43 code (the 429 retry and the error reporting landed after its start and do not
+change scores).
 Also seen, recorded, not changed (gold data): P176543's change events carry `current_date` 2023-04-24 while the
 ISR they come from is dated 2023-04-25 in the timeline; the other dates match. One day off in one report; likely a
 timezone conversion in the change detector or the ISR date parser. For Abhiyan to check against the PDF (D17).
