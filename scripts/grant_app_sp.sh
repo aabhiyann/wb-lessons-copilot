@@ -15,11 +15,10 @@ databricks grants update catalog workspace \
 databricks grants update schema workspace.wb_lessons \
   --json "{\"changes\":[{\"principal\":\"$SP\",\"add\":[\"USE_SCHEMA\",\"SELECT\",\"EXECUTE\",\"READ_VOLUME\"]}]}" >/dev/null
 
-echo "2/4 CAN_QUERY on the chat and embedding endpoints"
-for endpoint in databricks-gpt-oss-120b databricks-gte-large-en; do
-  databricks serving-endpoints update-permissions "$endpoint" \
-    --json "{\"access_control_list\":[{\"service_principal_name\":\"$SP\",\"permission_level\":\"CAN_QUERY\"}]}" >/dev/null
-done
+echo "2/4 serving endpoints: nothing to grant"
+# databricks-gpt-oss-120b and databricks-gte-large-en are pay-per-token foundation model endpoints. They have
+# no permission object (the API answers "not a valid Inference Endpoint ID"), so every workspace principal can
+# query them. Observed Nov 1 when the first version of this script tried update-permissions on them.
 
 echo "3/4 CAN_EDIT on the MLflow experiment (so app traces land there)"
 databricks experiments update-permissions "$EXPERIMENT_ID" \
