@@ -33,6 +33,7 @@ class Context:
     benchmark_rows: dict[str, dict] = field(default_factory=dict)  # row_id -> row (procurement / benchmark)
     project_outcomes: dict[str, str | None] = field(default_factory=dict)   # project_id -> outcome as known at as-of
     history_ratings: dict[str, set[str]] = field(default_factory=dict)      # related project -> ISR rating values seen
+    history_dates: set[str] = field(default_factory=set)                    # ISR report dates of related projects
     base_rates: dict = field(default_factory=dict)
     as_of_date: date | None = None
 
@@ -63,6 +64,11 @@ def _observed_values(context: Context) -> set[str]:
         for value in (row or {}).values():
             if isinstance(value, (int, float)) and not isinstance(value, bool):
                 values.update(_number_forms(value))
+            elif isinstance(value, str) and _numeric_string(value) is not None:
+                # SQL rows arrive with every value as a string ("43", "27390.88", "1.1644717320000004E7"), so a
+                # number quoted from a procurement precedent was never observable before Nov 1 (D43).
+                values.add(value)
+                values.update(_number_forms(_numeric_string(value)))
             elif isinstance(value, dict):
                 for key, inner in value.items():
                     values.update(re.findall(r"\d+", str(key)))     # horizon labels like "6m", "12m"
@@ -126,7 +132,20 @@ def _observed_dates(context: Context) -> set[str]:
                 dates.add(value.isoformat())
     if context.as_of_date:
         dates.add(context.as_of_date.isoformat())
+    dates.update(context.history_dates)   # an ISR's report date is a fact even when no rating changed in it
     return dates
+
+
+def _numeric_string(value: str) -> float | None:
+    """The number a SQL string value holds, or None (dates and labels are not numbers)."""
+    text = value.strip()
+    if not text or _ISO_DATE.fullmatch(text[:10]) or len(text) > 32:
+        return None
+    try:
+        number = float(text)
+    except ValueError:
+        return None
+    return number if number == number and abs(number) != float("inf") else None
 
 
 def _fmt(value) -> str:
@@ -181,10 +200,12 @@ def verify_draft(findings: list[dict], context: Context) -> tuple[list[str], lis
             if bad_dates:
                 problems.append(f"{label}: observed finding quotes dates not in the data: {sorted(bad_dates)}")
                 failing.add(index)
-            without_dates = _MONTH_DATE.sub(" ", _ISO_DATE.sub(" ", text))
+            # Project IDs are removed before numbers are read. The old rule skipped any six-digit number as a
+            # possible ID, which let a derived "270,807 USD" pass (Nov 1).
+            without_dates = _MONTH_DATE.sub(" ", _ISO_DATE.sub(" ", _PROJECT_ID.sub(" ", text)))
             numbers = set(_NUMBER.findall(without_dates.replace("%", "")))
             quoted = ratings | numbers
-            unsupported = {q for q in quoted if q not in observable and not _PROJECT_ID.fullmatch("P" + q)}
+            unsupported = {q for q in quoted if q not in observable}
             unsupported = {q for q in unsupported if not re.fullmatch(r"(19|20)\d{2}", q)}   # years are fine
             if quoted and unsupported:
                 problems.append(f"{label}: observed finding quotes values not in the data: {sorted(unsupported)}")

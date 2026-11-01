@@ -122,3 +122,29 @@ def test_isr_ratings_of_a_related_project_are_not_outcome_claims():
                       "text": "P000009 was rated Highly Unsatisfactory by IEG.", "citations": ["icrr:1:0"]}]
     problems, failing = verify_draft(outcome_claim, ctx)
     assert failing == [0] and "whose outcome is unknown" in problems[0]
+
+
+def test_numbers_quoted_from_string_valued_sql_rows_are_observable():
+    # Precedent rows come back from the warehouse with every value as a string (Nov 1: '43' and '1119448.82' were
+    # flagged as "not in the data" although both sat in proc rows).
+    rows = {"proc:P000001": {"row_id": "proc:P000001", "project_id": "P000001", "contract_count": "43",
+                             "median_amount_usd": "1119448.82", "total_amount_usd": "1.1644717320000004E7",
+                             "first_signing_date": "2019-07-15"}}
+    ctx = Context(evidence=EVIDENCE, benchmark_rows=rows)
+    ok = [{"type": "procurement", "basis": "observed", "citations": ["proc:P000001"],
+           "text": "P000001 awarded 43 contracts with a median of 1,119,448.82 USD and about 11.6 million USD in total."}]
+    assert verify_draft(ok, ctx) == ([], [])
+    derived = [{"type": "procurement", "basis": "observed", "citations": ["proc:P000001"],
+                "text": "P000001 awarded 43 contracts averaging 270,807 USD each."}]
+    problems, failing = verify_draft(derived, ctx)
+    assert failing == [0] and "270" in problems[0]
+
+
+def test_isr_report_dates_without_a_rating_change_are_observable():
+    ctx = Context(evidence=EVIDENCE, change_events=EVENTS, history_dates={"2024-09-30"})
+    finding = [{"type": "predecessor_history", "basis": "observed", "citations": list(EVENTS)[:1],
+                "text": "The rating stayed Unsatisfactory in the report of 2024-09-30."}]
+    assert verify_draft(finding, ctx) == ([], [])
+    without = Context(evidence=EVIDENCE, change_events=EVENTS)
+    problems, failing = verify_draft(finding, without)
+    assert failing == [0] and "2024-09-30" in problems[0]

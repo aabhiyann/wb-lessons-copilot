@@ -338,14 +338,17 @@ def verify(state: State, box: Toolbox) -> dict:
     events_by_id = {e["event_id"]: e for h in state.get("history") or [] for e in h.get("change_events") or []}
     outcomes = known_outcomes(state.get("similar_projects") or [], state.get("evidence_chunks") or [], as_of_fy)
     history_ratings: dict[str, set[str]] = {}
+    history_dates: set[str] = set()
     for h in state.get("history") or []:
         seen = history_ratings.setdefault(h["project_id"], set())
         for t in h.get("timeline") or []:
             seen.update(str(v) for v in (t.get("ratings") or {}).values() if v)
+            if t.get("report_date"):
+                history_dates.add(str(t["report_date"])[:10])
         for e in h.get("change_events") or []:
             seen.update(str(e[k]) for k in ("previous_value", "current_value") if e.get(k))
     context = Context(evidence=evidence, change_events=events_by_id, benchmark_rows=benchmark_rows_for(state),
-                      project_outcomes=outcomes, history_ratings=history_ratings, base_rates={k: v for k, v in (state.get("base_rates") or {}).items() if k != "all"},
+                      project_outcomes=outcomes, history_ratings=history_ratings, history_dates=history_dates, base_rates={k: v for k, v in (state.get("base_rates") or {}).items() if k != "all"},
                       as_of_date=as_of_date)
     findings = (state.get("draft") or {}).get("findings") or []
     problems, failing = verify_draft(findings, context)

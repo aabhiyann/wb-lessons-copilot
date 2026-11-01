@@ -249,9 +249,12 @@ lost one finding for the same kind of error on P144140/P164188.
 Two things observed and not fixed:
 1. One `/api/ask` stream ended after the history step with no result and no error frame (1,116 bytes after 26 s),
    while a run from Abhiyan's phone started 11 s later completed (48,829 bytes). The rerun a minute later completed.
-   `Agent.stream` keeps no per-run state on the instance (only `box` and `graph`), and the worker thread reports
-   exceptions as error frames, so the cause is not a Python exception in the agent; most likely the connection was
-   closed between the proxy and the browser. Seen once; not reproduced.
+   **Found and fixed later the same evening:** a second cut stream (after a verify retry, 1,921 bytes) ended right
+   after a `: ping` line, and every clean capture had 0 pings. `with_heartbeat` used `asyncio.wait_for`, whose
+   timeout cancels the pending `__anext__()`, which closes the agent's async generator; the next read raised
+   `StopAsyncIteration` and the stream ended cleanly with nothing. So any quiet gap over 15 s (a long synthesize
+   call) killed the run. The pending read is now a task kept across pings; a regression test fails on the old code.
+   First deployed run after the fix: 1 ping, result delivered (92,116 bytes).
 2. Traces from the deployed app now get a record in the experiment but no span data: the exporter fails with
    `HTTPSConnectionPool(host='us-east-2.storage.cloud.databricks.com') Max retries exceeded` on the
    `traces.json` artifact upload, so `mlflow.get_trace` says "missing span data". Notebook and laptop traces are
@@ -276,6 +279,17 @@ D43 code, before eval run 3:
    match a Nepal digital query best), two of them cited. Saved as `data/logs/smoke_d43_result.json`.
 The app was redeployed with D43 at about 21:25 UTC. Eval run 3 (`eval_run3`) started right after; numbers go to
 `eval/RESULTS.md` as produced.
+Two more verifier false positives found in the first deployed D43 run and fixed after eval run 3 had started (so
+run 3 measures the verifier without them; the eval's own numbers say which):
+- every value in a procurement precedent row is a string from the warehouse (`contract_count` "43",
+  `total_amount_usd` "1.1644717320000004E7"), and `_observed_values` only read ints and floats, so no number quoted
+  from a precedent row was ever observable. This is probably most of the "12 of 15 procurement failures" in D42.
+  Numeric strings are now parsed and their forms added;
+- an ISR report date with no rating change (P176543's 2024-03-05) was not an observable date, only change-event
+  dates and document dates were. Timeline report dates are now included.
+Also seen, recorded, not changed (gold data): P176543's change events carry `current_date` 2023-04-24 while the
+ISR they come from is dated 2023-04-25 in the timeline; the other dates match. One day off in one report; likely a
+timezone conversion in the change detector or the ISR date parser. For Abhiyan to check against the PDF (D17).
 
 ## Phase 06: first full eval run (Oct 31, 17:50 to 18:34 UTC, `06_eval`, 20 design + 30 backtest + 5 temporal, 0 errors)
 Results file `results_20261031T175053Z.json` on the Volume (kept locally as `eval_results_run1.json`). Two defects made the
