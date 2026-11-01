@@ -202,6 +202,23 @@ def build_search_filters(project_ids: Iterable[str] | None = None, successful: b
     return filters
 
 
+def ai_search_credentials(env: dict | os._Environ | None = None) -> dict:
+    """Constructor kwargs for AISearchClient. Unlike the SQL and model clients, it does not fall back to the
+    Databricks SDK's unified auth: with no explicit credentials it raises "Please specify either personal
+    access token or service principal client ID and secret" (seen in the deployed app, Nov 1 2026).
+    Databricks Apps inject DATABRICKS_HOST + DATABRICKS_CLIENT_ID + DATABRICKS_CLIENT_SECRET for the app's
+    service principal; a laptop has DATABRICKS_HOST + DATABRICKS_TOKEN. Anything else returns {} so the
+    client's own defaults (and its own error) apply."""
+    env = os.environ if env is None else env
+    host = env.get("DATABRICKS_HOST")
+    if host and env.get("DATABRICKS_CLIENT_ID") and env.get("DATABRICKS_CLIENT_SECRET"):
+        return {"workspace_url": host, "service_principal_client_id": env["DATABRICKS_CLIENT_ID"],
+                "service_principal_client_secret": env["DATABRICKS_CLIENT_SECRET"]}
+    if host and env.get("DATABRICKS_TOKEN"):
+        return {"workspace_url": host, "personal_access_token": env["DATABRICKS_TOKEN"]}
+    return {}
+
+
 class EvidenceIndex:
     """Thin wrapper around the AI Search index; injectable for tests via `searcher`."""
 
@@ -211,7 +228,8 @@ class EvidenceIndex:
     def _search(self, **kwargs) -> dict:
         if self._searcher is None:
             from databricks.ai_search.client import AISearchClient
-            index = AISearchClient(disable_notice=True).get_index(ENDPOINT_NAME, INDEX_NAME)
+            client = AISearchClient(disable_notice=True, **ai_search_credentials())
+            index = client.get_index(ENDPOINT_NAME, INDEX_NAME)
             self._searcher = index.similarity_search
         return self._searcher(**kwargs)
 

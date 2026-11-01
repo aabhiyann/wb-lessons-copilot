@@ -165,3 +165,21 @@ def test_get_project_history_builds_timeline_and_cuts_at_as_of_date():
     assert result.ok and result.data["n_reports"] == 2
     assert "report_date <= DATE '2023-06-30'" in runner.statements[0] and "current_date <= DATE '2023-06-30'" in runner.statements[1]
     assert result.data["timeline"][0]["method"]["pdo_progress"] == "parser"   # parser wins over llm for the same field
+
+
+# --- AI Search credentials: the client has no SDK fallback, so pick them from the environment ------------
+
+def test_ai_search_credentials_prefers_app_service_principal():
+    env = {"DATABRICKS_HOST": "https://x.cloud.databricks.com", "DATABRICKS_CLIENT_ID": "cid",
+           "DATABRICKS_CLIENT_SECRET": "sec", "DATABRICKS_TOKEN": "pat"}
+    assert tools.ai_search_credentials(env) == {"workspace_url": "https://x.cloud.databricks.com",
+                                                "service_principal_client_id": "cid",
+                                                "service_principal_client_secret": "sec"}
+
+
+def test_ai_search_credentials_laptop_token_and_empty_fallback():
+    env = {"DATABRICKS_HOST": "https://x.cloud.databricks.com", "DATABRICKS_TOKEN": "pat"}
+    assert tools.ai_search_credentials(env) == {"workspace_url": "https://x.cloud.databricks.com",
+                                                "personal_access_token": "pat"}
+    assert tools.ai_search_credentials({"DATABRICKS_HOST": "https://x"}) == {}   # OAuth profile only
+    assert tools.ai_search_credentials({}) == {}
