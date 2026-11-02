@@ -61,7 +61,7 @@ export function ProcurementPanel({ procurement, onCite }: Props) {
             {bench.n_still_waiting} still waiting.
             {bench.small_sample ? <strong className={styles.warn}> Small sample (under 15): read with care.</strong> : null}
           </p>
-          <div className={styles.chart} aria-label="Cumulative share of projects with a first signed contract, by months since approval">
+          <div className={styles.chart} role="img" aria-label="Cumulative share of projects with a first signed contract, by months since approval">
             <ResponsiveContainer width="100%" height={220}>
               <AreaChart data={curve} margin={{ top: 8, right: 16, bottom: 8, left: 0 }}>
                 <CartesianGrid vertical={false} stroke="var(--rule)" />

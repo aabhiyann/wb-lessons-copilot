@@ -15,7 +15,7 @@
   --surface-2: #eef0ec;
   --ink: #16202a;
   --ink-2: #4b5660;
-  --ink-3: #7a858e;
+  --ink-3: #636d76; /* 4.9:1 on the paper tone; AA for the smallest labels */
   --rule: #d8dcd7;
   --rule-strong: #b9c0ba;
   --accent: #1f5c8a;
@@ -44,7 +44,7 @@
     --surface-2: #232827;
     --ink: #e7e9e4;
     --ink-2: #aab1ac;
-    --ink-3: #7f8884;
+    --ink-3: #8b9490;
     --rule: #2f3634;
     --rule-strong: #46504c;
     --accent: #7fb3da;
@@ -69,7 +69,7 @@
   --surface-2: #232827;
   --ink: #e7e9e4;
   --ink-2: #aab1ac;
-  --ink-3: #7f8884;
+  --ink-3: #8b9490;
   --rule: #2f3634;
   --rule-strong: #46504c;
   --accent: #7fb3da;
