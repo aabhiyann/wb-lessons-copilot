@@ -1,9 +1,9 @@
 # World Bank Lessons Copilot
 
 A Databricks agent for the person designing a new World Bank project. Paste a draft project description and it finds
-similar completed projects, contrasts what IEG rated successful against what it did not, shows how a predecessor
+similar completed projects, contrasts what the Bank's Independent Evaluation Group (IEG) rated successful against what it did not, shows how a predecessor
 project's implementation ratings moved over time and what its reports said, puts a contract-timing benchmark next to
-it, and writes findings that cite every source. Built in six days on Databricks Free Edition as a take-home for an AI
+it, and writes findings that cite every source. Built between October 30 and November 2, 2026 on Databricks Free Edition as a take-home for an AI
 engineering role; everything here is public data.
 
 ![The Nepal digital run: steps, filters and the first findings](docs/screenshots/02_steps_and_findings.jpg)
@@ -36,7 +36,8 @@ learn, and what went wrong with the project this one replaces, as of the design 
 4. **Retrieve evidence** from an AI Search index of IEG lessons, completion reports and their reviews: a balanced
    search over the similar projects (successful and unsuccessful sides searched separately) plus an open search
    across all projects, tagged so the reader knows which is which.
-5. **Predecessor history.** For each related project, the ISR rating timeline and the rating changes, detected by
+5. **Predecessor history.** For each related project, the rating timeline from its Implementation Status and Results
+   reports (ISRs) and the rating changes, detected by
    code, with the passages from the reports that explain them.
 6. **Synthesize and verify.** Findings are typed (recurring lesson, success factor, predecessor history, procurement,
    risk, design question) and labelled by basis: observed, documented or interpretation. A deterministic verifier
@@ -121,9 +122,12 @@ during the first pass, not scoping decisions):
 - **Temporal check:** 5 cases of a predecessor's history as of a date before a known later event: 0 citations after
   the as-of date, 0 forbidden later-event terms.
 - **ISR extraction** (`eval/ISR_RESULTS.md`): the deterministic parser and the LLM both match the 4-record reference
-  set 20 of 20 fields, and agree with each other on 205 of 205 fields across 43 ISRs. The reference set was hand-entered
-  by another agent and is still to be confirmed against the PDFs by a human, so this measures agreement, not yet ground
-  truth (decision D17 keeps the history feature gated on that).
+  set 20 of 20 fields, and agree with each other on 205 of 205 fields across 43 ISRs. Read that as agreement, not
+  accuracy: the reference set is four records from the demo project, hand-entered by another agent and not yet confirmed
+  against the PDFs by a person, and the parser was tuned on those same four. Three self-consistency disagreements on
+  P158364 are unexplained, and one change event on P176543 carries a date one day off its report. The predecessor
+  timeline in the demo is built from exactly these records; decision D17 marks the feature provisional until a person
+  has checked them and added at least six more.
 - **Procurement:** the tool's benchmark counts match an independent SQL recomputation for all three cohorts checked.
 
 Limitations of this eval, as written in the results file:
@@ -142,7 +146,7 @@ Limitations of this eval, as written in the results file:
   ratings metadata; evidence is then searched separately for successful and unsuccessful projects so one side cannot
   crowd out the other, and the contrast is only drawn when both sides have at least two projects.
 - **D14, D20, D24: leakage control lives in the tools.** Every search and SQL call takes an as-of date and an excluded
-  project id; a rating assigned after the as-of year is shown as unknown. The backtest is clean because the source is.
+  project id; a rating assigned in or after the as-of year is shown as unknown. The backtest is clean because the source is.
 - **D18, D35: ISR ratings by a text parser, changes by code.** The LLM is a fallback for extraction, never the source
   of a change event, and every event carries the report, page and method.
 - **D15, D19, D42: honest reporting.** First-draft pass rates, not final ones; every finding labelled observed,
@@ -153,11 +157,12 @@ Limitations of this eval, as written in the results file:
 
 ## How it relates to existing Bank tools
 
-OpsChat (the SCCI program's assistant over ICR Review and PPAR lessons) is the closest overlap and is named first in
-the demo; IEG's Lessons Explorer, Knowledge 360 on Databricks and DIME's ImpactAI are the others. This copilot is a
+OpsChat (the SCCI program's assistant over the lessons in Implementation Completion Report (ICR) Reviews and Project
+Performance Assessment Reports) is the closest overlap and is named first in the demo; IEG's Lessons Explorer,
+Knowledge 360 on Databricks and the Development Impact Evaluation department's ImpactAI are the others. This copilot is a
 complement: it takes a draft project description rather than a chat question, is rating-aware (it contrasts outcomes
 instead of listing lessons), reconstructs a predecessor's implementation history with an as-of date, and ships with a
-leakage-free backtest and an extraction accuracy check. It is built the way the Bank already builds on Databricks:
+an as-of-consistent backtest and an extraction agreement check. It is built the way the Bank already builds on Databricks:
 Unity Catalog tables, AI Search, SQL functions, a traced agent in a Databricks App. Sources for each tool are in
 [docs/PROJECT_BRIEF.md](docs/PROJECT_BRIEF.md).
 
@@ -212,7 +217,7 @@ curve, the "How this answer was made" panel, the evidence drawer and the phone l
   conditions, not only sector and region.
 - Store app traces in **Unity Catalog** so the deployed app's traces keep their spans (the app cannot reach the
   workspace storage host that the default exporter uses).
-- A second judge model and a larger hand-scored set, so the anticipation number rests on more than one model's view.
+- A human-scored set and a third judge model, so the anticipation number rests on more than two models' views; the second judge already showed the ranking between the two systems is not stable.
 
 The full design across the four modules of the reference brief, with what is built, prototyped and proposed marked as
 such, is in [docs/TECHNICAL_PROPOSAL.md](docs/TECHNICAL_PROPOSAL.md).

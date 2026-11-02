@@ -30,7 +30,7 @@ Design set rerun on its own (run 5, `results_20261101T221331Z.json`, 22:13 UTC, 
 
 5 cases; citations dated after the as-of date: **0**; cases whose findings mention a forbidden later-event term: **0**; errors: 0.
 
-- t1 (as of 2023-06-30; before the Aug 2023 downgrade, the 2024 restructuring and the Nov 2024 cancellation): latest history date returned ['2023-04-25'], cited after as-of 0, forbidden mentions [], coverage incomplete
+- t1 (as of 2023-06-30; before the Aug 2023 downgrade, the 2024 restructuring and the cancellation (credit cancelled May 2024; the Note on Cancelled Operation is dated Nov 2024)): latest history date returned ['2023-04-25'], cited after as-of 0, forbidden mentions [], coverage incomplete
 - t2 (as of 2023-12-31; after the downgrade, before restructuring and cancellation): latest history date returned ['2023-08-28'], cited after as-of 0, forbidden mentions [], coverage incomplete
 - t3 (as of 2018-06-30; mid-implementation): latest history date returned ['2018-06-25'], cited after as-of 0, forbidden mentions [], coverage incomplete
 - t4 (as of 2021-06-30; mid-implementation): latest history date returned ['2021-04-06'], cited after as-of 0, forbidden mentions [], coverage incomplete

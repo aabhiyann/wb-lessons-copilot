@@ -1,92 +1,90 @@
 # Demo script (three minutes)
 
-Before you start: the app was redeployed this morning and opened once; no eval or notebook job is running (the model
-endpoint's per-minute limit is shared); `eval/RESULTS.md` is open in a second tab; a notebook trace is open in a third
-tab (the deployed app's traces have no spans, see DATA_NOTES); `docs/DECISIONS.md` is open in a fourth. Brave, desktop
-width, dark or light as you prefer.
+Before you start: `scripts/demo_morning.sh` has run (app up, one warm run done); no eval or notebook job is running
+(the model endpoint's per-minute limit is shared); `eval/RESULTS.md` is open in a second tab; a notebook trace is open
+in a third (the deployed app's traces have no spans, see DATA_NOTES); `docs/DECISIONS.md` in a fourth. Brave, desktop
+width. The left column stays pinned while you scroll the results, so the steps are always visible.
 
-Timings are what the dry run should hit. Say the words in quotes; everything else is what to click.
+Say the words in quotes (about 430 words, 2:50 at a speaking pace, plus the run). Everything else is what to click.
 
 ## 0:00 to 0:20. The problem (20 s)
 
-Screen: the empty form.
+Screen: the empty state.
 
-"Bank staff learn from past projects by chance. IEG said it: completion reports are read as compliance, not learning.
-There are tools for this already, OpsChat over ICR Review lessons, IEG's Lessons Explorer, Knowledge 360. This one is
-different in three ways: it starts from a draft project description, it is rating-aware, and it shows a predecessor's
-history as of a date, so nothing later leaks in."
+"Bank staff learn from past projects by chance. The Independent Evaluation Group said it: completion reports are read
+as compliance, not learning. Tools exist, OpsChat over IEG lessons, the Lessons Explorer, Knowledge 360. This one
+starts from a draft project description, is rating-aware, and shows a predecessor's history as of a date, so nothing
+later leaks in."
 
 ## 0:20 to 2:00. The live run (100 s)
 
-1. Click the preset **Nepal digital transformation (follows P176543)**. (The description fills, the as-of date becomes
-   2025-10-01.)
-   "Nepal Digital Transformation, the 2026 project that replaced Digital Nepal Acceleration. I set the clock to late
+1. Click the preset **Nepal digital transformation (follows P176543)**. The description fills and the as-of date
+   becomes 2025-10-01.
+   "Nepal Digital Transformation, the 2026 project that replaced Digital Nepal Acceleration. The clock is set to late
    2025, the design period."
 2. Click **Find lessons**. Wait for the filters (about 8 s).
-   "Step one: the copilot proposes filters from the text, Digital and AI, South Asia, Nepal, investment financing, and
-   it found the predecessor id in my description. I can change any of these. Everything it can pick comes from the
-   data, so it cannot invent a sector."
-3. Click **Run**. While the steps stream (about 60 s), read them out as they appear:
-   - "Fewer than five close matches in Nepal, so it relaxes once: drops the country, keeps the practice and region."
-   - "25 similar projects. 18 have contract data; the benchmark has five."
-   - "Evidence: a balanced search, successful and unsuccessful sides separately, plus an open search across all
-     projects."
+   "Step one proposes filters from the text and found the predecessor id in it. Every value comes from the data, so
+   it cannot invent a sector. I can change any of them."
+3. Click **Run**. Read the steps as they appear (about 60 s):
+   - "Fewer than five close matches in Nepal, so it relaxes once: drops the country, keeps practice and region."
+   - "Twenty-five similar projects. A balanced search, successful and unsuccessful separately, plus an open search."
    - "The predecessor: four status reports, five rating changes, six passages."
-   - "Synthesize, then verify. If the first draft misquotes a rating or invents a number, it is sent back once."
-4. When the result renders, scroll to **Predecessor history** (the table).
-   "This is observed, not predicted: implementation progress went Satisfactory, Moderately Satisfactory,
-   Unsatisfactory, over 2022 to 2024, and political risk went to High. The chips are the reports that explain it."
-   Click one `nco` chip. Read the first line of the passage. "The Note on Cancelled Operation: no budget allocation,
-   nothing implemented, cancelled in May 2024." Press Escape.
+   - "Synthesize, then verify. A misquoted rating or an invented citation sends the draft back once."
+4. Scroll to **Predecessor history**.
+   "Observed, not predicted: implementation progress went Satisfactory, Moderately Satisfactory, Unsatisfactory over
+   2022 to 2024, and political risk went to High. These chips are the reports."
+   Click the chip **nco 2024-11-22 lessons**. Point at "Ensure GoN commitment" and "specific budget allocations".
+   "The Note on Cancelled Operation, in the Bank's own words: no budget allocation, nothing implemented, credit
+   cancelled in May 2024." Press Escape.
 5. Scroll to **Time from approval to first signed contract**.
-   "A benchmark, not a prediction: of five comparable recent projects, none had signed a contract by six months, 20%
-   by twelve, 40% by eighteen. One closed with no contract at all, which a plain survival curve would hide; this one
-   treats it as a competing event. Small sample, and it says so."
+   "A benchmark from five comparable projects, not a prediction: none signed by six months, 20% by twelve, 40% by
+   eighteen. One closed with no contract; a plain survival curve would hide that, this treats it as a competing
+   event. Small sample, and it says so."
 6. Scroll up to **Findings**.
-   "Each finding has a basis label. Observed means straight from ratings or rows. Documented means a cited passage
-   says it. Interpretation means the copilot's synthesis, and it has to say so. Every chip is a citation; the verifier
-   checked every one against the data before you saw it."
-   Point at the contrast banner if it shows: "Here it refused to contrast successful and unsuccessful projects because
-   one side had fewer than two with documented outcomes. Refusing is a feature."
+   "Each finding carries a basis: observed, straight from ratings or rows; documented, a cited passage states it;
+   interpretation, the copilot's synthesis. Every chip is a citation the verifier checked exists, is dated on or
+   before the as-of date, and quotes ratings and numbers that are in the data."
+   If the banner shows: "It refused the successful-versus-unsuccessful contrast because one side had fewer than two
+   projects with documented outcomes."
 
 ## 2:00 to 2:30. How the answer was made, and a trace (30 s)
 
 7. Expand **How this answer was made**.
-   "Filters used and the one relaxation, the as-of date, 25 similar, the evidence split three ways, verification:
-   attempts, findings dropped, the prompt versions, and the trace id."
-8. Switch to the trace tab (a notebook run of the same query).
-   "Every node is a span: the three searches, the two model calls, the verify step with the exact problems it found.
-   That is how the eval reads failures."
+   "Filters, the one relaxation, the as-of date, the evidence split three ways, verification attempts and drops, the
+   prompt versions, the trace id."
+8. Switch to the notebook trace tab.
+   "Every node is a span: three searches, the model calls, the verify step with the exact problems it found."
 
-## 2:30 to 3:00. The numbers, one limitation (30 s)
+## 2:30 to 3:00. The numbers, two limitations (30 s)
 
 9. Switch to `eval/RESULTS.md`.
-   "Thirty held-out IEG evaluations, run as of the year before each evaluation with the target excluded at the source.
-   Zero leakage. The judge says the agent anticipates IEG's own lessons at 0.73 on a 0 to 2 scale against 0.60 for
-   plain search. The first eval had that the other way round; both runs are in the file, because thirty cases judged
-   by a model is suggestive, not proof."
-   "ISR extraction: parser and model agree on 205 of 205 fields across 43 reports, but the reference set is still to be
-   confirmed by a human against the PDFs, so I report agreement, not accuracy. That is the honest limitation."
+   "Thirty IEG-evaluated projects, each run as of the year before its evaluation with the target excluded at the
+   source; no citation after the as-of date in any run. A model judge scores how far the findings anticipate IEG's own
+   lessons: 0.73 for the agent, 0.60 for plain search. A second judge model scores both at 0.77. So the level is
+   real; the ranking is not, and the file says so."
+   "The predecessor timeline rests on a four-report reference set that a person has not yet checked against the
+   PDFs, and the parser was tuned on those same four. I report agreement, not accuracy."
 
 ## 3:00 to 3:10. What is next (10 s)
 
-"Next: active projects' status reports, all Global Practices, a Genie space for portfolio questions, and country
-context from Data360. The full design is in the technical proposal."
+"Next: status reports of active projects, all Global Practices, a Genie space for portfolio questions, country context
+from Data360. The design is in the technical proposal."
 
 ## If asked to show a failure mode (optional, 30 s)
 
-- Thin evidence: keep the Digital & AI filters, set the as-of date to 2008-06-30, Run. Zero comparables even after
-  relaxing, the retrieve step says "thin", and the answer says so instead of inventing findings.
-- Out of scope: type "Write me a poem about the monsoon in Kathmandu", Find lessons. The copilot refuses in one step.
+- Thin evidence: keep the Digital & AI, South Asia, Nepal, IPF filters, set the as-of date to 2008-06-30, Run. Zero
+  comparables even after relaxing; the answer says so instead of inventing findings.
+- Out of scope: type "Write me a poem about the monsoon in Kathmandu", Find lessons. Refused in one step.
 
 ## If the app is slow or down
 
-- Compute stopped (24-hour rule): `databricks apps start wb-lessons-copilot --profile wb` takes about 90 seconds;
-  talk through the problem and the architecture diagram in the README meanwhile.
+- Compute stopped (24-hour rule): `scripts/demo_morning.sh` brings it back in two to four minutes; talk through the
+  README's architecture diagram meanwhile.
 - A 429 from the model endpoint: something else is calling it; the client retries after 20 and 40 seconds. Keep
-  talking through the step list; if it fails twice, switch to the backup.
-- Backup: the twelve screenshots in `docs/screenshots/` in numeric order tell the same story (01 form and steps,
-  02 findings, 06 timeline, 07 benchmark and how-made, 11 the drawer). Walk them in the same words as above.
+  reading the step list; if it fails twice, switch to the backup.
+- Backup: the screenshots in `docs/screenshots/` in numeric order tell the same story (01 brief and steps, 02
+  findings, 05 similar projects, 06 timeline, 07 benchmark, 10 how-made, 11 the drawer), and `demo.gif` is a recording
+  of a full run.
 
 ## Dry-run log
 

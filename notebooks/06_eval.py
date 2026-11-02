@@ -197,7 +197,7 @@ if WHICH in ("all", "backtest"):
 
 TEMPORAL = [
     {"id": "t1", "description": "Nepal digital public services and broadband project, follows Digital Nepal Acceleration (P176543).", "related": ["P176543"],
-     "as_of_date": date(2023, 6, 30), "forbidden_terms": ["cancel", "restructur", "unsatisfactory", "2024"], "note": "before the Aug 2023 downgrade, the 2024 restructuring and the Nov 2024 cancellation"},
+     "as_of_date": date(2023, 6, 30), "forbidden_terms": ["cancel", "restructur", "unsatisfactory", "2024"], "note": "before the Aug 2023 downgrade, the 2024 restructuring and the cancellation (credit cancelled May 2024; the Note on Cancelled Operation is dated Nov 2024)"},
     {"id": "t2", "description": "Nepal digital public services and broadband project, follows Digital Nepal Acceleration (P176543).", "related": ["P176543"],
      "as_of_date": date(2023, 12, 31), "forbidden_terms": ["cancel", "restructur", "2024"], "note": "after the downgrade, before restructuring and cancellation"},
     {"id": "t3", "description": "Nepal rural water supply and sanitation, follows P143036.", "related": ["P143036"],
