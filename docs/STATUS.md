@@ -69,7 +69,7 @@ All six items of the protected core are built and work on the deployed app. What
 1. **Judge vs human** (about 1 h): Abhiyan scores the 10 cases in `eval/hand_check.csv` (30 min); a short script computes agreement with both judges and writes the pending line in `eval/RESULTS.md`, README and proposal (30 min). This is the one gap in the phase 06 Definition of Done and the caveat every judge number carries.
 2. **D17 gate** (30 min, Abhiyan): the set is extended to 13 records, the notebook rerun, the flags explained (Nov 2). What is left is the confirmation: open each PDF at the pages in `reference/VERIFY_CHECKLIST.md`, compare the five values, set `verified_by` (about two minutes a record). Then `scripts/upload.sh`, one more 03b run (15 min, mine) so the report says "13 confirmed", and D17 closes.
 3. **Design-query expectations review** (35 min): Abhiyan reviews the 20 rows of `eval/design_queries.jsonl` (20 min); filter and scope accuracy are re-scored from the run-5 results file without rerunning the agent (15 min).
-4. **MLflow run ids in RESULTS** (10 min): the experiment holds them; add one line per run.
+4. **MLflow run ids**: done as far as it can be. Runs 1 to 5 logged none (checked Nov 2); RESULTS.md says so and the notebook now logs a run per eval.
 5. **Ablation**: nothing left; the baseline is measured under the same verifier and both judges.
 
 ### Technical proposal
