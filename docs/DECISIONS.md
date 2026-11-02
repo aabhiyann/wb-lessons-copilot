@@ -315,3 +315,18 @@ This file is the answer to "why did you do it this way?" Add to it as you build.
   Abhiyan can drop them with `DROP TABLE workspace.wb_lessons.lessons_copilot_traces_*` if he prefers a clean schema.
 - **The UI never links to an empty trace:** the How-made panel links to the experiment's traces page, not to a
   trace, and now says that app traces are recorded without span detail. The demo script keeps the notebook trace.
+
+## D49. The ratings timeline is dated by the ISR's own header, documents by the catalogue (Nov 2)
+- **What:** `silver_isr_observations.report_date` now takes the "Archived on" date the parser reads from the ISR
+  header, falling back to the WDS catalogue date (`docdt`) only when no header date was read. `silver_isr_reports`
+  and the history chunks keep the catalogue date as `doc_date`.
+- **Why:** P176543 seq 2 is archived 24-Apr-2023 in the PDF and dated 2023-04-25 in the catalogue; the timeline and the
+  temporal check used the table's catalogue date while the reference set and the change events used the header, so
+  the same report carried two dates. The header is the Bank's own date for the ratings; the catalogue date is when
+  the document was posted, which is the right cutoff for whether a passage could have been read.
+- **Measured (03b rerun, Nov 2 15:0x UTC):** P176543 observations now 2022-09-21, 2023-04-24, 2023-08-28, 2024-03-05
+  (seq 1 to 4); change events 2023-04-24 and 2023-08-28; the reference comparison unchanged (65 of 65 for all three
+  methods, 9 of 9 events, 1 self-consistency flag). The temporal check's t1 line will read 2023-04-24 on the next eval
+  run; runs 4 and 6 read 2023-04-25 and are left as produced.
+- **Tradeoff:** a passage from that ISR is still dated 2023-04-25, so a query as of exactly 2023-04-24 would show the
+  rating and not the passage. One day, at one boundary, documented here rather than papered over.

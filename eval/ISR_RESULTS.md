@@ -1,6 +1,6 @@
 # ISR extraction results
 
-Run: `2026-11-02T15:55:54.952672+00:00` on serverless; model for the LLM method: `databricks-gpt-oss-120b`.
+Run: `2026-11-02T19:25:16.074200+00:00` on serverless; model for the LLM method: `databricks-gpt-oss-120b`.
 Documents: 53 ({'isr': 43, 'restructuring': 9, 'nco': 1}); per project: {'P143036': {'isr': 18, 'restructuring': 4}, 'P158364': {'isr': 18, 'restructuring': 4}, 'P176543': {'isr': 4, 'restructuring': 1, 'nco': 1}, 'P181456': {'isr': 3}}.
 
 ## Reference set
@@ -15,7 +15,7 @@ made by an agent from the PDF pages (four records on Oct 30, nine on Nov 2), not
 | method | all fields | main three (PDO, IP, overall risk) | pages right | missing values |
 |---|---|---|---|---|
 | parser | 100% (65/65) | 100% (39/39) | 100% (65/65) | 0 |
-| llm | 100% (65/65) | 100% (39/39) | 100% (65/65) | 0 |
+| llm | 100% (65/65) | 100% (39/39) | 97% (63/65) | 0 |
 | ai_extract | 100% (65/65) | 100% (39/39) | n/a | 0 |
 
 Per field:
@@ -30,10 +30,8 @@ Per field:
 
 ## Agreement with the parser over all ISRs (no labels needed)
 
-- llm vs parser: 100% (200/200) of fields where both produced a value.
-- ai_extract vs parser: 100% (205/205) of fields where both produced a value.
-
-LLM responses that failed schema validation: 1.
+- llm vs parser: 100% (205/205) of fields where both produced a value.
+- ai_extract vs parser: 99% (203/205) of fields where both produced a value.
 
 ## Self-consistency (each ISR's printed 'Previous' vs the prior ISR's 'Current')
 
@@ -50,4 +48,4 @@ Reference change events reproduced: **9 of 9** (events between the 7 pairs of re
 
 151 chunks added to `gold_knowledge_chunks` ({'isr': 89, 'restructuring': 54, 'nco': 8}); table total 43,418. Index sync: triggered.
 
-Timings (seconds): {'parser': 0.0, 'llm': 421.6, 'ai_extract': 20.4}.
+Timings (seconds): {'parser': 0.0, 'llm': 241.7, 'ai_extract': 24.0}.

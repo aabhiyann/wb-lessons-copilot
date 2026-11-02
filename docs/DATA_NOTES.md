@@ -562,6 +562,13 @@ one with contracts (P154477, Bhutan hydromet, 2016) predates the FY2020 benchmar
 for the demo queries are unaffected. Tables are not rebuilt before Thursday; the fix for a rebuild is to page v3
 sorted by id. `eval/results/project_listing_check.json` holds the id lists.
 
+## Brief 2, step 5: one ISR date (Nov 2)
+The observations table took its `report_date` from the catalogue (`docdt`), the detector records from the header
+(`extraction.report_date or docdt`), so the timeline said 2023-04-25 for P176543 seq 2 and the change events
+2023-04-24. Fixed in `03b_isr_history` (observations use the header date when read) and rerun: observations and events
+now agree on 2023-04-24; the reference comparison is unchanged (D49). The temporal check will show the header date at
+the next eval run.
+
 ## Review of the written deliverables (Nov 2; separate reader, as the interviewer)
 Numbers matched the results files. Fixed: the second-judge result was missing where 0.73 vs 0.60 was stated as a
 ranking (demo script, Q&A 12/13/15, proposal 2.3) and the proposal still said the judge's human agreement was
