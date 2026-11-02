@@ -1,4 +1,4 @@
-# Status against the Definition of Done (Nov 2, 2026, midday)
+# Status against the Definition of Done (Nov 2, 2026, evening; first version at midday)
 
 Written from the phase prompts in `prompts/`, the plan, the eval files and the deployed app. "Done" means the
 item is met with evidence in the repo or on the live app; "partly" means something is missing from what the
@@ -40,7 +40,7 @@ prompt asked; "not done" means nothing yet. Evidence names the file or the live 
 | 06 | Where the baseline wins the table shows it and says why | done | run 4 first-draft pass 86% vs 57% explained; second judge's tie reported as such |
 | 07 App | Deployed app works for the two demo queries, thin evidence, out of scope | done | Nepal digital: many runs, latest Nov 2 (8 findings); Nepal water preset: Nov 2 live run, Water / South Asia / Nepal / IPF with P143036 ticked, 25 similar, 12 passages from 5 projects (2 successful, 3 unsuccessful), 18 reports in the timeline, 8 findings after one retry, coverage supported; thin: `data/logs/deployed_ask_thin.txt`; out of scope: "Write me a poem" gave "Outside scope" live on Nov 2 |
 | 07 | Tests pass | done | 167 Python + 19 frontend |
-| 07 | Screenshots in `docs/screenshots/` | done | 00 to 12 and `demo.gif`; 00 and 02 retaken Nov 2 |
+| 07 | Screenshots in `docs/screenshots/` | done | 00 to 13 and `demo.gif`; 00, 02 retaken, 03, 04, 13 added Nov 2 (building state, verify loop, contrast panel) |
 | 07 | PLAN note on the 24-hour auto-stop and the redeploy command | done | `docs/PLAN.md` "App deploy and redeploy" |
 | 08 Demo and docs | README numbers match RESULTS exactly | done | table rows copied byte for byte; checked in the Nov 2 deliverables review |
 | 08 | Demo script timed at about 3 minutes in a dry run | not done | `docs/DEMO_SCRIPT.md` has the log table to fill; no dry run yet |
@@ -52,7 +52,19 @@ prompt asked; "not done" means nothing yet. Evidence names the file or the live 
 | 08b | Abhiyan has read it and can explain each module in two minutes | not done | not yet read end to end |
 | 08b | `TECHNICAL_PROPOSAL.pdf` exported with diagrams | done | 9 pages, committed Nov 2, mermaid rendered (`scripts/export_proposal.py`) |
 
-Totals: 40 items; 33 done, 4 partly, 3 not done.
+Totals: 40 items; 33 done, 4 partly, 3 not done. The four partly items: the `--limit 10` test run (unrecorded), the D17
+gate (13 records entered, none confirmed by a person), judge vs human (hand check unscored), MLflow run ids (none were
+logged by runs 1 to 5; stated in RESULTS.md, logged from the next run on). The three not done need Abhiyan: the timed dry
+run, the practice session, reading the proposal.
+
+Since the midday version: D17 extended to 13 records with a notebook rerun (parser, LLM and `ai_extract` 65 of 65);
+the verify loop, elapsed clock, base rate, "Copy as PAD notes" and the contrast panel shipped (Abhiyan's four frontend
+items); the contrast banner is written from counts; accessibility audit clean in both themes.
+
+Is the eval report behind? `eval/RESULTS.md` is current with everything measured; the one open line is judge vs
+human, which waits for the scored hand check. Citation support (whether a cited passage backs its finding) has not
+been measured at all yet: that is the next eval step, before any further UI work. The technical proposal matches the
+eval files and the Nov 2 ISR numbers; it will need the support measurement and the hand-check line once they exist.
 
 ## What is left, in priority order, with time estimates
 
@@ -81,7 +93,7 @@ All six items of the protected core are built and work on the deployed app. What
 
 Only Phase 00 is marked done. Fifty-eight questions are open, by section:
 
-- Phase 01 (3), Phase 02 (5), Phase 03 (3), Phase 03b (3), Phase 04 (3), Phase 05 (5), Phase 06 (5)
+- Phase 01 (3), Phase 02 (5), Phase 03 (3), Phase 03b (3) and its Nov 2 addendum (3), Phase 04 (3), Phase 05 (5), Phase 06 (5)
 - Phase 07 (10), Phase 07 redesign (7), Phase 07 accessibility (2), Phase 05/06 D43 addendum (7), Phase 08 (5)
 
 The full question text is in the file under each section's "Questions" heading. The ones most likely to come up on Thursday: Phase 05 question 1 (where the agent loops and what stops it), Phase 06 questions 1 to 3 (as-of leakage, the first-draft comparison, judge bias), Phase 07 question 1 (one request from click to model and back), the D43 addendum question 6 (the heartbeat bug) and Phase 08 question 1 (what to say when someone reads the October 31 numbers as "the baseline won").
