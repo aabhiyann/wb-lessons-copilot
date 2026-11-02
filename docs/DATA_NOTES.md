@@ -348,6 +348,20 @@ Tests passing; 11 of 15 traced numbers matched. Findings and what was done:
   from the Documents API and the client's User-Agent carries the author's email (by design, so the Bank can
   contact the caller).
 
+## Review of the written deliverables (Nov 2; separate reader, as the interviewer)
+Numbers matched the results files. Fixed: the second-judge result was missing where 0.73 vs 0.60 was stated as a
+ranking (demo script, Q&A 12/13/15, proposal 2.3) and the proposal still said the judge's human agreement was
+"measured on 10 cases"; the ISR extraction was called "accuracy" and the history feature "gated" although the demo
+timeline is built from the four unverified records (README, Q&A 17, proposal 3.2 marker, demo limitation line);
+the verifier was described as checking "every citation against the data" (it checks existence, dates, rating words
+and quoted numbers, not that a passage supports a documented claim) and the backtest as "leakage-free" (it is a
+consistency check against the pipeline's own as-of parameters); the proposal's trace line said every answer can be
+audited without the deployed-app span caveat; facts: Q&A document sizes (old D34 figures), proposal contract counts
+(which run), the May 2024 cancellation vs the Nov 2024 note date, "twelve screenshots", the demo's "first line of the
+passage" instruction, a stale placeholder sentence, "after" vs "in or after" the as-of year; filler lines and the
+"built in six days" claim removed; IEG, ICR, ISR, PAD, SSE expanded on first use; the demo script cut from about
+570 to about 430 spoken words. Not done: the dry run and its log, the hand check, the design-expectation review.
+
 ## Second judge (Nov 2, `eval/rejudge.py`, 120 s on the laptop)
 `databricks-meta-llama-3-3-70b-instruct` re-judged the 60 findings sets stored in run 4's results file (30 full, 30
 baseline; identical inputs to the first judge, same prompt). Full 0.767, baseline 0.767; tie 24, full higher 3,
