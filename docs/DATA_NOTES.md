@@ -368,9 +368,10 @@ Fix: `--ink-3` is #636d76 in light (4.86:1 on paper, 5.28:1 on white, 4.60:1 on 
 in dark (4.80:1 on the raised surface); the chart container is `role="img"`. Checked after the change on the
 built page's empty state in both themes (local preview of `src/app/static`): 0 violations, after a second small fix
 (the presets container also carried an `aria-label` on a plain `div`; it is now `role="group"`). The result view was
-not re-measured live: the app restart signed Brave out, so that check waits for the next signed-in run (the 11
-"incomplete" `color-contrast` nodes axe listed before the fix are elements it cannot measure, text over the
-chart gradient and the tinted rating cells, not failures). Tracked files were also scanned for token patterns
+re-measured live after Abhiyan signed in again (Nepal digital preset, as-of 2025-10-01; the run needed the
+synthesis retry, attempt 2 gave 9 findings, 0 problems, coverage incomplete): 0 violations in either theme.
+axe lists 11 `color-contrast` nodes as "incomplete", its label for text it cannot measure rather than a
+failure: the 10 axis tick labels inside the chart's SVG and the description textarea under its own label. Tracked files were also scanned for token patterns
 (`dapi…`, `dose…`, inline client secrets): none.
 
 ## Review of the written deliverables (Nov 2; separate reader, as the interviewer)
