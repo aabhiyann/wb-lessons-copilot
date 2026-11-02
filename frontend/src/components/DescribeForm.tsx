@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type FormEvent, type KeyboardEvent } from 'react'
 import styles from './DescribeForm.module.css'
 
 export const EXAMPLE = 'Rural water supply and sanitation in Nepal, IDA credit of about US$100m, community-managed schemes, follows P143036.'
@@ -17,12 +17,26 @@ type Props = {
  * Presets fill the box (and tell the parent about an as-of date) without submitting, so the user still
  * sees and can edit the text before the copilot reads it.
  */
+const MOD = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl'
+
 export function DescribeForm({ onSubmit, busy, presets = [], onPreset }: Props) {
   const [description, setDescription] = useState('')
 
+  function submit() {
+    if (!busy) onSubmit(description.trim() || EXAMPLE)
+  }
+
   function handleSubmit(submitEvent: FormEvent<HTMLFormElement>) {
     submitEvent.preventDefault()
-    onSubmit(description.trim() || EXAMPLE)
+    submit()
+  }
+
+  // Cmd/Ctrl+Enter from the textarea submits, as in a mail client; plain Enter keeps adding lines.
+  function handleKey(keyEvent: KeyboardEvent<HTMLTextAreaElement>) {
+    if (keyEvent.key === 'Enter' && (keyEvent.metaKey || keyEvent.ctrlKey)) {
+      keyEvent.preventDefault()
+      submit()
+    }
   }
 
   function applyPreset(preset: Preset) {
@@ -40,6 +54,7 @@ export function DescribeForm({ onSubmit, busy, presets = [], onPreset }: Props) 
         onChange={(changeEvent) => setDescription(changeEvent.target.value)}
         placeholder={EXAMPLE}
         rows={4}
+        onKeyDown={handleKey}
       />
       {presets.length > 0 ? (
         <div className={styles.presets} role="group" aria-label="Example projects">
@@ -55,7 +70,10 @@ export function DescribeForm({ onSubmit, busy, presets = [], onPreset }: Props) 
         <button type="submit" className={styles.button} disabled={busy}>
           {busy ? 'Working…' : 'Find lessons'}
         </button>
-        <span className={styles.hint}>Step 1 of 2: the copilot proposes filters you can edit before it runs.</span>
+        <span className={styles.hint}>
+          Step 1 of 2: the copilot proposes filters you can edit before it runs. <kbd className={styles.kbd}>{MOD}</kbd>
+          <kbd className={styles.kbd}>Enter</kbd> submits.
+        </span>
       </div>
     </form>
   )

@@ -164,3 +164,36 @@ describe('ThemeToggle', () => {
     expect(document.documentElement.hasAttribute('data-theme')).toBe(false)
   })
 })
+
+describe('Building', () => {
+  it('fills sections in as their steps finish and keeps the rest as placeholders', async () => {
+    const { Building } = await import('../components/Building')
+    render(
+      <Building
+        events={[
+          { step: 'find_similar', index: 2, total: 8, status: 'relaxing', note: 'fewer than 5 close matches' },
+          { step: 'find_similar', index: 2, total: 8, status: 'done', note: '25 similar projects' },
+          { step: 'synthesize', index: 6, total: 8, status: 'done', note: '9 findings in 57.8s' },
+        ]}
+      />,
+    )
+    // the last event for a step wins, and the findings wait for the citation check
+    expect(screen.getByText('25 similar projects')).toBeInTheDocument()
+    expect(screen.queryByText(/fewer than 5 close matches/)).not.toBeInTheDocument()
+    expect(screen.getByText(/checking every citation/)).toBeInTheDocument()
+    expect(screen.getByText(/Implementation ratings report by report/)).toBeInTheDocument()
+  })
+})
+
+describe('DescribeForm keyboard', () => {
+  it('submits on Cmd/Ctrl+Enter and not on Enter', async () => {
+    const { DescribeForm } = await import('../components/DescribeForm')
+    const onSubmit = vi.fn()
+    render(<DescribeForm onSubmit={onSubmit} busy={false} />)
+    const box = screen.getByLabelText(/Describe the project/)
+    await userEvent.type(box, 'A rural water project{Enter}')
+    expect(onSubmit).not.toHaveBeenCalled()
+    await userEvent.keyboard('{Control>}{Enter}{/Control}')
+    expect(onSubmit).toHaveBeenCalledWith('A rural water project') // the form trims
+  })
+})

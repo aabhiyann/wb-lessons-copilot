@@ -374,6 +374,17 @@ def verify(state: State, box: Toolbox) -> dict:
             "events": [event("verify", status, f"{len(findings)} findings, {len(problems)} problems" + (f": {problems[0]}" if problems else ""))]}
 
 
+def _contrast_counts_ok(sides: dict) -> bool:
+    """The same rule synthesize is told: at least MIN_PROJECTS_PER_SIDE projects with passages on each side."""
+    return sides.get("projects_successful", 0) >= MIN_PROJECTS_PER_SIDE and sides.get("projects_unsuccessful", 0) >= MIN_PROJECTS_PER_SIDE
+
+
+def _no_contrast_message(sides: dict) -> str:
+    s, u = sides.get("projects_successful", 0), sides.get("projects_unsuccessful", 0)
+    return (f"Successful and unsuccessful projects were not contrasted: {s} successful and {u} unsuccessful "
+            f"projects have passages, and the contrast needs at least {MIN_PROJECTS_PER_SIDE} on each side.")
+
+
 def respond(state: State, box: Toolbox) -> dict:
     as_of_date, as_of_fy = _as_of(state)
     draft = state.get("draft") or {}
@@ -402,8 +413,10 @@ def respond(state: State, box: Toolbox) -> dict:
         coverage, message = "incomplete", "No verified findings."
     elif dropped:
         coverage, message = "incomplete", f"{dropped} finding(s) dropped because their citations could not be verified."
-    elif not draft.get("contrast_possible", True):
-        coverage, message = "incomplete", draft.get("notes") or "Contrast between successful and unsuccessful projects not possible."
+    elif not _contrast_counts_ok(state.get("evidence_sides") or {}):
+        # The banner is written from the retrieval counts, never from the model's notes: on Nov 2 the model's
+        # note leaked its own flag name ("contrast_possible is false") into the UI, and once contradicted the counts.
+        coverage, message = "incomplete", _no_contrast_message(state.get("evidence_sides") or {})
     else:
         coverage, message = "supported", None
     similar = []

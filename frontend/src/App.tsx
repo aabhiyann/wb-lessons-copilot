@@ -1,6 +1,7 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react'
 import { fetchFilterOptions, understand } from './api'
 import { copyText, findingsToMarkdown } from './export'
+import { Building } from './components/Building'
 import { DescribeForm, EXAMPLE, type Preset } from './components/DescribeForm'
 import { EvidenceDrawer, asHistory, type Citable } from './components/EvidenceDrawer'
 import { FilterChips } from './components/FilterChips'
@@ -159,6 +160,8 @@ export default function App() {
               </Suspense>
               <HowMade output={result} />
             </>
+          ) : running ? (
+            <Building events={events} />
           ) : (
             <div className={styles.empty}>
               <h2>What appears here</h2>

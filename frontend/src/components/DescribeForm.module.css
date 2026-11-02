@@ -75,3 +75,14 @@
   color: var(--ink-3);
   font-size: 0.82rem;
 }
+
+.kbd {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  padding: 0 0.3rem;
+  border: 1px solid var(--rule-strong);
+  border-bottom-width: 2px;
+  border-radius: var(--r1);
+  color: var(--ink-2);
+  margin-left: 0.15rem;
+}

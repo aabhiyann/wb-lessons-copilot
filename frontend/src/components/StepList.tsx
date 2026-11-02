@@ -34,7 +34,7 @@ export function StepList({ events, running }: Props) {
   )
 }
 
-function statusText(status: string): string {
+export function statusText(status: string): string {
   switch (status) {
     case 'relaxing':
       return 'fewer than 5 close matches: relaxing filters once (country dropped)'
