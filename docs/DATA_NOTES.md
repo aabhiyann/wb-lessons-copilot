@@ -365,10 +365,12 @@ same cause, the muted text token `--ink-3` (#7a858e) at 3.47:1 on the paper tone
 (an `aria-label` on the chart's plain `div`). Dark theme: no violations. Nothing else fired: the drawer is a
 labelled modal dialog with a focus trap and Escape, every control has a name, the regions are labelled.
 Fix: `--ink-3` is #636d76 in light (4.86:1 on paper, 5.28:1 on white, 4.60:1 on the raised surface) and #8b9490
-in dark (4.80:1 on the raised surface); the chart container is `role="img"`. Re-run after deploy: 0 violations
-in either theme; axe still lists 11 `color-contrast` nodes as "incomplete", which is its label for elements it
-cannot measure (text over the chart's gradient and the tinted rating cells), not failures. Tracked files were
-also scanned for token patterns (`dapi…`, `dose…`, inline client secrets): none.
+in dark (4.80:1 on the raised surface); the chart container is `role="img"`. Checked after the change on the
+built page's empty state in both themes (local preview of `src/app/static`): 0 violations. The result view was
+not re-measured live: the app restart signed Brave out, so that check waits for the next signed-in run (the 11
+"incomplete" `color-contrast` nodes axe listed before the fix are elements it cannot measure, text over the
+chart gradient and the tinted rating cells, not failures). Tracked files were also scanned for token patterns
+(`dapi…`, `dose…`, inline client secrets): none.
 
 ## Review of the written deliverables (Nov 2; separate reader, as the interviewer)
 Numbers matched the results files. Fixed: the second-judge result was missing where 0.73 vs 0.60 was stated as a
