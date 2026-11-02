@@ -278,3 +278,11 @@ def test_verification_keeps_a_log_of_every_attempt():
     out = nodes.respond({"description": "x", "in_scope": True, "similar_projects": [], "draft": {"findings": [good, good]},
                          "verification": second["verification"], "attempts": 2}, box)["output"]
     assert len(out["verification"]["attempt_log"]) == 2
+
+
+def test_citable_by_project_collects_passages_events_and_rows():
+    state = {"evidence_chunks": [{"chunk_id": "icrr:1:0", "project_id": "P000001"}, {"chunk_id": "icrr:2:0", "project_id": "P000002"}],
+             "history": [{"project_id": "P176543", "evidence": [{"chunk_id": "isr:9:0"}], "change_events": [{"event_id": "event:P176543:0"}]}],
+             "procurement": {"benchmark": {"n": 5}, "precedents": {"rows": [{"project_id": "P000002"}]}}}
+    by = nodes.citable_by_project(state)
+    assert by == {"P000001": ["icrr:1:0"], "P000002": ["icrr:2:0", "proc:P000002"], "P176543": ["isr:9:0", "event:P176543:0"]}

@@ -32,7 +32,10 @@ export function StepList({ events, running, startedAt = null, finishedAt = null 
       <ol className={styles.steps}>
         {events.map((e, i) => (
           <li key={`${e.step}-${i}`} className={`${styles.step} ${styles[e.status ?? 'done'] ?? ''}`}>
-            <span className={styles.label}>{LABELS[e.step] ?? e.step}</span>
+            <span className={styles.label}>
+              {LABELS[e.step] ?? e.step}
+              {typeof e.elapsed_s === 'number' ? <span className={styles.at}>{formatElapsed(e.elapsed_s * 1000)}</span> : null}
+            </span>
             {e.status && e.status !== 'done' ? <span className={styles.status}>{statusText(e.status, e)}</span> : null}
             {e.note && !(e.step === 'verify' && Array.isArray(e.problems)) ? <span className={styles.note}>{e.note}</span> : null}
             {e.step === 'verify' && Array.isArray(e.problems) && e.problems.length > 0 ? (

@@ -113,12 +113,26 @@ def _normalize_text(text: str) -> str:
 BENCHMARK_ID = "bench:time_to_first_contract"
 
 
-def normalize_citations(findings: list[dict], known_ids: set[str]) -> list[dict]:
-    """Repair the one citation shorthand seen in practice: a bare "bench" for the benchmark row. Anything
-    else is left alone for verify to judge. Returns new dicts; the input is not changed."""
+_BARE_PROJECT_ID = re.compile(r"^P\d{6}$")
+
+
+def normalize_citations(findings: list[dict], known_ids: set[str], by_project: dict[str, list[str]] | None = None) -> list[dict]:
+    """Repair the two citation shorthands seen in practice, both unambiguous:
+    - a bare "bench" for the benchmark row (eval run 1);
+    - a bare project id where exactly one citable item of that project was in the input, for example "P144140"
+      for the procurement row "proc:P144140" (9 of the 13 failing first drafts in eval run 4 cited a project id;
+      live on Nov 2 the same slip cost a retry). With two or more items for that project the id stays as written
+      and fails verification, because guessing which one the model meant is not a repair.
+    Anything else is left alone for verify to judge. Returns new dicts; the input is not changed."""
     repaired = []
     for finding in findings:
-        citations = [BENCHMARK_ID if c == "bench" and BENCHMARK_ID in known_ids else c for c in (finding.get("citations") or [])]
+        citations = []
+        for c in finding.get("citations") or []:
+            if c == "bench" and BENCHMARK_ID in known_ids:
+                c = BENCHMARK_ID
+            elif by_project and _BARE_PROJECT_ID.match(c) and c not in known_ids and len(by_project.get(c) or []) == 1:
+                c = by_project[c][0]
+            citations.append(c)
         repaired.append({**finding, "citations": citations})
     return repaired
 

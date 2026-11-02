@@ -227,6 +227,26 @@ def _similar_table(similar: list[dict], as_of_fy: int | None) -> str:
     return "\n".join(lines)
 
 
+def citable_by_project(state: State) -> dict[str, list[str]]:
+    """project id -> every citable id of that project in this run's input (passages, change events, procurement rows),
+    for repairing a citation written as a bare project id (verify.normalize_citations)."""
+    by_project: dict[str, list[str]] = {}
+    def add(project_id, cite_id):
+        if project_id and cite_id:
+            by_project.setdefault(project_id, []).append(cite_id)
+    for c in state.get("evidence_chunks") or []:
+        add(c.get("project_id"), c.get("chunk_id"))
+    for h in state.get("history") or []:
+        for c in h.get("evidence") or []:
+            add(c.get("project_id") or h.get("project_id"), c.get("chunk_id"))
+        for e in h.get("change_events") or []:
+            add(e.get("project_id") or h.get("project_id"), e.get("event_id"))
+    for row_id in benchmark_rows_for(state):
+        if row_id.startswith("proc:"):
+            add(row_id[len("proc:"):], row_id)
+    return by_project
+
+
 def benchmark_rows_for(state: State) -> dict[str, dict]:
     """Citable rows from the procurement node: one benchmark row and one per precedent project."""
     rows: dict[str, dict] = {}
@@ -333,7 +353,7 @@ def synthesize(state: State, box: Toolbox) -> dict:
                 "events": [event("synthesize", "error", f"attempt {attempts}: {error}")]}
     dumped = draft.model_dump()
     # "bench" alone was the model's most common citation slip in the first eval run; repair it before verify
-    dumped["findings"] = normalize_citations(dumped["findings"], set(benchmark_rows_for(state)))
+    dumped["findings"] = normalize_citations(dumped["findings"], set(benchmark_rows_for(state)), citable_by_project(state))
     return {"attempts": attempts, "draft": {**dumped, "prompt_version": version, "llm_seconds": round(call.seconds, 2),
                                             "retried_json": call.retried, "context_chars": len(system) + len(user)},
             "events": [event("synthesize", "done", f"attempt {attempts}: {len(draft.findings)} findings in {call.seconds:.1f}s")]}

@@ -132,3 +132,11 @@
 .pending {
   color: var(--ink-3);
 }
+
+.at {
+  margin-left: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-3);
+  font-weight: 400;
+}

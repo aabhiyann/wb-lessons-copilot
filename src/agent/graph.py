@@ -14,6 +14,8 @@ from datetime import date
 from functools import partial
 from typing import Iterator
 
+import time
+
 import mlflow
 from langgraph.graph import END, START, StateGraph
 
@@ -98,6 +100,7 @@ class Agent:
                as_of_date: date | None = None, exclude_project_id: str | None = None) -> Iterator[dict]:
         """Yield {"type": "step", ...} per node event as it happens, then {"type": "result", "output": ...}."""
         state = initial_state(description, filters, related_project_ids, as_of_date, exclude_project_id)
+        started = time.monotonic()  # each step event carries the seconds since the run began (Nov 2: node timings)
         with mlflow.start_span(name="lessons_copilot.stream", span_type="AGENT") as span:
             span.set_inputs({"description": description, "filters": filters, "as_of_date": str(as_of_date)})
             _tag_trace(self.box)
@@ -105,7 +108,7 @@ class Agent:
             for update in self.graph.stream(state, config={"recursion_limit": RECURSION_LIMIT}, stream_mode="updates"):
                 for node_name, partial_state in update.items():
                     for ev in partial_state.get("events") or []:
-                        yield {"type": "step", "node": node_name, **ev}
+                        yield {"type": "step", "node": node_name, "elapsed_s": round(time.monotonic() - started, 1), **ev}
                     if node_name == "respond":
                         final_output = partial_state["output"]
             if final_output is not None:

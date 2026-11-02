@@ -164,3 +164,12 @@ def test_citation_ids_and_non_iso_dates_in_the_text_are_not_quoted_values():
     finding = [{"type": "predecessor_history", "basis": "observed", "citations": list(EVENTS)[:1],
                 "text": "Implementation progress fell to Unsatisfactory on 28/08/2023 (event:P176543:2), also written 2023.08.28 and 2023-08."}]
     assert verify_draft(finding, ctx) == ([], [])
+
+
+def test_bare_project_id_citation_is_repaired_only_when_unambiguous():
+    from src.agent.verify import normalize_citations
+    by_project = {"P144140": ["proc:P144140"], "P000001": ["icrr:1:0", "proc:P000001"]}
+    known = {"proc:P144140", "proc:P000001", "icrr:1:0", "bench:time_to_first_contract"}
+    findings = normalize_citations([{"type": "procurement", "basis": "observed", "text": "x", "citations": ["P144140", "P000001", "P999999", "bench"]}], known, by_project)
+    # one item for P144140 -> repaired; two for P000001 -> left for verify to fail; unknown project -> left
+    assert findings[0]["citations"] == ["proc:P144140", "P000001", "P999999", "bench:time_to_first_contract"]

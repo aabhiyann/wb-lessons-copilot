@@ -267,3 +267,16 @@ This file is the answer to "why did you do it this way?" Add to it as you build.
   simply have no success-factor group. The reverse also happens (Nov 2, live: 6 and 1, and the model still compared
   a procurement row against the one unsuccessful project), which is why the banner is a caveat about what such a
   comparison rests on rather than a statement that none was made.
+
+## D46. A citation written as a bare project id is repaired when it can only mean one thing (Nov 2)
+- **What:** `normalize_citations` maps a citation such as "P144140" to the one citable item of that project in the
+  run's input (its procurement row, its single passage or its single change event). With two or more items for the
+  project, or none, the id stays as written and fails verification as before.
+- **Why:** 9 of the 13 failing first drafts in eval run 4 cited a project id instead of an item id, and the same
+  slip cost a retry in a live run on Nov 2 ("citation 'P144140' is not in the evidence given" for a finding about
+  that project's procurement row). The repair is deterministic and only fires when there is no choice to make.
+- **Alternatives:** tell the model again in the prompt (a new prompt version and a full eval rerun for a slip the
+  prompt already covers); accept the retry (a minute of latency for the user and a worse first-draft number).
+- **Tradeoff:** a bare project id that meant "the project in general" now points at one item of it; the finding is
+  then judged against that item by the same rules, so a wrong repair fails on content rather than on the id.
+  Measured before/after in `eval/RESULTS.md` (run 6).
