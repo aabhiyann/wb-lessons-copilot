@@ -374,6 +374,17 @@ axe lists 11 `color-contrast` nodes as "incomplete", its label for text it canno
 failure: the 10 axis tick labels inside the chart's SVG and the description textarea under its own label. Tracked files were also scanned for token patterns
 (`dapi…`, `dose…`, inline client secrets): none.
 
+## Phase 07 addendum: banner, building state, shortcut (Nov 2, afternoon)
+Live run (Nepal digital preset) before the change: the yellow banner showed the model's note, "...the prompt
+explicitly states contrast_possible is false, so no contrast findings are provided." After D45 the banner comes
+from the counts; the next live run read "Successful and unsuccessful projects were not contrasted: 6 successful
+and 1 unsuccessful projects have passages, and the contrast needs at least 2 on each side." (attempt 1, 7 findings,
+0 problems, 36.8 s synthesis). While a run streams, the results column now shows the four sections as placeholders
+that fill in with each step's detail line (`Building`): in the live run "Similar projects" and "Procurement
+precedents" were filled within 6 s of Run, "Predecessor history" by 26 s, Findings last. Screenshot 03. Cmd/Ctrl+Enter
+in the description box submits (checked live: the button read "Working…" after the key); the hint shows the
+platform's modifier.
+
 ## Review of the written deliverables (Nov 2; separate reader, as the interviewer)
 Numbers matched the results files. Fixed: the second-judge result was missing where 0.73 vs 0.60 was stated as a
 ranking (demo script, Q&A 12/13/15, proposal 2.3) and the proposal still said the judge's human agreement was

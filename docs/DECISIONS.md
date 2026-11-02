@@ -252,3 +252,15 @@ This file is the answer to "why did you do it this way?" Add to it as you build.
 - **Trace tags:** every agent trace carries `model`, `prompt.understand` and `prompt.synthesize` tags (`_tag_trace` in `src/agent/graph.py`), in addition to the same versions in `how_made`.
 - **Found by the Nov 2 review of phases 01 to 04, decided in code and recorded here:** a contract signed before the project's approval date counts as day 0 of the time-to-first-contract clock (a data-entry order, not a negative duration); a project whose closing date has passed counts as closed when the status field is missing; the Aalen-Johansen fit floors durations at half a day so a same-day signing is an event, not a zero; an ISR's `report_date` (the archive date) is treated as the date the report became available; `get_project` takes an `as_of_fy` so the profile masks its outcome like every other tool; and the as-of boundary is "on or before the date" everywhere since Nov 2 (procurement used a strict "before" until then).
 - **Also from that review, not changed:** `find_related_projects` returns a project's outcome for the suggestion list; the UI no longer prints it (the suggestion is made before the as-of date is chosen), and the agent itself never reads it. Zero commitments from the Projects API are shown as is (DATA_NOTES says so).
+
+## D45. The coverage banner is written from the retrieval counts, never from the model's notes (Nov 2)
+- **What:** when a contrast between successful and unsuccessful projects is not possible, `respond` says so from
+  `evidence_sides` (the balanced search's project counts per side, the same rule the synthesize prompt is given:
+  at least 2 projects with passages on each side). The model's `notes` field is kept in the draft and never shown.
+- **Why:** live on Nov 2 the banner read "the prompt explicitly states contrast_possible is false, so no contrast
+  findings are provided": the model's own note, with an internal flag name, shown to the user as if it were the
+  app's voice; and the same note contradicted the counts. The counts are measured; the note is prose.
+- **Alternatives:** keep the note but strip jargon (fragile, and the contradiction stays); ask the model for a
+  user-facing sentence (same problem, one prompt version later).
+- **Tradeoff:** when the counts allow a contrast but the model still writes none, there is no banner; the findings
+  simply have no success-factor group. That case is visible in the trace, not in the UI.
