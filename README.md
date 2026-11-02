@@ -209,7 +209,7 @@ Run-by-run numbers and every quirk met on the way are in [docs/DATA_NOTES.md](do
 ## Screenshots and demo
 
 Screenshots of the deployed app are in [docs/screenshots](docs/screenshots): the empty state, the brief with presets
-and editable filters, the results column filling in while a run streams, the step stream and findings, the similar-projects table, the predecessor timeline, the benchmark
+and editable filters, the results column filling in while a run streams, the step stream and findings, the verify loop with the problems it found, the similar-projects table, the predecessor timeline, the benchmark
 curve, the "How this answer was made" panel, the evidence drawer and the phone layout. The three-minute demo flow is in [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md).
 
 ## What I would do next
