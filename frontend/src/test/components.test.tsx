@@ -183,6 +183,19 @@ describe('Building', () => {
     expect(screen.getByText(/checking every citation/)).toBeInTheDocument()
     expect(screen.getByText(/Implementation ratings report by report/)).toBeInTheDocument()
   })
+
+  it('keeps the findings in progress through a verify retry and names what failed', async () => {
+    const { Building } = await import('../components/Building')
+    render(
+      <Building
+        events={[
+          { step: 'synthesize', index: 6, total: 8, status: 'done', note: 'attempt 1: 7 findings in 27.4s' },
+          { step: 'verify', index: 7, total: 8, status: 'retry', note: '7 findings, 1 problems', n_findings: 7, n_failing: 1, n_problems: 1, problems: ['finding 5 cites P144140'] },
+        ]}
+      />,
+    )
+    expect(screen.getByText(/Attempt 1: 1 of 7 findings cited evidence that did not match the data; rewriting/)).toBeInTheDocument()
+  })
 })
 
 describe('DescribeForm keyboard', () => {

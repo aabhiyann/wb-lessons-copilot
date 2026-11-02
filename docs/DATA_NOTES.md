@@ -456,6 +456,18 @@ on the 13 records; `ai_extract` agrees with the parser on 205 of 205 values over
 200 of 200 in 422 s with one call failing schema validation; everything else unchanged. The parser stays primary
 (D35): it is deterministic, free and cites a page; `ai_extract` returns no page.
 
+## Phase 07 addendum: the verify loop on screen, elapsed clock, base rate, PAD notes (Nov 2, afternoon)
+Abhiyan's list of four frontend changes; three done now, the side-by-side contrast view is next. The verify node keeps
+an `attempt_log` (attempt, findings, failing, problems) and its event carries the counts, so the step list says "1 of
+7 findings cited evidence that did not match the data; rewriting with those problems listed" with the problems under
+it, the building state says "Attempt 1: ..." while the rewrite runs, and the How-made panel lists the loop attempt by
+attempt. A clock beside "Steps" counts from Run to the result. The find-similar step names the base rate. The export
+button reads "Copy as PAD notes". Live run (Nepal digital preset, v17): attempt 1, 7 findings in 27.4 s, 1 failed
+(finding 5 cited P144140, a project id not in the evidence); attempt 2, 11 findings in 42.6 s, 1 failed (finding 2
+called P130871 Moderately Satisfactory, data says Satisfactory), dropped; 10 findings kept, coverage incomplete,
+clock 1:25 at the result. Both failures are the two most common verifier catches from eval run 4 (invented citation
+ids, rating words), now visible to whoever watches the demo. Screenshot 04.
+
 ## Review of the written deliverables (Nov 2; separate reader, as the interviewer)
 Numbers matched the results files. Fixed: the second-judge result was missing where 0.73 vs 0.60 was stated as a
 ranking (demo script, Q&A 12/13/15, proposal 2.3) and the proposal still said the judge's human agreement was

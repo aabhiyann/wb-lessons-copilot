@@ -30,6 +30,10 @@ later leaks in."
    - "Twenty-five similar projects. A balanced search, successful and unsuccessful separately, plus an open search."
    - "The predecessor: four status reports, five rating changes, six passages."
    - "Synthesize, then verify. A misquoted rating or an invented citation sends the draft back once."
+   - If the step list says "N of M findings cited evidence that did not match the data; rewriting with those problems
+     listed", point at the problems under it: "This is the loop. The verifier is code, not a model: it found these,
+     the model gets them back, and the second draft is checked the same way. Nothing unverified reaches the page."
+     The clock beside "Steps" shows the cost of the loop; the How-made panel lists it attempt by attempt afterwards.
 4. Scroll to **Predecessor history**.
    "Observed, not predicted: implementation progress went Satisfactory, Moderately Satisfactory, Unsatisfactory over
    2022 to 2024, and political risk went to High. These chips are the reports."

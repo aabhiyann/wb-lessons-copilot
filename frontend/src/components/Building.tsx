@@ -20,7 +20,8 @@ export function Building({ events }: Props) {
       {SECTIONS.map((section) => {
         const latest = lastEvent(events, section.step)
         const check = section.step === 'synthesize' ? lastEvent(events, 'verify') : null
-        const done = Boolean(latest) && (section.step !== 'synthesize' || Boolean(check))
+        // findings count as done only once the verifier has passed or given up; a retry keeps them in progress
+        const done = Boolean(latest) && (section.step !== 'synthesize' || (Boolean(check) && check?.status !== 'retry'))
         const started = Boolean(latest) && !done
         return (
           <section key={section.step} className={`${styles.section} ${done ? styles.done : started ? styles.started : styles.pending}`}>
