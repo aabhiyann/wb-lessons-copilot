@@ -130,7 +130,7 @@ that on the run-4 backtest findings (30 cases, full agent and baseline), one jud
 passages, labels `supported` (the passages state the claim; paraphrase allowed; a rating word or project id taken from
 the outcome facts does not count against it), `partial` (part is in the passages, the rest is added or stretched),
 `unsupported`. Findings that cite only structured rows (procurement rows, the benchmark row) are the verifier's
-domain and are not judged here. Output `data/logs/support_meta-llama-3-3-70b-instruct_results_20261101T212926Z.json`
+domain and are not judged here. Output `eval/results/support_meta-llama-3-3-70b-instruct_results_20261101T212926Z.json`
 (558 s on the laptop).
 
 | system | findings | judged against passages | supported | partial | unsupported | supported | supported or partial |
@@ -166,7 +166,7 @@ a live support check would be the second step. Recorded as the open decision in 
 
 ## Judge vs judge (second model), and judge vs human
 
-**Second judge, measured (`eval/rejudge.py`, Nov 2, `data/logs/rejudge_meta-llama-3-3-70b-instruct_results_20261101T212926Z.json`):** the same 60 sets of findings from run 4 (30 full, 30 baseline), the same prompt, judged by `databricks-meta-llama-3-3-70b-instruct` instead of `databricks-gpt-oss-120b`.
+**Second judge, measured (`eval/rejudge.py`, Nov 2, `eval/results/rejudge_meta-llama-3-3-70b-instruct_results_20261101T212926Z.json`):** the same 60 sets of findings from run 4 (30 full, 30 baseline), the same prompt, judged by `databricks-meta-llama-3-3-70b-instruct` instead of `databricks-gpt-oss-120b`.
 
 | | gpt-oss-120b (run 4) | llama-3-3-70b (rejudge) |
 |---|---:|---:|
@@ -206,4 +206,8 @@ Labels, from reading target lessons against findings: bt_P155235 **altitude mism
 - The leakage check verifies that the tools' outputs respect the as-of and exclusion parameters the filters set (no similar project, passage or history row dated after the as-of date; the target project absent). It is a consistency check of the pipeline against its own parameters, not an independent audit of the data; the temporal check is deterministic term matching, without a judge.
 - The headline design/full row of run 4 has 15 first-draft values, not 20: dq10 and dq12 failed on a rate limit and the three out-of-scope queries have no draft. Two more rows ended with 0 findings: dq20 (first draft failed, nothing survived) and dq04, which the verifier of that build counted as a pass with 0 findings because the model call itself had failed; that reporting bug was fixed after the run (DATA_NOTES, Nov 1). The clean design rerun (run 5) is the row to quote for scope and filters.
 - Document text covers three Global Practices evaluated FY2015+; evidence outside that is lessons-only by construction.
+- The projects download (v2 API, Oct 31) is missing 160 of the 22,729 ids the API lists, the ids skipped when a live
+  index was paged in default order (Nov 2 check, sorted listing, `scripts/list_project_ids.py`); 60 of them are
+  IEG-rated and would be comparables for some queries, none for the two demo queries; the v3 API lists 5,496 more,
+  mostly pipeline and 2026 approvals, including the demo's own P511767, which is by design outside a design-stage run.
 - Procurement benchmarks use contracts signed since FY2020 only (left truncation handled by the approval cutoff, not by data).

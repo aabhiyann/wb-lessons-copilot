@@ -440,7 +440,7 @@ pages before the fix). `split_pages` now falls back to the "Page k of n" markers
 or closes a page by whether only a short header (under 400 characters) precedes the first one. Tested both ways.
 
 ## Phase 03b: official rerun on the 13-record reference set (Nov 2, 15:32 and 15:44 UTC)
-Two serverless runs of `03b_isr_history` (`data/logs/isr_history_run_output.json` holds the second). First run:
+Two serverless runs of `03b_isr_history` (`eval/results/isr_history_run_output.json` holds the second). First run:
 parser 65 of 65 values and pages; LLM 60 of 65 because one call returned an empty body for P181456 seq 3 (schema
 validation error, counted as 5 missing values); self-consistency 1 disagreement (down from 3 after the duplicate
 filing was dropped); reference change events "9 of 10", the miss being the governance-risk change the reference set
@@ -547,6 +547,21 @@ span (3.8 s): the read path needs the warehouse id, which `scripts/grant_app_sp.
 was refused by the auto-mode classifier (D48). Step 2: the timeline chips carry their part number ("nco 2024-11-22
 context #0" and "#1" instead of two identical labels); UI frozen after this unless a dry run shows a usability problem.
 
+## Brief 2, step 4: completeness of the projects download (Nov 2, `scripts/list_project_ids.py`)
+One more cached, polite listing pass per API version, ids only, sorted by id (`srt=id&order=asc`, which both versions
+honour; the Oct 31 download paged the v2 default order). v2 lists 22,729 ids; the download holds 22,569; exactly 160
+are missing, the number of duplicates the first pass dropped, which confirms that paging a live index skipped one id
+for each one it repeated. P511767 is not in v2 at all. v3 lists 28,225 ids (pipeline and recently approved projects
+among them, ids up to P520069 with 2026 and 2027 approval dates); 6,017 of those are not in the download, P511767
+is one, and 5,873 of them are v3-only. Of the 160 v2 misses, 60 are IEG-rated, so they would be comparables for
+some queries: by Global Practice and region the largest groups are Energy and Macroeconomics in East Asia and
+Africa; none is Digital or Water in South Asia, so neither demo query loses a comparable. 86 of the 160 have
+contract awards; none carries a Digital or Water practice label in the contracts file, and the two whose sector
+lists mention digital (P506407 Lebanon, P512635 Jordan) are 2026 approvals outside South Asia; the one South Asian
+one with contracts (P154477, Bhutan hydromet, 2016) predates the FY2020 benchmark window. So the benchmark cohorts
+for the demo queries are unaffected. Tables are not rebuilt before Thursday; the fix for a rebuild is to page v3
+sorted by id. `eval/results/project_listing_check.json` holds the id lists.
+
 ## Review of the written deliverables (Nov 2; separate reader, as the interviewer)
 Numbers matched the results files. Fixed: the second-judge result was missing where 0.73 vs 0.60 was stated as a
 ranking (demo script, Q&A 12/13/15, proposal 2.3) and the proposal still said the judge's human agreement was
@@ -566,7 +581,7 @@ passage" instruction, a stale placeholder sentence, "after" vs "in or after" the
 baseline; identical inputs to the first judge, same prompt). Full 0.767, baseline 0.767; tie 24, full higher 3,
 baseline higher 3; distributions 0: 7, 1: 23, 2: 0 for both systems. Agreement with `gpt-oss-120b`: exact 46 of 60
 (77%), within one 60 of 60, linearly weighted kappa 0.466. The first judge's ranking (0.73 vs 0.60) does not survive
-a change of judge; the level does. Output `data/logs/rejudge_meta-llama-3-3-70b-instruct_results_20261101T212926Z.json`.
+a change of judge; the level does. Output `eval/results/rejudge_meta-llama-3-3-70b-instruct_results_20261101T212926Z.json`.
 
 ## Review of phases 05 to 07 (Nov 1, late; `prompts/R_review.md` run by a separate reader)
 Tests 156 + 13 passing; 15 numbers traced to results files and matched. Findings and what was done:
@@ -587,8 +602,8 @@ Tests 156 + 13 passing; 15 numbers traced to results files and matched. Findings
 - Not done, recorded: MLflow run ids are not listed (the eval logs traces, not runs); the leakage scorer checks the
   pipeline against its own parameters (now said in the limitations); the temporal check has no judge; the map is cut
   (README says so); the hand check and basis check wait for Abhiyan.
-Deployed runs saved for the demo checklist: `data/logs/deployed_ask_out_of_scope.txt` (a poem request: in_scope
-false, coverage "unavailable", the scope message, 2 step events) and `data/logs/deployed_ask_thin.txt` (Digital & AI,
+Deployed runs saved for the demo checklist: `eval/results/deployed_ask_out_of_scope.txt` (a poem request: in_scope
+false, coverage "unavailable", the scope message, 2 step events) and `eval/results/deployed_ask_thin.txt` (Digital & AI,
 South Asia, Nepal, IPF as of 2008-06-30 with filters given: 0 similar projects even after relaxing, retrieve "thin",
 synthesize skipped, coverage "incomplete" with "Fewer than 2 comparable projects have evidence"). A Tuvalu transport
 query tried first was not thin (lessons exist for every practice): 25 similar, 5 findings.

@@ -37,7 +37,9 @@ def llm_spans(trace) -> list:
 
 def replay(box, case: dict, understanding: dict, as_of_date: date) -> dict:
     """Run find_similar (with its one relaxation), procurement, retrieve and history on the frozen understanding."""
-    filters = {k: v for k, v in (understanding.get("filters") or {}).items() if v}
+    # the understand node maps the model's filter words onto the allowed lists before find_similar runs; do the same
+    normalized = nodes.normalize_filters(dict(understanding.get("filters") or {}), box.filter_values)
+    filters = {k: v for k, v in normalized.filters.items() if v}
     state = initial_state(case["query"], filters=filters, related_project_ids=understanding.get("related_project_ids") or [],
                           as_of_date=as_of_date, exclude_project_id=case["exclude_project_id"])
     state["understanding"] = understanding

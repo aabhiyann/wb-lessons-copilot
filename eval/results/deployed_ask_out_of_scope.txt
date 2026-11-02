@@ -1,0 +1,9 @@
+event: step
+data: {"step": "understand", "index": 1, "total": 8, "status": "done", "note": "out of scope: {}", "node": "understand", "filters": {}}
+
+event: step
+data: {"step": "respond", "index": 2, "total": 8, "status": "done", "note": "coverage=unavailable, 0 findings", "node": "respond"}
+
+event: result
+data: {"in_scope": false, "filters": {}, "relaxed": false, "similar_projects": [], "base_rates": {}, "procurement": {"precedents": {}, "benchmark": {}, "errors": []}, "history": [], "findings": [], "coverage": "unavailable", "evidence": [], "thin_evidence": false, "verification": {"passed": false, "problems": [], "first_draft_passed": null, "attempts": 0, "dropped_findings": 0}, "how_made": {"model": "databricks-gpt-oss-120b", "prompt_versions": {"understand": "1.0 (2026-10-30)", "synthesize": null}, "as_of_date": null, "as_of_fy": null, "exclude_project_id": null, "relaxed": false, "evidence_sides": {}, "tool_errors": [], "context_chars": null, "notes": null, "experiment_url": "https://<workspace>.cloud.databricks.com/ml/experiments/2934270219236835/traces"}, "message": "This request is outside what the copilot covers (World Bank project design in the loaded Global Practices).", "trace_id": "tr-cbd2559e8ed4c0d0339719e5e94b85f7"}
+

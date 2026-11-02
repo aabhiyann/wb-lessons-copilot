@@ -87,7 +87,7 @@ Never cut: the citation check, the backtest, extraction accuracy on the referenc
 - [x] One agriculture or water query that works (the "Nepal rural water" preset: Nov 2 live, 8 findings, coverage supported, P143036 timeline with 18 reports), and one that triggers "evidence
       thin": lessons exist for every practice, so thin needs a date before the practice had rated projects. Verified
       Nov 1: Digital & AI, South Asia, Nepal, IPF with the as-of date set to 2008-06-30 gives 0 similar projects and
-      the thin exit (`data/logs/deployed_ask_thin.txt`). Out of scope: ask for a poem (Nov 2 live: "Write me a poem about rivers." gives "Outside scope: not a project-design request" in about 5 s).
+      the thin exit (`eval/results/deployed_ask_thin.txt`). Out of scope: ask for a poem (Nov 2 live: "Write me a poem about rivers." gives "Outside scope: not a project-design request" in about 5 s).
 - [ ] Eval results table open in a tab
 - [ ] One MLflow trace open to walk through (use a notebook or laptop trace: traces from the deployed app have no
       span data, see DATA_NOTES Nov 1)

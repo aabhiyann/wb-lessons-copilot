@@ -1,0 +1,453 @@
+{
+ "source": "data/logs/results_20261101T212926Z.json",
+ "judge1": "databricks-gpt-oss-120b",
+ "judge2": "databricks-meta-llama-3-3-70b-instruct",
+ "summary": {
+  "n_judgements": 60,
+  "exact_agreement": 0.767,
+  "within_one": 1.0,
+  "weighted_kappa": 0.466,
+  "full_mean_judge1": 0.733,
+  "full_mean_judge2": 0.767,
+  "baseline_mean_judge1": 0.6,
+  "baseline_mean_judge2": 0.767,
+  "judge2_full_vs_baseline": {
+   "tie": 24,
+   "full_higher": 3,
+   "baseline_higher": 3
+  },
+  "judge2_dist_full": {
+   "0": 7,
+   "1": 23,
+   "2": 0
+  },
+  "judge2_dist_baseline": {
+   "0": 7,
+   "1": 23,
+   "2": 0
+  },
+  "seconds": 119.8
+ },
+ "rows": [
+  {
+   "id": "bt_P073977",
+   "global_practice": "Water",
+   "full": {
+    "judge1": 1,
+    "judge2": 1,
+    "judge2_reasoning": "The assistant findings anticipate some of the actual lessons, such as the importance of combining infrastructure improvement with management solutions and the need for a more realistic project design that considers the project's direct influence. However, the actual lessons also include unique points, such as the need for ex ante coordination of the Environmental Management Plan across relevant Mi"
+   },
+   "baseline": {
+    "judge1": 1,
+    "judge2": 1,
+    "judge2_reasoning": "The assistant findings anticipate some of the actual lessons in substance, such as the importance of a clear legal framework and incentive mechanisms for efficient irrigation service delivery, which relates to the actual lesson on the need for ex ante coordination across relevant Ministries and a contextual understanding of farmer behavior. However, the main lessons on environmental mainstreaming,"
+   }
+  },
+  {
+   "id": "bt_P091092",
+   "global_practice": "Water",
+   "full": {
+    "judge1": 1,
+    "judge2": 0,
+    "judge2_reasoning": "The assistant findings do not anticipate any of the actual lessons, as they focus on different aspects such as project relevance, public-private partnerships, and timely contracting, whereas the actual lessons emphasize the need for realistic project scope, agile approach, government support, and strengthened procurement and contract management capacity. The actual lessons highlight specific chall"
+   },
+   "baseline": {
+    "judge1": 0,
+    "judge2": 0,
+    "judge2_reasoning": "no findings"
+   }
+  },
+  {
+   "id": "bt_P104164",
+   "global_practice": "Farming and Agribusiness",
+   "full": {
+    "judge1": 1,
+    "judge2": 0,
+    "judge2_reasoning": "The assistant findings do not anticipate any of the actual lessons, as they focus on different topics such as statistical capacity building, performance-based financing, and project implementation arrangements, whereas the actual lessons discuss the importance of a sequential approach to rural development, capacity building at the local level, and complementary support to enhancing livelihoods. No"
+   },
+   "baseline": {
+    "judge1": 1,
+    "judge2": 1,
+    "judge2_reasoning": "The assistant findings anticipate some of the actual lessons in substance, such as the importance of a balanced focus on improving access to quality public services and raising income-earning potential, and the need for strong alignment with prior experience and explicit targeting of women and rural poor for livelihood diversification. However, the main lessons, such as the need for a sequential a"
+   }
+  },
+  {
+   "id": "bt_P111479",
+   "global_practice": "Water",
+   "full": {
+    "judge1": 1,
+    "judge2": 1,
+    "judge2_reasoning": "The assistant findings anticipate some of the actual lessons, such as the importance of strong interinstitutional coordination mechanisms and the need for effective engagement with communities, but do not clearly anticipate the main lessons related to design-build contracts, procurement processes, and advisory services. The findings also touch on the issue of institutional coordination, which is a"
+   },
+   "baseline": {
+    "judge1": 1,
+    "judge2": 1,
+    "judge2_reasoning": "The assistant findings anticipate some of the actual lessons, such as the importance of strong interinstitutional coordination mechanisms and the need for meaningful engagement with communities, although the specific context and details differ. However, the main lessons regarding design-build contracts, preparation of detailed designs, and advisory services are not clearly anticipated in the assis"
+   }
+  },
+  {
+   "id": "bt_P117449",
+   "global_practice": "Water",
+   "full": {
+    "judge1": 1,
+    "judge2": 0,
+    "judge2_reasoning": "The assistant findings do not anticipate any of the actual lessons, as they focus on different aspects such as pilot technology efficacy, project objective alignment, and procurement delays, whereas the actual lessons emphasize the importance of stakeholder engagement, understanding local context and capabilities, and addressing water supply issues. The assistant findings do not address the critic"
+   },
+   "baseline": {
+    "judge1": 0,
+    "judge2": 0,
+    "judge2_reasoning": "The assistant findings do not anticipate any of the actual lessons, as they focus on performance indicators, pilot testing, and construction targets, whereas the actual lessons discuss stakeholder engagement, institutional and financial arrangements, project design, and donor coordination. None of the specific issues mentioned in the actual lessons, such as the importance of understanding stakehol"
+   }
+  },
+  {
+   "id": "bt_P119085",
+   "global_practice": "Water",
+   "full": {
+    "judge1": 1,
+    "judge2": 1,
+    "judge2_reasoning": "The assistant findings anticipate some of the actual lessons, such as the importance of institutional capacity and the need for a phased approach to project implementation, as seen in lessons 1 and 3. However, they do not clearly anticipate the main lessons, such as the specific challenges related to the HAM-PPP model, the role of higher-level political champions, and the need for a series of proj"
+   },
+   "baseline": {
+    "judge1": 1,
+    "judge2": 1,
+    "judge2_reasoning": "The assistant findings anticipate some of the actual lessons in substance, such as the importance of incorporating lessons from previous phases and the need for a suitable project governance structure, which relates to lesson 2 about the need for an appropriate administrative architecture. However, the assistant findings do not clearly anticipate the main lessons, such as the mismatch between proj"
+   }
+  },
+  {
+   "id": "bt_P122812",
+   "global_practice": "Farming and Agribusiness",
+   "full": {
+    "judge1": 1,
+    "judge2": 1,
+    "judge2_reasoning": "The assistant findings anticipate some of the actual lessons, such as the importance of considering market access and proximity to storage facilities when identifying value chains, and the need for continuous support to access innovation and technology to raise productivity. However, the assistant findings do not clearly anticipate the main lessons, such as the importance of enabling women to expa"
+   },
+   "baseline": {
+    "judge1": 1,
+    "judge2": 1,
+    "judge2_reasoning": "The assistant findings anticipate some of the actual lessons, such as the importance of considering market access and infrastructure in value chain development, and the need for continuous support to access innovation and technology. However, the main lessons, such as the critical role of proximity to markets and storage facilities, and the need for a strong emphasis on farmer-level measures to bo"
+   }
+  },
+  {
+   "id": "bt_P124018",
+   "global_practice": "Farming and Agribusiness",
+   "full": {
+    "judge1": 1,
+    "judge2": 1,
+    "judge2_reasoning": "The assistant findings anticipate some of the actual lessons, such as the importance of land tenure regime and the need for inclusive participation of local communities, as well as the risks associated with land tenure uncertainties. However, the main lessons, such as the need for a phased approach, consistency between project components, and the importance of extensive advertisement and guidance "
+   },
+   "baseline": {
+    "judge1": 1,
+    "judge2": 1,
+    "judge2_reasoning": "The assistant findings anticipate some of the actual lessons, such as the importance of land tenure regime and the need for adequate guidance on selection and negotiation processes, as hinted at by the mention of 'land-tenure uncertainties' and 'inclusive land-allocation models'. However, the main lessons, such as the need for a phased approach and consistency between project components, are not c"
+   }
+  },
+  {
+   "id": "bt_P125999",
+   "global_practice": "Farming and Agribusiness",
+   "full": {
+    "judge1": 0,
+    "judge2": 1,
+    "judge2_reasoning": "The assistant findings anticipate some of the actual lessons in substance, such as the importance of considering the institutional structures and capacity for sustainable implementation, and the need to link farmers to higher-value markets to maintain incentives for sustained intensification. However, the main lessons regarding water pricing reform, irrigation tariff structure, and access to finan"
+   },
+   "baseline": {
+    "judge1": 1,
+    "judge2": 1,
+    "judge2_reasoning": "The assistant findings anticipate some of the actual lessons in substance, such as the importance of institutional capacity building and financial sustainability, but do not clearly anticipate the main lessons related to water pricing reform and access to financing for farmers. The assistant findings mention the need for a 'hardware-software mix' and financial sustainability risks, which are relat"
+   }
+  },
+  {
+   "id": "bt_P129408",
+   "global_practice": "Farming and Agribusiness",
+   "full": {
+    "judge1": 0,
+    "judge2": 0,
+    "judge2_reasoning": "The assistant findings do not anticipate any of the actual lessons, as they focus on different aspects such as legal and regulatory changes, institutional capacity, and procurement approaches, whereas the actual lessons emphasize the importance of regional partnerships, joint planning and monitoring platforms, and diversifying activities to mitigate risks. None of the actual lessons are substantia"
+   },
+   "baseline": {
+    "judge1": 0,
+    "judge2": 1,
+    "judge2_reasoning": "The assistant findings anticipate some of the actual lessons in substance, such as the importance of regional coordination and joint planning, as seen in the mention of 'tight alignment with national water-scarcity strategies' and 'demand-driven knowledge generation'. However, the main lessons, such as the benefits of having a regional partner, diversifying into activities less prone to risk, and "
+   }
+  },
+  {
+   "id": "bt_P132652",
+   "global_practice": "Farming and Agribusiness",
+   "full": {
+    "judge1": 1,
+    "judge2": 1,
+    "judge2_reasoning": "The assistant findings anticipate some of the actual lessons, such as the need for continued support to the agri-food sector and the importance of strengthening public sector capacity, particularly in agricultural extension. However, the main lessons, such as the requirement for at least two full project cycles to ensure sustainability and the priority of import substitution over export marketing,"
+   },
+   "baseline": {
+    "judge1": 1,
+    "judge2": 1,
+    "judge2_reasoning": "The assistant findings anticipate some of the actual lessons, such as the need for capacity building and diagnostics, and the importance of linking outputs to development objectives, which are related to the actual lessons about providing continued input to the agri-food sector and strengthening public sector capacity. However, the assistant findings do not clearly anticipate the main lessons abou"
+   }
+  },
+  {
+   "id": "bt_P133326",
+   "global_practice": "Farming and Agribusiness",
+   "full": {
+    "judge1": 0,
+    "judge2": 0,
+    "judge2_reasoning": "The assistant findings do not anticipate any of the actual lessons, as they focus on project design and risk management, whereas the actual lessons emphasize the importance of building professional farmer institutions, improving public infrastructure, and establishing effective links to markets. None of the specific points mentioned in the actual lessons, such as the usefulness of the METT instrum"
+   },
+   "baseline": {
+    "judge1": 0,
+    "judge2": 0,
+    "judge2_reasoning": "The assistant findings do not anticipate any of the actual lessons, as they focus on project design and implementation issues such as PDO formulation and alignment with national strategies, whereas the actual lessons emphasize the importance of building professional farmer institutions, improving public infrastructure and services, and establishing effective links to markets. None of the specific "
+   }
+  },
+  {
+   "id": "bt_P133829",
+   "global_practice": "Water",
+   "full": {
+    "judge1": 1,
+    "judge2": 1,
+    "judge2_reasoning": "The assistant findings anticipate some of the actual lessons, such as the importance of stakeholder engagement and institutional coordination, as seen in the mention of insufficient stakeholder consultation and the need for institutional strengthening. However, the findings do not clearly anticipate the main lessons related to programmatic approaches, system resilience, and procurement, which are "
+   },
+   "baseline": {
+    "judge1": 1,
+    "judge2": 1,
+    "judge2_reasoning": "The assistant findings anticipate some of the actual lessons in substance, such as the importance of clear objectives and stakeholder engagement, but do not clearly anticipate the main lessons related to infrastructure planning, system resilience, and institutional coordination. The assistant findings touch on the need for strong policy incentives and clear institutional roles, but do not fully ca"
+   }
+  },
+  {
+   "id": "bt_P145055",
+   "global_practice": "Farming and Agribusiness",
+   "full": {
+    "judge1": 1,
+    "judge2": 1,
+    "judge2_reasoning": "The assistant findings anticipate some of the actual lessons in substance, such as the importance of institutional strengthening and value-chain coordination, which is related to the actual lesson that a project's direct link to a national program brings strong ownership and commitment from the Government. However, the main lessons, such as the impact of promoting low carbon technologies and the e"
+   },
+   "baseline": {
+    "judge1": 1,
+    "judge2": 1,
+    "judge2_reasoning": "The assistant findings anticipate some of the actual lessons, such as the importance of strong policy incentives and institutional capacity building, which are related to the actual lessons about a project's direct link to a national program and promoting low-carbon technologies that are profitable to farmers. However, the assistant findings do not clearly anticipate the main lessons, such as the "
+   }
+  },
+  {
+   "id": "bt_P147009",
+   "global_practice": "Farming and Agribusiness",
+   "full": {
+    "judge1": 1,
+    "judge2": 1,
+    "judge2_reasoning": "The assistant findings anticipate some of the actual lessons, such as the importance of strengthening farmer cooperatives and improving value chains, which is a key aspect of the project's approach to linking farmers to markets. However, the findings do not clearly anticipate the main lessons, such as the potential of e-commerce to connect farmers directly with consumers and the importance of stra"
+   },
+   "baseline": {
+    "judge1": 0,
+    "judge2": 0,
+    "judge2_reasoning": "The assistant findings do not anticipate any of the actual lessons, as they focus on project development objectives, contingency components, and board approvals, whereas the actual lessons discuss the benefits and risks of investing in market infrastructure, e-commerce, and value chain development. None of the specific lessons about market access, e-commerce, and product certification are mentione"
+   }
+  },
+  {
+   "id": "bt_P147827",
+   "global_practice": "Water",
+   "full": {
+    "judge1": 0,
+    "judge2": 1,
+    "judge2_reasoning": "The assistant findings anticipate some of the actual lessons in substance, such as the importance of adaptability in program design and the need for strengthening local capacity, but do not clearly anticipate the main lessons, such as the effectiveness of demand-driven subsidy programs and the importance of embedding a clear business plan and financial model into project design. The assistant find"
+   },
+   "baseline": {
+    "judge1": 0,
+    "judge2": 0,
+    "judge2_reasoning": "None of the actual lessons from the ICR, such as the importance of adaptive management in demand-driven subsidy programs and the need for clear business plans and financial models for sustainability, are anticipated in the assistant's findings. The assistant's findings focus on project development objectives, outcome tracking, and budgeting, which do not overlap with the substance of the actual le"
+   }
+  },
+  {
+   "id": "bt_P149091",
+   "global_practice": "Water",
+   "full": {
+    "judge1": 1,
+    "judge2": 1,
+    "judge2_reasoning": "Some of the actual lessons are anticipated in substance, such as the need for targeted marketing and improved customer services, as well as the importance of securing affordable power sources, which can be inferred from the discussion of performance-based incentives and capacity-building in the assistant findings. However, the main lessons, such as the need for subsidies and tariff adjustments, ar"
+   },
+   "baseline": {
+    "judge1": 0,
+    "judge2": 1,
+    "judge2_reasoning": "The assistant findings anticipate some of the actual lessons, such as the importance of institutional capacity building and the need for performance indicators, which relate to the actual lessons on implementing a successful citywide inclusive sanitation approach and the sustainability of water and sanitation utilities. However, the main lessons on the need for timely and targeted sanitation marke"
+   }
+  },
+  {
+   "id": "bt_P150351",
+   "global_practice": "Water",
+   "full": {
+    "judge1": 0,
+    "judge2": 1,
+    "judge2_reasoning": "The assistant findings anticipate some of the actual lessons, such as the importance of close policy dialogue with authorities and the need for robust results frameworks to capture outcomes in water and sanitation service delivery. However, the main lessons, such as the specific benefits of proximity to authorities and the lack of indicators for service delivery aspects like availability and affor"
+   },
+   "baseline": {
+    "judge1": 0,
+    "judge2": 0,
+    "judge2_reasoning": "The assistant findings do not anticipate any of the actual lessons, which focus on the importance of close policy dialogue with authorities and the need for a robust results framework to capture outcomes in water and sanitation service delivery. The assistant findings discuss project design and target setting, but do not address the specific issues highlighted in the actual lessons, such as the va"
+   }
+  },
+  {
+   "id": "bt_P151851",
+   "global_practice": "Water",
+   "full": {
+    "judge1": 1,
+    "judge2": 1,
+    "judge2_reasoning": "The assistant findings anticipate some of the actual lessons, such as the importance of stakeholder participation and integrated water resources management, as well as the need for realistic project design and capacity building, but do not clearly anticipate the main lessons regarding the long-term engagement with the client, the use of the Bank's Multiphase Approach, and the measurement of capaci"
+   },
+   "baseline": {
+    "judge1": 0,
+    "judge2": 1,
+    "judge2_reasoning": "The assistant findings anticipate some of the actual lessons, such as the importance of capacity building for national and regional water institutions, which is mentioned in both the actual lessons and the assistant findings. However, the assistant findings do not clearly anticipate the main lessons, such as the need for a long-term engagement with the client, the importance of measuring user sati"
+   }
+  },
+  {
+   "id": "bt_P152698",
+   "global_practice": "Water",
+   "full": {
+    "judge1": 1,
+    "judge2": 1,
+    "judge2_reasoning": "The assistant findings anticipate some of the actual lessons, such as the importance of flexible implementation and integrated leadership, but do not clearly anticipate the main lessons, including the benefits of a decentralized implementation model and the need for sustained investment in capacity building. The findings also touch on the idea of sectoral transformation, but do not fully capture t"
+   },
+   "baseline": {
+    "judge1": 1,
+    "judge2": 1,
+    "judge2_reasoning": "The assistant findings anticipate some of the actual lessons, such as the importance of capacity building and the need for clear implementation roles, but do not clearly anticipate the main lessons, such as the benefits of a flexible, decentralized implementation model and the value of a system-based, cross-program approach. The assistant findings focus more on specific implementation challenges a"
+   }
+  },
+  {
+   "id": "bt_P153604",
+   "global_practice": "Water",
+   "full": {
+    "judge1": 0,
+    "judge2": 0,
+    "judge2_reasoning": "The assistant findings do not anticipate any of the actual lessons, as they focus on project development objectives, target setting, and procurement strategies, whereas the actual lessons emphasize the importance of integrated approaches, participatory methods, and disruptive technologies in addressing water pollution. None of the actual lessons, such as the effectiveness of combining physical wor"
+   },
+   "baseline": {
+    "judge1": 0,
+    "judge2": 1,
+    "judge2_reasoning": "The assistant findings anticipate some of the actual lessons in substance, such as the importance of integrating physical works with non-infrastructure measures and the need for community involvement, as seen in the emphasis on linking investment sub-projects to local master plans and heavy involvement of local experts. However, the main lessons, such as the effectiveness of an integrated approach"
+   }
+  },
+  {
+   "id": "bt_P154447",
+   "global_practice": "Farming and Agribusiness",
+   "full": {
+    "judge1": 0,
+    "judge2": 0,
+    "judge2_reasoning": "The assistant findings do not anticipate any of the actual lessons, as they discuss project outcomes, contract values, and implementation timelines, which are unrelated to the lessons learned from the Farmer Field Schools project, such as calibrating training, building in-house capabilities, and complementing training with access to inputs. None of the actual lessons are substantially anticipated "
+   },
+   "baseline": {
+    "judge1": 0,
+    "judge2": 0,
+    "judge2_reasoning": "The assistant findings do not anticipate any of the actual lessons, as they focus on project objectives, beneficiary numbers, and governance structures, whereas the actual lessons discuss the importance of calibrating training, building in-house capabilities, and complementing training with interventions to improve adoption of practices. None of the specific lessons from the actual text, such as t"
+   }
+  },
+  {
+   "id": "bt_P155235",
+   "global_practice": "Digital & AI",
+   "full": {
+    "judge1": 0,
+    "judge2": 1,
+    "judge2_reasoning": "The assistant findings anticipate some of the actual lessons in substance, such as the importance of a regional approach and the need for capacity building, but do not clearly anticipate the main lessons, including the need for long-term engagement and flexible approaches to training courses. The assistant findings also do not address the challenges of measuring progress in the IT/ITES sector, whi"
+   },
+   "baseline": {
+    "judge1": 1,
+    "judge2": 1,
+    "judge2_reasoning": "The assistant findings anticipate some of the actual lessons, such as the importance of a regional approach and the need for flexible implementation, but do not clearly anticipate the main lessons, including the requirement for long-term engagement and ongoing technical assistance, or the need for further research to measure progress in the IT/ITES sector. The assistant findings do touch on the ch"
+   }
+  },
+  {
+   "id": "bt_P156125",
+   "global_practice": "Water",
+   "full": {
+    "judge1": 1,
+    "judge2": 1,
+    "judge2_reasoning": "The assistant findings anticipate some of the actual lessons, such as the importance of long-term engagement and the financial viability of water utilities, but do not clearly anticipate the main lessons, such as the benefits of continuity within the World Bank Task Team and the effectiveness of incentive-based interventions. The assistant findings also touch on the idea of enhancing sustainabilit"
+   },
+   "baseline": {
+    "judge1": 1,
+    "judge2": 1,
+    "judge2_reasoning": "The assistant findings anticipate some of the actual lessons, such as the importance of technical assistance and capacity-building, and the need for mechanisms to ensure financial sustainability, which aligns with the actual lesson on incentive-based and well-targeted interventions. However, the assistant findings do not clearly anticipate the main lessons, such as the importance of long-term sect"
+   }
+  },
+  {
+   "id": "bt_P156894",
+   "global_practice": "Digital & AI",
+   "full": {
+    "judge1": 1,
+    "judge2": 1,
+    "judge2_reasoning": "The assistant findings anticipate some of the actual lessons in substance, such as the importance of addressing institutional capacity and promoting public-private partnerships, but do not clearly anticipate the main lessons, including the need for a long-term approach to building technical and operational capacity, combining regulatory reforms with stricter compliance enforcement, and investing i"
+   },
+   "baseline": {
+    "judge1": 1,
+    "judge2": 1,
+    "judge2_reasoning": "The assistant findings anticipate some of the actual lessons in substance, such as the importance of regulatory reforms and enabling environment for attracting private sector investment, and the need for institutional coordination and contractual safeguards. However, the main lessons, such as the need for a long-term approach to building technical and operational capacity in fragile settings and t"
+   }
+  },
+  {
+   "id": "bt_P158713",
+   "global_practice": "Water",
+   "full": {
+    "judge1": 1,
+    "judge2": 1,
+    "judge2_reasoning": "The assistant findings anticipate some of the actual lessons in substance, such as the importance of operational efficiency metrics and the need for clear planning to mitigate delays, but do not clearly anticipate the main lessons, such as the effectiveness of cross-regional peer exchanges and the importance of aligning technology adoption with operational capacity. The assistant findings also foc"
+   },
+   "baseline": {
+    "judge1": 1,
+    "judge2": 1,
+    "judge2_reasoning": "The assistant findings anticipate some of the actual lessons, such as the importance of capacity building and technical assistance in improving operational effectiveness, and the need for clear funding plans to mitigate delays during implementation. However, the main lessons, such as the effectiveness of cross-regional peer exchanges and the importance of aligning technology adoption with operatio"
+   }
+  },
+  {
+   "id": "bt_P158958",
+   "global_practice": "Farming and Agribusiness",
+   "full": {
+    "judge1": 1,
+    "judge2": 1,
+    "judge2_reasoning": "The assistant findings anticipated some of the actual lessons, such as the importance of coordination mechanisms to involve multiple stakeholders and avoid delays, as seen in the question about coordination mechanisms to involve non-agricultural ministries. However, the findings did not clearly anticipate the main lessons, such as the need to tailor support to the specific needs of productive alli"
+   },
+   "baseline": {
+    "judge1": 0,
+    "judge2": 1,
+    "judge2_reasoning": "The assistant findings anticipate some of the actual lessons in substance, such as the importance of tailoring support to the needs of productive alliances and the potential benefits of collaborating with financial institutions to ease difficulties faced by aggregators and agro-processors. However, the main lessons, such as involving key stakeholders in project design and clarifying government ins"
+   }
+  },
+  {
+   "id": "bt_P160418",
+   "global_practice": "Digital & AI",
+   "full": {
+    "judge1": 1,
+    "judge2": 1,
+    "judge2_reasoning": "The assistant findings anticipate some of the actual lessons, such as the importance of adaptability and flexibility in project design, as well as the need for effective monitoring and evaluation systems, although the specific lessons about external crises and overly ambitious project scopes are not directly addressed. The assistant findings do not clearly anticipate the main lessons, such as the "
+   },
+   "baseline": {
+    "judge1": 1,
+    "judge2": 1,
+    "judge2_reasoning": "The assistant findings anticipate some of the actual lessons, such as the importance of adaptability in responding to external crises like COVID-19 and the need for effective monitoring and evaluation systems, as hinted at by the discussion of digital platforms and data-driven decision making. However, the main lessons, such as the need for project design flexibility, avoiding overly ambitious pro"
+   }
+  },
+  {
+   "id": "bt_P161490",
+   "global_practice": "Farming and Agribusiness",
+   "full": {
+    "judge1": 1,
+    "judge2": 1,
+    "judge2_reasoning": "The assistant findings anticipate some of the actual lessons, such as the importance of long-term engagement and the need for focused intervention areas, but do not clearly anticipate the main lessons, such as the benefits of streamlined management structures and the challenges of managing multiple landscape interventions. The assistant findings also touch on the idea of phased engagement and coun"
+   },
+   "baseline": {
+    "judge1": 2,
+    "judge2": 1,
+    "judge2_reasoning": "The assistant findings anticipate some of the actual lessons, such as the importance of focused intervention areas and the challenges of managing multiple components and stakeholders, but do not clearly anticipate the main lessons, such as the benefits of streamlined management structures and long-term engagement through mutually reinforcing operations. The findings also touch on the idea of balan"
+   }
+  },
+  {
+   "id": "bt_P163794",
+   "global_practice": "Water",
+   "full": {
+    "judge1": 1,
+    "judge2": 1,
+    "judge2_reasoning": "The assistant findings anticipate some of the actual lessons, such as the importance of institutional strengthening and flexible strategies, as seen in the discussion of strong institutional capacity building and flexible target setting. However, the main lessons, such as integrating infrastructure investments with institutional strengthening and incorporating measures to mitigate external shocks,"
+   },
+   "baseline": {
+    "judge1": 0,
+    "judge2": 1,
+    "judge2_reasoning": "The assistant findings anticipate some of the actual lessons in substance, such as the importance of combining physical investments with institutional reform and the need for flexible strategies to address urban sanitation challenges, although the specific examples and wording differ. However, the main lessons, such as the need to integrate infrastructure investments with institutional strengtheni"
+   }
+  }
+ ]
+}

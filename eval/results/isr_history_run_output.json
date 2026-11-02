@@ -1,0 +1,69 @@
+{
+  "metadata": {
+    "cleanup_duration": 0,
+    "creator_user_name": "<your-email>",
+    "effective_performance_target": "PERFORMANCE_OPTIMIZED",
+    "end_time": 1793635426261,
+    "execution_duration": 492000,
+    "job_id": 320327995233365,
+    "job_run_id": 499065352934722,
+    "number_in_job": 889229267862154,
+    "run_id": 889229267862154,
+    "run_name": "03b_isr_history",
+    "run_page_url": "https://<workspace>.cloud.databricks.com/?o=<org-id>#job/320327995233365/run/889229267862154",
+    "run_type": "SUBMIT_RUN",
+    "setup_duration": 3000,
+    "start_time": 1793634930623,
+    "state": {
+      "life_cycle_state": "TERMINATED",
+      "result_state": "SUCCESS",
+      "state_message": "",
+      "user_cancelled_or_timedout": false
+    },
+    "status": {
+      "state": "TERMINATED",
+      "termination_details": {
+        "code": "SUCCESS",
+        "message": "",
+        "type": "SUCCESS"
+      }
+    },
+    "tasks": [
+      {
+        "attempt_number": 0,
+        "cleanup_duration": 0,
+        "effective_performance_target": "PERFORMANCE_OPTIMIZED",
+        "end_time": 1793635426261,
+        "environment_key": "default",
+        "execution_duration": 492000,
+        "notebook_task": {
+          "notebook_path": "/Workspace/Users/<your-email>/wb-lessons-copilot/notebooks/03b_isr_history",
+          "source": "WORKSPACE"
+        },
+        "run_id": 889229267862154,
+        "run_page_url": "https://<workspace>.cloud.databricks.com/?o=<org-id>#job/320327995233365/run/889229267862154",
+        "setup_duration": 3000,
+        "start_time": 1793634930623,
+        "state": {
+          "life_cycle_state": "TERMINATED",
+          "result_state": "SUCCESS",
+          "state_message": "",
+          "user_cancelled_or_timedout": false
+        },
+        "status": {
+          "state": "TERMINATED",
+          "termination_details": {
+            "code": "SUCCESS",
+            "message": "",
+            "type": "SUCCESS"
+          }
+        },
+        "task_key": "03b_isr_history"
+      }
+    ]
+  },
+  "notebook_output": {
+    "result": "{\"run_at\": \"2026-11-02T15:55:54.952672+00:00\", \"model\": \"databricks-gpt-oss-120b\", \"methods\": {}, \"reports\": {\"rows\": 53, \"by_type\": {\"isr\": 43, \"restructuring\": 9, \"nco\": 1}, \"by_project\": {\"P143036\": {\"isr\": 18, \"restructuring\": 4}, \"P158364\": {\"isr\": 18, \"restructuring\": 4}, \"P176543\": {\"isr\": 4, \"restructuring\": 1, \"nco\": 1}, \"P181456\": {\"isr\": 3}}}, \"llm_errors\": [{\"doc_id\": \"40028244\", \"error\": \"ValidationError: 1 validation error for IsrExtraction\\n  Invalid JSON: EOF while parsing a value at line 1 column 0 [type=json_invalid, input_value='', input_type=str]\\n    For further information visit https://errors.pydantic.dev/2.10/v/json_invalid | raw=\"}], \"ai_extract_error\": null, \"timings_seconds\": {\"parser\": 0.0, \"llm\": 421.6, \"ai_extract\": 20.4}, \"reference\": {\"records\": 13, \"status\": \"UNVERIFIED BY ABHIYAN. 4 records hand-entered by another research agent (Oct 30) and 9 entered by an AI assistant from the PDF page images (Nov 2), each independently of the parser output. Abhiyan confirms every value and page against the PDF (reference/VERIFY_CHECKLIST.md) and sets \\\"verified_by\\\" on each record.\", \"verified\": 0}, \"observations\": {\"rows\": 710, \"by_method\": {\"parser\": 215, \"llm\": 215, \"ai_extract\": 215, \"reference\": 65}, \"invalid_by_method\": {}}, \"accuracy_vs_reference\": {\"parser\": {\"per_field\": {\"pdo_progress\": {\"correct\": 13, \"total\": 13, \"missing\": 0}, \"implementation_progress\": {\"correct\": 13, \"total\": 13, \"missing\": 0}, \"overall_risk\": {\"correct\": 13, \"total\": 13, \"missing\": 0}, \"political_governance_risk\": {\"correct\": 13, \"total\": 13, \"missing\": 0}, \"sector_strategy_risk\": {\"correct\": 13, \"total\": 13, \"missing\": 0}}, \"correct\": 65, \"total\": 65, \"exact_match_rate\": 1.0, \"main_three_correct\": 39, \"main_three_total\": 39, \"pages_correct\": 65, \"pages_compared\": 65}, \"llm\": {\"per_field\": {\"pdo_progress\": {\"correct\": 13, \"total\": 13, \"missing\": 0}, \"implementation_progress\": {\"correct\": 13, \"total\": 13, \"missing\": 0}, \"overall_risk\": {\"correct\": 13, \"total\": 13, \"missing\": 0}, \"political_governance_risk\": {\"correct\": 13, \"total\": 13, \"missing\": 0}, \"sector_strategy_risk\": {\"correct\": 13, \"total\": 13, \"missing\": 0}}, \"correct\": 65, \"total\": 65, \"exact_match_rate\": 1.0, \"main_three_correct\": 39, \"main_three_total\": 39, \"pages_correct\": 65, \"pages_compared\": 65}, \"ai_extract\": {\"per_field\": {\"pdo_progress\": {\"correct\": 13, \"total\": 13, \"missing\": 0}, \"implementation_progress\": {\"correct\": 13, \"total\": 13, \"missing\": 0}, \"overall_risk\": {\"correct\": 13, \"total\": 13, \"missing\": 0}, \"political_governance_risk\": {\"correct\": 13, \"total\": 13, \"missing\": 0}, \"sector_strategy_risk\": {\"correct\": 13, \"total\": 13, \"missing\": 0}}, \"correct\": 65, \"total\": 65, \"exact_match_rate\": 1.0, \"main_three_correct\": 39, \"main_three_total\": 39, \"pages_correct\": 0, \"pages_compared\": 0}}, \"agreement_with_parser_all_isrs\": {\"llm\": {\"agree_with_parser\": 200, \"both_present\": 200, \"rate\": 1.0}, \"ai_extract\": {\"agree_with_parser\": 205, \"both_present\": 205, \"rate\": 1.0}}, \"reference_pairs\": 7, \"change_events\": {\"rows\": 37, \"by_project\": {\"P143036\": 21, \"P158364\": 10, \"P176543\": 5, \"P181456\": 1}, \"by_type\": {\"appeared\": 2, \"worsened\": 21, \"improved\": 14}, \"invalid_values\": 0, \"primary_method_per_field_value\": {\"parser\": 205, \"llm\": 10}, \"reference_events\": 9, \"reference_events_reproduced\": 9, \"extra_events_on_reference_projects\": [], \"missing_reference_events\": [], \"self_consistency\": {\"previous_values_checked\": 191, \"disagreements\": 1, \"examples\": [{\"project_id\": \"P158364\", \"field\": \"political_governance_risk\", \"report_date\": \"2022-09-26\", \"printed_previous\": \"Substantial\", \"prior_report_current\": \"High\"}]}}, \"history_chunks\": {\"rows\": 151, \"by_type\": {\"isr\": 89, \"restructuring\": 54, \"nco\": 8}, \"by_section\": {\"isr/status\": 53, \"isr/risks\": 36, \"restructuring/rationale\": 39, \"restructuring/changes\": 15, \"nco/context\": 2, \"nco/key_factors\": 3, \"nco/bank_performance\": 2, \"nco/lessons\": 1}, \"table_total\": 43418}, \"index_sync\": \"triggered\"}",
+    "truncated": false
+  }
+}

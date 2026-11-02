@@ -197,7 +197,9 @@ obs_rows = []
 for r in isr_rows:
     for method, extraction in extractions[r["doc_id"]].items():
         for o in to_observations(extraction, method):
-            obs_rows.append({"project_id": r["project_id"], "doc_id": r["doc_id"], "report_date": r["report_date"],
+            # the ISR's own "Archived on" header date where the extraction read one (P176543 seq 2 is 2023-04-24 in the
+            # header and 2023-04-25 in the catalogue); the catalogue date is the fallback (step 5, Nov 2)
+            obs_rows.append({"project_id": r["project_id"], "doc_id": r["doc_id"], "report_date": extraction.report_date or r["report_date"],
                              "sequence_number": extraction.sequence_number or r["sequence_number"], **o.model_dump(),
                              "confidence": None})
 for ref in reference_records:
