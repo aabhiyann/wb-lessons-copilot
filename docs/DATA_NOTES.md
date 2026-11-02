@@ -416,6 +416,29 @@ passages; first draft failed on 3 problems (a success-factor finding among them)
 0 problems, coverage supported with a "what the successful projects did differently" group. Both items of the
 phase 07 Definition of Done that were unrecorded are now recorded in `docs/STATUS.md`.
 
+## Phase 03b: reference set extended to 13 ISRs, two of three self-consistency flags explained (Nov 2, afternoon)
+Nine records added to `reference/isr_reference.json`, read by an AI assistant from the PDF page images (pages 1 and 2 of each
+file in `data/raw/history/pdf/`) before looking at the parser's output: Samoa P181456 seq 1 to 3 (the only ISRs it
+has), Rani Jamara P158364 seq 4, 5, 10 and 11 (the reports around the Oct 30 self-consistency flags) and Rural Water
+P143036 seq 4 (2016, older template with an empty Rating-at-Approval column) and seq 10 (2018, after the
+restructuring). Each record also carries the printed Previous column (`printed_previous`) and the WDS doc id.
+Laptop measurement of the deterministic parser against all 13 records: 65 of 65 values, 39 of 39 on the main three
+ratings, 65 of 65 pages after one parser change (below). The notebook rerun is the official figure.
+
+Self-consistency flags from the Oct 30 run, read against the PDFs: (1) and (2), P158364 pdo_progress and political
+and governance risk "on 2020-05-14", are an artefact: WDS holds ISR41516 (seq 5) twice, doc ids 32035479 (dated
+2020-05-14) and 32038189 (2020-05-15 in the catalogue; the PDF header says 14-May-2020 for both), so the detector
+compared the report's own Previous column with its own Current column. `drop_duplicate_filings` in
+`src/history/change_detector.py` now keeps one record per (project, sequence number, report date) for both change
+detection and the check; on the laptop the flags fall from 3 to 1. (3) P158364 seq 11 (2022-09-26) prints political
+and governance risk Previous = Substantial while seq 10 (2022-03-28) rated it High: a genuine inconsistency in the
+Bank's own reports, kept as a flag. The P176543 seq 2 date: the PDF header says archived 24-Apr-2023, WDS lists
+2023-04-25; the parser and the reference use the header date, so the "one-day gap" needs no fix.
+
+Parser change: WDS text for P181456 seq 3 (Oct 2026) has no form feeds, so every row was "page 1" (parser 63 of 65
+pages before the fix). `split_pages` now falls back to the "Page k of n" markers; it decides whether a marker opens
+or closes a page by whether only a short header (under 400 characters) precedes the first one. Tested both ways.
+
 ## Review of the written deliverables (Nov 2; separate reader, as the interviewer)
 Numbers matched the results files. Fixed: the second-judge result was missing where 0.73 vs 0.60 was stated as a
 ranking (demo script, Q&A 12/13/15, proposal 2.3) and the proposal still said the judge's human agreement was
