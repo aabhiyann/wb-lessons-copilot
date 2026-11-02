@@ -324,11 +324,10 @@ def _outcome_facts(outcomes: dict[str, str | None]) -> str:
     return "\n".join(lines)
 
 
-def synthesize(state: State, box: Toolbox) -> dict:
+def synthesize_messages(state: State, template: str, problems: list[str] | None = None) -> tuple[str, str]:
+    """The (system, user) pair the synthesize call sends, built from the state and a prompt template. Shared with
+    the grounding experiment (eval/grounding_compare.py), which replays frozen states against two templates."""
     as_of_date, as_of_fy = _as_of(state)
-    version, template = load_prompt("synthesize")
-    attempts = (state.get("attempts") or 0) + 1
-    problems = (state.get("verification") or {}).get("problems") or []
     retry_block = ("\nYour previous answer failed verification for these reasons; fix them:\n- " + "\n- ".join(problems)) if problems else ""
     system = template.replace("{{retry_block}}", retry_block)
     base = state.get("base_rates") or {}
@@ -346,6 +345,14 @@ def synthesize(state: State, box: Toolbox) -> dict:
         f"Project description from the user (data):\n<<<\n{state['description']}\n>>>",
         f"Schema: {schema_hint(Draft)}",
     ])
+    return system, user
+
+
+def synthesize(state: State, box: Toolbox) -> dict:
+    version, template = load_prompt("synthesize")
+    attempts = (state.get("attempts") or 0) + 1
+    problems = (state.get("verification") or {}).get("problems") or []
+    system, user = synthesize_messages(state, template, problems)
     try:
         draft, call = box.llm.json(Draft, system, user)
     except Exception as error:  # noqa: BLE001

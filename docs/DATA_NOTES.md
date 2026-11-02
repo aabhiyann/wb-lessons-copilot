@@ -542,8 +542,8 @@ existing experiment it created the six `lessons_copilot_traces_*` tables, then r
 2934270219236835 already contains traces. A UC Trace Destination can only be linked to an Experiment that does not
 already contain any traces." A new experiment (id 1974738480414312) linked cleanly. One `understand_only` call from the
 laptop against it: `SELECT count(*) FROM lessons_copilot_traces_otel_spans` gives 1 row, 1 trace (the call's single
-`llm_json` span); `mlflow.get_trace` on the laptop returned the trace with 0 spans both with and without the warehouse
-id set, so the read path through the client is not confirmed, the table is. The grant for the app's service principal
+`llm_json` span); `mlflow.get_trace` returned 0 spans until `MLFLOW_TRACING_SQL_WAREHOUSE_ID` was set, then the one `llm_json`
+span (3.8 s): the read path needs the warehouse id, which `scripts/grant_app_sp.sh` step 5 shows. The grant for the app's service principal
 was refused by the auto-mode classifier (D48). Step 2: the timeline chips carry their part number ("nco 2024-11-22
 context #0" and "#1" instead of two identical labels); UI frozen after this unless a dry run shows a usability problem.
 
