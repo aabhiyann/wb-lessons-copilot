@@ -15,3 +15,5 @@ frontend/*.tsbuildinfo
 mlflow.db
 # local mlflow trace cache from tests and local runs
 mlruns/
+# proposal export intermediate
+TECHNICAL_PROPOSAL.html

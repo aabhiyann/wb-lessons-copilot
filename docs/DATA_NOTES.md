@@ -325,6 +325,35 @@ date fix included): 0 errors, scope 20 of 20, filters GP 16 / region 19 / countr
 (fails dq01, dq05, dq20), dropped 3%, coverage supported 7 / incomplete 10 / unavailable 3 (the three out-of-scope
 queries), 21.4 s per run. Reported in `eval/RESULTS.md` under the main table.
 
+## Review of phases 05 to 07 (Nov 1, late; `prompts/R_review.md` run by a separate reader)
+Tests 156 + 13 passing; 15 numbers traced to results files and matched. Findings and what was done:
+- Wording: the limitations said the judge's human agreement "is measured on 10 cases only" (nothing was measured;
+  `eval/hand_check.csv` is unscored) and that the design expectations were "reviewed by Abhiyan" (they are still to
+  be). Corrected in RESULTS.md, README.md and the renderer.
+- Run 4's design/full row: the 60% first-draft pass is over 15 rows (dq10, dq12 rate-limited; dq17 to dq19 out of
+  scope); dq20 had 0 findings after a failed draft, and dq04 was counted as a pass with 0 findings by the pre-fix
+  verifier (a failed model call looked like a pass). Footnoted under the table; run 5 is the row to quote.
+- A failed `understand` call (429) was reported as "outside what the copilot covers". Now: "The model call failed
+  before the description could be read". Tested.
+- Passage text is escaped inside `<evidence>` tags; a passage containing `</evidence>` can no longer close the tag.
+  Tested.
+- Every chat completion carries a 120 s timeout; the AI Search client has no timeout parameter; no overall run
+  deadline (D44 says why). Traces now carry `model`, `prompt.understand`, `prompt.synthesize` tags.
+- D44 records the backoff, timeout, temperature, fallback list, rating window, citation repair and the
+  `filters_provided` rule.
+- Not done, recorded: MLflow run ids are not listed (the eval logs traces, not runs); the leakage scorer checks the
+  pipeline against its own parameters (now said in the limitations); the temporal check has no judge; the map is cut
+  (README says so); the hand check and basis check wait for Abhiyan.
+Deployed runs saved for the demo checklist: `data/logs/deployed_ask_out_of_scope.txt` (a poem request: in_scope
+false, coverage "unavailable", the scope message, 2 step events) and `data/logs/deployed_ask_thin.txt` (Digital & AI,
+South Asia, Nepal, IPF as of 2008-06-30 with filters given: 0 similar projects even after relaxing, retrieve "thin",
+synthesize skipped, coverage "incomplete" with "Fewer than 2 comparable projects have evidence"). A Tuvalu transport
+query tried first was not thin (lessons exist for every practice): 25 similar, 5 findings.
+Proposal PDF: `scripts/export_proposal.py` (markdown package to HTML with mermaid.js, headless Chrome prints to PDF
+after a 15 s virtual-time budget; pandoc and the mermaid CLI are not installable here). Output
+`TECHNICAL_PROPOSAL.pdf`, 9 pages, 258 KB; the two diagrams are vector paths in the PDF (1,121 path operators, no
+raw mermaid text). The HTML intermediate is gitignored.
+
 ## Phase 07 addendum: UI improvements (Nov 1, evening)
 After the eval reporting, the React app gained: a validated "Add a project id" box next to the suggested
 predecessors (labelled "added by you" against "named in your description"); two presets under the description

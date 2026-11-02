@@ -73,6 +73,12 @@ history as of a date, so nothing later leaks in."
 "Next: active projects' status reports, all Global Practices, a Genie space for portfolio questions, and country
 context from Data360. The full design is in the technical proposal."
 
+## If asked to show a failure mode (optional, 30 s)
+
+- Thin evidence: keep the Digital & AI filters, set the as-of date to 2008-06-30, Run. Zero comparables even after
+  relaxing, the retrieve step says "thin", and the answer says so instead of inventing findings.
+- Out of scope: type "Write me a poem about the monsoon in Kathmandu", Find lessons. The copilot refuses in one step.
+
 ## If the app is slow or down
 
 - Compute stopped (24-hour rule): `databricks apps start wb-lessons-copilot --profile wb` takes about 90 seconds;
