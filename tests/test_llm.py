@@ -43,3 +43,18 @@ def test_other_errors_are_not_retried(monkeypatch):
     with pytest.raises(RuntimeError):
         Llm(model="fake", chat=chat)._complete("s", "u")
     assert chat.calls == 1
+
+
+def test_every_completion_carries_a_timeout():
+    seen = {}
+
+    class Chat:
+        def __init__(self):
+            self.chat = SimpleNamespace(completions=SimpleNamespace(create=self._create))
+
+        def _create(self, **kwargs):
+            seen.update(kwargs)
+            return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content="{}"))], usage=None)
+
+    Llm(model="fake", chat=Chat())._complete("s", "u")
+    assert seen["timeout"] == llm_module.LLM_TIMEOUT_SECONDS > 0

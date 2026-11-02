@@ -87,6 +87,7 @@ class Agent:
     def run(self, description: str, filters: dict | None = None, related_project_ids: list[str] | None = None,
             as_of_date: date | None = None, exclude_project_id: str | None = None) -> dict:
         state = initial_state(description, filters, related_project_ids, as_of_date, exclude_project_id)
+        _tag_trace(self.box)
         final = self.graph.invoke(state, config={"recursion_limit": RECURSION_LIMIT})
         output = final["output"]
         output["events"] = final.get("events", [])
@@ -99,6 +100,7 @@ class Agent:
         state = initial_state(description, filters, related_project_ids, as_of_date, exclude_project_id)
         with mlflow.start_span(name="lessons_copilot.stream", span_type="AGENT") as span:
             span.set_inputs({"description": description, "filters": filters, "as_of_date": str(as_of_date)})
+            _tag_trace(self.box)
             final_output = None
             for update in self.graph.stream(state, config={"recursion_limit": RECURSION_LIMIT}, stream_mode="updates"):
                 for node_name, partial_state in update.items():
@@ -130,6 +132,17 @@ def _active_trace_id() -> str | None:
         return span.trace_id if span else mlflow.get_last_active_trace_id()
     except Exception:  # noqa: BLE001
         return None
+
+
+def _tag_trace(box: Toolbox) -> None:
+    """Tag the active trace with the model and prompt versions, so a trace can be tied to what produced it
+    without opening the how_made payload. Best effort: tracing is observability, not the product."""
+    try:
+        from src.agent.llm import load_prompt
+        tags = {"model": box.llm.model, "prompt.understand": load_prompt("understand")[0], "prompt.synthesize": load_prompt("synthesize")[0]}
+        mlflow.update_current_trace(tags=tags)
+    except Exception:  # noqa: BLE001
+        pass
 
 
 def default_toolbox(llm=None) -> Toolbox:

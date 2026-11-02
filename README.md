@@ -8,6 +8,9 @@ engineering role; everything here is public data.
 
 ![The Nepal digital run: steps, filters and the first findings](docs/screenshots/02_steps_and_findings.jpg)
 
+A 30-frame recording of the Nepal run in the deployed app, from the preset to the "How this answer was made" panel:
+[docs/screenshots/demo.gif](docs/screenshots/demo.gif) (5 MB).
+
 ## The problem
 
 IEG found that Bank staff treat completion reports as compliance tools rather than learning tools, and that learning
@@ -41,6 +44,9 @@ learn, and what went wrong with the project this one replaces, as of the design 
    unverified findings are dropped and the answer says so.
 7. **Show the work.** Step stream, citation drawer with the passage and the document link, and a "How this answer
    was made" panel with filters, counts, verification and the trace id.
+
+Not built: the map of similar projects from the original plan was cut (decision D40, cut-list item 3); the table and
+its country column carry the same information.
 
 ## Architecture
 
@@ -117,9 +123,11 @@ during the first pass, not scoping decisions):
 
 Limitations of this eval, as written in the results file:
 
-- The anticipation judge is an LLM; its agreement with a human is measured on 10 cases only.
+- The anticipation judge is an LLM. A 10-case hand check (`eval/hand_check.csv`) exists for measuring its agreement with a human; until it is scored, the judge is uncalibrated.
 - The backtest ground truth is the IEG lesson text, which is often one paragraph per evaluation; partial anticipation is common and scored 1.
-- Design-query expectations were written by the builder, then reviewed by Abhiyan; they test scoping, not answer quality.
+- Design-query expectations were written by the builder and are still to be reviewed by Abhiyan; they test scoping, not answer quality.
+- The leakage check verifies that the tools' outputs respect the as-of and exclusion parameters the filters set (no similar project, passage or history row dated after the as-of date; the target project absent). It is a consistency check of the pipeline against its own parameters, not an independent audit of the data; the temporal check is deterministic term matching, without a judge.
+- The headline design/full row of run 4 has 15 first-draft values, not 20: dq10 and dq12 failed on a rate limit and the three out-of-scope queries have no draft. Two more rows ended with 0 findings: dq20 (first draft failed, nothing survived) and dq04, which the verifier of that build counted as a pass with 0 findings because the model call itself had failed; that reporting bug was fixed after the run (DATA_NOTES, Nov 1). The clean design rerun (run 5) is the row to quote for scope and filters.
 - Document text covers three Global Practices evaluated FY2015+; evidence outside that is lessons-only by construction.
 - Procurement benchmarks use contracts signed since FY2020 only (left truncation handled by the approval cutoff, not by data).
 

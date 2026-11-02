@@ -54,6 +54,7 @@ def _default_chat():
 
 
 RATE_LIMIT_WAITS = (20, 40)   # seconds before the 2nd and 3rd try of a rate-limited call
+LLM_TIMEOUT_SECONDS = 120     # one chat completion; synthesize on a 60k-char context takes 10 to 30 s (D44)
 _sleep = time.sleep           # module-level so tests can replace it
 
 
@@ -82,7 +83,7 @@ class Llm:
             try:
                 response = self.chat.chat.completions.create(
                     model=self.model, temperature=self.temperature, max_tokens=self.max_tokens,
-                    response_format={"type": "json_object"},
+                    response_format={"type": "json_object"}, timeout=LLM_TIMEOUT_SECONDS,
                     messages=[{"role": "system", "content": system}, {"role": "user", "content": user}])
                 break
             except Exception as error:  # noqa: BLE001

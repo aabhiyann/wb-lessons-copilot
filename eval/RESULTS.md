@@ -83,8 +83,10 @@ Labels, from reading target lessons against findings: bt_P155235 **altitude mism
 
 ## Limitations of this eval
 
-- The anticipation judge is an LLM; its agreement with a human is measured on 10 cases only.
+- The anticipation judge is an LLM. A 10-case hand check (`eval/hand_check.csv`) exists for measuring its agreement with a human; until it is scored, the judge is uncalibrated.
 - The backtest ground truth is the IEG lesson text, which is often one paragraph per evaluation; partial anticipation is common and scored 1.
-- Design-query expectations were written by the builder, then reviewed by Abhiyan; they test scoping, not answer quality.
+- Design-query expectations were written by the builder and are still to be reviewed by Abhiyan; they test scoping, not answer quality.
+- The leakage check verifies that the tools' outputs respect the as-of and exclusion parameters the filters set (no similar project, passage or history row dated after the as-of date; the target project absent). It is a consistency check of the pipeline against its own parameters, not an independent audit of the data; the temporal check is deterministic term matching, without a judge.
+- The headline design/full row of run 4 has 15 first-draft values, not 20: dq10 and dq12 failed on a rate limit and the three out-of-scope queries have no draft. Two more rows ended with 0 findings: dq20 (first draft failed, nothing survived) and dq04, which the verifier of that build counted as a pass with 0 findings because the model call itself had failed; that reporting bug was fixed after the run (DATA_NOTES, Nov 1). The clean design rerun (run 5) is the row to quote for scope and filters.
 - Document text covers three Global Practices evaluated FY2015+; evidence outside that is lessons-only by construction.
 - Procurement benchmarks use contracts signed since FY2020 only (left truncation handled by the approval cutoff, not by data).

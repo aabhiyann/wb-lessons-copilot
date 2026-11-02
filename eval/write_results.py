@@ -69,9 +69,9 @@ def render(report: dict) -> str:
         lines.append(f"- {r['id']} ({r['global_practice']}, {r['outcome']}, as of FY{r['as_of_fy']}): anticipation {a.get('score')}, coverage {r['full'].get('coverage')}, "
                      f"thin={r['full'].get('thin')}, relaxed={r['full'].get('relaxed')}, findings {r['full'].get('n_findings')}. Judge: {str(a.get('reasoning', ''))[:220]} _Label the failure: wrong filters / retrieval miss / generation error / thin evidence._")
     lines += ["", "## Limitations of this eval", "",
-              "- The anticipation judge is an LLM; its agreement with a human is measured on 10 cases only.",
+              "- The anticipation judge is an LLM. A 10-case hand check (`eval/hand_check.csv`) exists for measuring its agreement with a human; until it is scored, the judge is uncalibrated.",
               "- The backtest ground truth is the IEG lesson text, which is often one paragraph per evaluation; partial anticipation is common and scored 1.",
-              "- Design-query expectations were written by the builder, then reviewed by Abhiyan; they test scoping, not answer quality.",
+              "- Design-query expectations were written by the builder and are still to be reviewed by Abhiyan; they test scoping, not answer quality.",
               "- Document text covers three Global Practices evaluated FY2015+; evidence outside that is lessons-only by construction.",
               "- Procurement benchmarks use contracts signed since FY2020 only (left truncation handled by the approval cutoff, not by data)."]
     return "\n".join(lines) + "\n"

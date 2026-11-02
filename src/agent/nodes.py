@@ -257,15 +257,20 @@ def _history_block(state: State) -> str:
             lines.append(f"  {e['event_id']}: {e['field']} {e['previous_value']} -> {e['current_value']} ({e['change_type']}) on {e['current_date']}, doc {e.get('current_doc_id')} p.{e.get('current_page')}")
         for c in h["evidence"]:
             lines.append(f'<evidence id="{c["chunk_id"]}" project="{c.get("project_id")}" outcome="n/a" source="{c.get("source_type")}" '
-                         f'section="{c.get("section")}" date="{c.get("doc_date")}">{c["text"]}</evidence>')
+                         f'section="{c.get("section")}" date="{c.get("doc_date")}">{_as_data(c["text"])}</evidence>')
         blocks.append("\n".join(lines))
     return "\n\n".join(blocks) if blocks else "No related-project history was requested."
+
+
+def _as_data(text: str) -> str:
+    """Passage text goes inside <evidence> tags as data; angle brackets in it must not open or close a tag."""
+    return str(text).replace("<", "&lt;").replace(">", "&gt;")
 
 
 def _evidence_block(chunks: list[dict]) -> str:
     return "\n".join(f'<evidence id="{c["chunk_id"]}" project="{c.get("project_id")}" outcome="{c.get("outcome")}" '
                      f'source="{c.get("source_type")}" section="{c.get("section")}" retrieval="{c.get("retrieval") or "balanced"}">'
-                     f'{c["text"]}</evidence>' for c in chunks)
+                     f'{_as_data(c["text"])}</evidence>' for c in chunks)
 
 
 def known_outcomes(similar: list[dict], chunks: list[dict], as_of_fy: int | None) -> dict[str, str | None]:
@@ -381,7 +386,11 @@ def respond(state: State, box: Toolbox) -> dict:
         dropped = len(findings) - len(kept)
         findings = kept
     errors = state.get("tool_errors") or []
-    if not state.get("in_scope", True):
+    understand_error = (state.get("understanding") or {}).get("error")
+    if understand_error:
+        # The model never read the description (rate limit, outage): say that, not "out of scope" (review, Nov 1).
+        coverage, message = "unavailable", f"The model call failed before the description could be read, so nothing was run: {str(understand_error)[:200]}"
+    elif not state.get("in_scope", True):
         coverage, message = "unavailable", "This request is outside what the copilot covers (World Bank project design in the loaded Global Practices)."
     elif state.get("thin_evidence"):
         coverage, message = "incomplete", "Fewer than 2 comparable projects have evidence for this design; showing what exists."
