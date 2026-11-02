@@ -102,8 +102,25 @@ and, in run 2 above, "says P155645 was rated Moderately Satisfactory, data says 
 unambiguous repair: a bare project id that can only mean one citable item of that project (its procurement row, its one
 passage, its one event) is mapped to that item before verification (D46, `normalize_citations`, no prompt change). The
 second has no safe code repair: the verifier is right to fail it, and the prompt already says to copy the rating word.
-Before/after on the backtest: run 4 first-draft pass 57% (17 of 30) with the old normalisation; run 6, same code
-otherwise, below once it completes.
+Before/after on the backtest: run 4 first-draft pass 57% (17 of 30) with the old normalisation; run 6 (Nov 2, 17:27 to
+18:29 UTC, `results_20261102T172726Z.json`, MLflow run `660dd06beeec4861a599416a8d63b3b7`, the first eval logged as a run)
+with D46 and nothing else changed in the agent:
+
+| set / system | n | errors | first-draft pass | retry rate | findings dropped | anticipation (0–2) | leakage | mean s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| backtest/full, run 4 | 30 | 0 | 57% (17) | 43% | 2% | 0.73 | 0 | 28.4 |
+| backtest/full, run 6 | 30 | 0 | 63% (19) | 37% | 2% | 0.63 | 0 | 39.0 |
+| backtest/baseline, run 4 | 30 | 0 | 86% (26) | n/a | 0% | 0.60 | 0 | 13.1 |
+| backtest/baseline, run 6 | 30 | 0 | 60% (18) | n/a | 0% | 0.60 | 0 | 18.8 |
+
+**Honest reading:** the net change is two cases, but 14 of the 30 cases flipped (8 up, 6 down), and the baseline, which
+D46 does not touch, fell from 26 to 18 passing first drafts on the same day with the same code. The day's model behaviour
+moved more than the repair did; the endpoint was also slower (39 s against 28 s per run). D46 removes one failure cause
+when it occurs; this run cannot show how often it occurs, and the anticipation score moved from 0.73 to 0.63 for the
+full agent with the baseline unchanged at 0.60, within the judge noise described above. The temporal check was clean
+again (0 citations after the as-of date, 0 forbidden terms, 5 of 5), the design set scored 95% on scope (19 of 20, 0
+errors) with first-draft pass 50% (run 4: 60%). The reported headline stays run 4; run 6 is the before/after for D46
+and says: do not expect a visible speed-up from it.
 
 ## Citation support (Nov 2, `eval/support_check.py`, judge `databricks-meta-llama-3-3-70b-instruct`)
 

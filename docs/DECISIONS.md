@@ -279,7 +279,9 @@ This file is the answer to "why did you do it this way?" Add to it as you build.
   prompt already covers); accept the retry (a minute of latency for the user and a worse first-draft number).
 - **Tradeoff:** a bare project id that meant "the project in general" now points at one item of it; the finding is
   then judged against that item by the same rules, so a wrong repair fails on content rather than on the id.
-  Measured before/after in `eval/RESULTS.md` (run 6).
+  **Measured (run 6, Nov 2):** backtest first-draft pass 19 of 30 against 17 in run 4, with 14 cases flipping either way and
+  the untouched baseline falling from 26 to 18 the same day; so the repair is kept for the cases it fixes, and no speed-up
+  is claimed from it (`eval/RESULTS.md`, "Latency by node and the retry").
 
 ## D47. Citation support: measured first, fixed in the prompt before anything is added to the live path (Nov 2, open)
 - **What was measured:** `eval/support_check.py` judges every run-4 backtest finding against the passages it cites with

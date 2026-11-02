@@ -512,6 +512,14 @@ common first-draft failure (a bare project id as a citation) when it is unambigu
 the first-draft pass rate. The elapsed clock the UI showed on the v17 run (1:25 with a retry: 27.4 + 42.6 s of
 synthesis) is consistent with the app's own numbers; the Step 7 run measures the UI-to-app difference.
 
+## Phase 06: eval run 6 (Nov 2, 17:27 to 18:29 UTC, after D46; the first eval logged as an MLflow run)
+62 minutes against 36 for run 4 (the endpoint was slower: 39.0 s per full run against 28.4, baseline 18.8 against 13.1).
+Backtest full: first-draft pass 19 of 30 (run 4: 17), 14 cases flipped (8 up, 6 down); baseline 18 of 30 (run 4: 26)
+with no code change on its path; anticipation full 0.63 (19 scored 1, 11 scored 0), baseline 0.60 (unchanged
+distribution); leakage 0, target leaked 0; temporal 5 of 5 clean; design scope 19 of 20, first-draft 50%, 0 errors.
+Written up in `eval/RESULTS.md` as the before/after for D46 with the conclusion that the repair cannot be credited
+with the two cases. MLflow run `660dd06beeec4861a599416a8d63b3b7` carries the summary metrics (first run with them).
+
 ## Review of the written deliverables (Nov 2; separate reader, as the interviewer)
 Numbers matched the results files. Fixed: the second-judge result was missing where 0.73 vs 0.60 was stated as a
 ranking (demo script, Q&A 12/13/15, proposal 2.3) and the proposal still said the judge's human agreement was

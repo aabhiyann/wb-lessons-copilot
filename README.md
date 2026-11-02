@@ -121,6 +121,9 @@ during the first pass, not scoping decisions):
   the as-of discipline, the predecessor history, the benchmark) is not what this judge measures.
 - **Temporal check:** 5 cases of a predecessor's history as of a date before a known later event: 0 citations after
   the as-of date, 0 forbidden later-event terms.
+- **Rerun of November 2 (run 6, after D46, the citation repair):** first-draft pass 63% (19 of 30) against 57%, but 14
+  cases flipped either way and the untouched baseline fell from 86% to 60% the same day, so the day's model variance is
+  larger than the change; anticipation 0.63 against the baseline's 0.60. The headline numbers above stay run 4's.
 - **Citation support** (Nov 2, one judge model, not yet calibrated by a person): does a cited passage say what the
   finding says? Full agent, questions left out: 50% of passage-cited findings fully supported, 65% at least partly;
   the plain-search baseline 63% and 71%. The weak group is the success-factor findings, which attribute outcomes to
