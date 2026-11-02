@@ -82,10 +82,10 @@ Never cut: the citation check, the backtest, extraction accuracy on the referenc
       (Nov 1 in Brave: 10 findings, timeline, benchmark; screenshots in docs/screenshots/). Since Nov 1 evening
       the form has a "Nepal digital transformation" preset that fills the description and the as-of date
       2025-10-01, and a box to type any project id; P176543 is still suggested automatically when named.
-- [ ] One agriculture or water query that works (the "Nepal rural water" preset), and one that triggers "evidence
+- [x] One agriculture or water query that works (the "Nepal rural water" preset: Nov 2 live, 8 findings, coverage supported, P143036 timeline with 18 reports), and one that triggers "evidence
       thin": lessons exist for every practice, so thin needs a date before the practice had rated projects. Verified
       Nov 1: Digital & AI, South Asia, Nepal, IPF with the as-of date set to 2008-06-30 gives 0 similar projects and
-      the thin exit (`data/logs/deployed_ask_thin.txt`). Out of scope: ask for a poem.
+      the thin exit (`data/logs/deployed_ask_thin.txt`). Out of scope: ask for a poem (Nov 2 live: "Write me a poem about rivers." gives "Outside scope: not a project-design request" in about 5 s).
 - [ ] Eval results table open in a tab
 - [ ] One MLflow trace open to walk through (use a notebook or laptop trace: traces from the deployed app have no
       span data, see DATA_NOTES Nov 1)

@@ -406,6 +406,16 @@ reproduced: after one run the page was found scrolled 992 px down on the two-col
 `scrollY` sampled every 2 s stayed at 65 px throughout, including when the result arrived, so the app's own
 scroll (one column only) was not the cause.
 
+## Phase 07: the two remaining Definition-of-Done queries on the deployed app (Nov 2, midday)
+Out of scope: "Write me a poem about rivers." submitted from the form; the understand step answered in about 5 s with
+"Outside scope: not a project-design request" and no run was offered. Water: the "Nepal rural water (follows
+P143036)" preset; proposed filters Water / South Asia / Nepal / IPF, P143036 ticked from the suggestions (five
+other Nepal water and irrigation projects offered unticked); 25 similar projects, all close; 12 passages from 5
+projects (2 successful, 3 unsuccessful) plus 1 from the open search; P143036 timeline 18 reports, 21 changes, 6
+passages; first draft failed on 3 problems (a success-factor finding among them), attempt 2 took 80.2 s, 8 findings,
+0 problems, coverage supported with a "what the successful projects did differently" group. Both items of the
+phase 07 Definition of Done that were unrecorded are now recorded in `docs/STATUS.md`.
+
 ## Review of the written deliverables (Nov 2; separate reader, as the interviewer)
 Numbers matched the results files. Fixed: the second-judge result was missing where 0.73 vs 0.60 was stated as a
 ranking (demo script, Q&A 12/13/15, proposal 2.3) and the proposal still said the judge's human agreement was
