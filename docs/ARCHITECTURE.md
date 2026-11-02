@@ -34,7 +34,7 @@ flowchart LR
 
 ## Naming (use these everywhere)
 - Catalog `workspace` (Free Edition default), schema `wb_lessons`. One schema, layer as a name prefix.
-- Tables: `bronze_projects`, `bronze_ratings`, `bronze_lessons`, `bronze_documents`, `silver_projects`,
+- Tables: `bronze_projects`, `bronze_ratings`, `bronze_lessons`, `bronze_documents`, `bronze_contracts`, `bronze_history_documents` (the last two added Oct 31, D33), `silver_projects`,
   `silver_ratings`, `silver_lessons`, `silver_documents`, `gold_project_profile`, `gold_knowledge_chunks`, `gold_filter_values`,
   plus the history tables `silver_isr_reports`, `silver_isr_observations`, `gold_change_events`,
   and the procurement tables `silver_contracts`, `gold_procurement_profile`, `gold_time_to_first_contract`.
@@ -42,6 +42,10 @@ flowchart LR
 - AI Search endpoint `wb-lessons`; index `workspace.wb_lessons.gold_knowledge_chunks_index`.
 - Column names: `project_id, global_practice, region, country_iso2, instrument, outcome, outcome_score, successful, evaluation_fy`.
 - MLflow experiment: `/Users/<you>/wb-lessons-experiment`. Workspace code folder: `/Workspace/Users/<you>/wb-lessons-copilot`.
+- Trace storage for the deployed app (D48, Nov 2): a second experiment `/Users/<you>/wb-lessons-app-traces` linked to the
+  Unity Catalog table prefix `workspace.wb_lessons.lessons_copilot_traces` (tables `..._otel_spans`, `..._otel_logs`,
+  `..._otel_metrics`, `..._otel_annotations`, `..._trace_metadata`, `..._trace_unified`). Notebook and laptop runs keep the
+  first experiment.
 
 ## Layers
 
@@ -69,7 +73,7 @@ the same code can later move into a scheduled Lakeflow Job.
 | silver | `silver_isr_observations` | One row per extracted rating: `project_id, doc_id, report_date, sequence_number, field, value_raw, value_norm, previous_value_in_report, source_page, method (ai_extract / llm / reference), confidence, valid` |
 | silver | `silver_contracts` | Contract awards (DS00005), typed: `project_id, wb_contract_number, procurement_category, procurement_method, review_type, contract_signing_date, amount_usd, supplier, supplier_country_code, region, global_practice` |
 | gold | `gold_procurement_profile` | Per project: contract count and value by category and method, share under prior review, first and last signing dates |
-| gold | `gold_time_to_first_contract` | Per project approved on or after 2019-07-01: `days` and `event_type` (1 = first contract signed; 2 = closed or cancelled with no contract, a competing event; 0 = still active with no contract, censored), plus Global Practice, region, instrument, commitment size |
+| gold | `gold_time_to_first_contract` | Per project approved on or after 2019-07-01: `days` and `event_type` (1 = first contract signed; 2 = closed or cancelled with no contract, a competing event; 0 = still active with no contract, censored), plus Global Practice, region, instrument, commitment size. `global_practice` is the IEG one when the project is rated, else the one implied by the dominant major sector, and `global_practice_source` (`ratings` / `dominant_sector`) says which (D41, Oct 31) |
 | gold | `gold_change_events` | Deterministic changes between consecutive reports per project and field: `project_id, field, previous_value, current_value, previous_doc_id, current_doc_id, previous_date, current_date, change_type (up / down / appeared / disappeared)` |
 
 **`evaluation_fy` on chunks:** lesson chunks use the lesson row's own evaluation FY; document chunks use
@@ -224,6 +228,10 @@ and a long enough context window. Recorded in DECISIONS D12.
 
 ### 7. Observability and evaluation (MLflow 3)
 - Every node is traced; `search_evidence` is a RETRIEVER span. Traces are tagged with model and prompt versions.
+- Where traces live (D48): notebook and laptop runs log to `wb-lessons-experiment` (workspace storage). The deployed app
+  cannot reach the workspace storage host its exporter uploads spans to, so its traces go to the second experiment
+  `wb-lessons-app-traces`, backed by the Unity Catalog `lessons_copilot_traces_*` tables, once the app's service
+  principal has CAN_EDIT on it; reading spans from those tables needs `MLFLOW_TRACING_SQL_WAREHOUSE_ID`.
 - Evaluation (`mlflow.genai.evaluate`, notebook `06_eval`):
   - Deterministic: **first-draft** citation pass rate and the share of findings dropped by verify (the
     final answer always passes, because verify removes failing claims, so the final pass rate proves nothing).

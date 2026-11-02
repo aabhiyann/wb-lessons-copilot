@@ -29,6 +29,9 @@ This file is the answer to "why did you do it this way?" Add to it as you build.
 - **Why:** the workflow has a known order, so fixed nodes are predictable and testable. The model on Free Edition may be a smaller open model. Loops exist only where they help: relax filters at most once if there are fewer than 5 close matches; synthesize at most twice (one retry) if verification fails.
 - **Alternative:** free ReAct tool loop. More flexible, harder to test, more failure modes with smaller models.
 - **Say it as:** "Graph for the parts I know, loop only where flexibility pays."
+- **Note (Nov 2, 2026):** the reason for the fixed graph is that the steps are known, testable and bounded: each node
+  has a contract and a unit test, both loops have a fixed cap, and the latency and the failure modes are predictable
+  (`eval/RESULTS.md`, latency by node). It is not model size; a larger model would get the same graph.
 
 ## D6. Structured filtering before retrieval (SQL first, then search)
 - **Why:** "similar project" is best defined by structure: same Global Practice, region, instrument, closed and rated. Filtering first keeps the context small and relevant, and lets the agent report base rates.
@@ -139,7 +142,7 @@ This file is the answer to "why did you do it this way?" Add to it as you build.
 - **Batch the WDS lookups:** `proid` takes 40 project IDs joined with `^` in one call, so listing documents for 620 projects costs 16 calls instead of 620. Each document is filed under the project IDs it is tagged with.
 - **Saved files are their own cache:** API JSON is cached in `data/cache/` keyed by URL, but document text and PDFs go straight to `data/raw/` and are skipped if the file exists. Storing 180 MB of text twice bought nothing.
 - **Duplicate ISRs:** WDS held the Samoa ISR of 2025-02-20 twice (ids 34458272 and 34458273: identical text, PDFs of the same size and page count that differ only in bytes, probably metadata). `download_history.py` keeps the first id per (document type, date, sequence number) and logs the skip.
-- **Projects API duplicates:** paging a live index at rows=500 returned 160 project IDs twice across page boundaries (22,729 reported, 22,569 unique). The first copy is kept and the count is in the manifest.
+- **Projects API duplicates:** paging a live index at rows=500 returned 160 project IDs twice across page boundaries (22,729 reported, 22,569 unique). The first copy is kept and the count is in the manifest. *Nov 2:* a sorted listing showed the same paging also skipped 160 other ids, 60 of them IEG-rated: a known ingestion defect, not a harmless duplicate drop (`docs/DATA_NOTES.md`, Brief 2 step 4). Fix for the next download: reconcile the id set against a sorted listing and re-fetch the missing ids before loading bronze; no rebuild before Thursday.
 - **Restructuring papers** are filed under docty `Project Paper` with "Restructuring" in the title; the history script keeps only those Project Papers.
 - **Lessons file normalization** only renames columns to snake_case and writes fiscal years as integers; no cell content changes (`scripts/inspect_lessons.py`).
 
@@ -306,7 +309,9 @@ This file is the answer to "why did you do it this way?" Add to it as you build.
   anticipation 0.60, 0.67 to 0.52, 0.70; 3 of 30 cases lost to generator errors in one v1.2 repeat and first-draft pass
   16 of 30 in the other (v1.1: 20, 22). **Not shipped; v1.1 stays live; the file stays in the repo as the measured
   candidate.** The hand check (0 of 10 scored at the time of writing) can still change the reading of the judge, not of
-  the comparison: the comparison's own noise is visible in the two v1.1 repeats.
+  the comparison: the comparison's own noise is visible in the two v1.1 repeats. Whether v1.2's two empty responses
+  were `finish_reason` "length" is unknown: the wrapper does not record the finish reason and a failed call keeps no
+  token count; plausible for a reasoning model at `max_tokens` 3000, unproven (`eval/GROUNDING.md`).
 - **Failure analysis (Nov 2, later; `eval/support_failures.py`, no new model calls):** questions and success factors
   out, 57% supported (full) against 77% (baseline); findings citing two or more projects 26% against 57% for one; 34 of
   the full agent's 104 failures quote a rating or row the judge never saw. The AI assistant's taxonomy of the 104 (not a

@@ -36,10 +36,13 @@ later leaks in."
    - "Synthesize, then verify. A misquoted rating or an invented citation sends the draft back once."
    - If the step list says "N of M findings cited evidence that did not match the data; rewriting with those problems
      listed", point at the problems under it: "This is the loop. The verifier is code, not a model: it found these,
-     the model gets them back, and the second draft is checked the same way. Nothing unverified reaches the page."
+     the model gets them back, and the second draft is checked the same way. Nothing with a bad citation id, a date
+     after the as-of, a misquoted rating word or a number not in the data reaches the page. What it does not check is
+     whether the passage supports the prose: by one judge model about half of the findings are fully supported, and my
+     hand check of that judge is pending."
      The clock beside "Steps" shows the cost of the loop; the How-made panel lists it attempt by attempt afterwards.
 4. The result opens on the **Summary** (10 s). Read its first line as it stands: the counts of comparable projects,
-   how many have passages on each side, how many findings passed verification citing how many sources, the coverage,
+   how many have passages on each side, how many findings passed the citation checks citing how many sources, the coverage,
    and the predecessor's reports and rating changes. "Every number in that paragraph is a count from this run; nothing
    in it is generated." Under it, the lead finding of each group with its chips.
 5. **Successful beside unsuccessful** (10 s), directly under the summary: "The raw material of the contrast: the
@@ -73,8 +76,8 @@ later leaks in."
 11. Switch to `eval/RESULTS.md`.
    "Thirty IEG-evaluated projects, each run as of the year before its evaluation with the target excluded at the
    source; no citation after the as-of date in any run. A model judge scores how far the findings anticipate IEG's own
-   lessons: 0.73 for the agent, 0.60 for plain search. A second judge model scores both at 0.77. So the level is
-   real; the ranking is not, and the file says so."
+   lessons: 0.73 for the agent in run 4 and 0.63 in run 6, 0.60 for plain search in both. A second judge model
+   scores both at 0.77. So the level is real; the ranking is not, and the file says so."
    "The predecessor timeline rests on a 13-report reference set read from the PDF pages, which I have not yet
    confirmed myself. I report agreement, not accuracy."
 

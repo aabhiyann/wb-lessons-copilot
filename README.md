@@ -42,7 +42,9 @@ learn, and what went wrong with the project this one replaces, as of the design 
 6. **Synthesize and verify.** Findings are typed (recurring lesson, success factor, predecessor history, procurement,
    risk, design question) and labelled by basis: observed, documented or interpretation. A deterministic verifier
    checks every citation id, every rating word, every quoted number and date against the data; one retry, then
-   unverified findings are dropped and the answer says so.
+   findings that still fail those checks are dropped and the answer says so. It does not check that a cited passage
+   supports the prose: by one judge model about half of the passage-cited findings are fully supported, a measured
+   limitation pending a hand check (`eval/RESULTS.md`, "Citation support").
 7. **Show the work.** Step stream, citation drawer with the passage and the document link, and a "How this answer
    was made" panel with filters, counts, verification and the trace id.
 
@@ -111,13 +113,15 @@ during the first pass, not scoping decisions):
 
 - **Backtest:** 30 IEG-evaluated projects, run as of the fiscal year before their evaluation with the target project
   excluded at the source; an LLM judge scores how far the findings anticipate the lessons IEG actually wrote (0 to 2).
-  Per case: tie in 20, full agent higher in 7, baseline higher in 3. The first eval on October 31 had the baseline
+  Full agent 0.73 in run 4 (the table above) and 0.63 in run 6 (Nov 2, after the citation repair); baseline 0.60 in
+  both; the second judge scores a tie. Per case in run 4: tie in 20, full agent higher in 7, baseline higher in 3. The first eval on October 31 had the baseline
   ahead (0.70 to 0.63); what changed is in decision D43, and both runs are kept because a 0.1 move on 30 cases
   judged by a model is suggestive, not proof.
 - **A second judge disagrees with the ranking.** The same 60 sets of findings re-judged by `llama-3-3-70b` score
   the full agent and the baseline at 0.77 each (24 ties, 3 each way), with 77% exact agreement and a weighted kappa
   of 0.47 against the first judge. Read the anticipation number as "both systems anticipate about three quarters of
-  a point out of two", not as a ranking, until the hand check is scored. What the agent adds (verified citations,
+  a point out of two", not as a ranking, until the hand check is scored. What the agent adds (citations checked for
+  existence, date, rating words and numbers,
   the as-of discipline, the predecessor history, the benchmark) is not what this judge measures.
 - **Temporal check:** 5 cases of a predecessor's history as of a date before a known later event: 0 citations after
   the as-of date, 0 forbidden later-event terms.

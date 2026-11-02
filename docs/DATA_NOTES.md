@@ -559,8 +559,12 @@ Africa; none is Digital or Water in South Asia, so neither demo query loses a co
 contract awards; none carries a Digital or Water practice label in the contracts file, and the two whose sector
 lists mention digital (P506407 Lebanon, P512635 Jordan) are 2026 approvals outside South Asia; the one South Asian
 one with contracts (P154477, Bhutan hydromet, 2016) predates the FY2020 benchmark window. So the benchmark cohorts
-for the demo queries are unaffected. Tables are not rebuilt before Thursday; the fix for a rebuild is to page v3
-sorted by id. `eval/results/project_listing_check.json` holds the id lists.
+for the demo queries are unaffected. That is the demo's luck, not a property of the data: this is a known ingestion
+defect, and for queries in the practices and regions where the 60 rated projects fall, the comparables, the base rate
+and the contrast can differ from what a complete download would give. Fix (proposal, Module 1.1): after every
+download, reconcile the id set against a sorted listing (`srt=id&order=asc`) and re-fetch the missing ids before
+loading bronze; for a rebuild, page v3 sorted by id. Tables are not rebuilt before Thursday.
+`eval/results/project_listing_check.json` holds the id lists.
 
 ## Brief 2, step 3: grounding of causal claims, measured and not shipped (Nov 2, evening)
 

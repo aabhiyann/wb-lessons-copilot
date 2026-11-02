@@ -63,13 +63,13 @@ describe('ExecutiveSummary', () => {
     const onCite = vi.fn()
     render(<ExecutiveSummary output={OUTPUT} onCite={onCite} />)
     expect(screen.getByText(/3 comparable completed projects were found: 1 rated Moderately Satisfactory or better, 1 below, 1 not yet rated/)).toBeInTheDocument()
-    expect(screen.getByText(/3 findings passed verification, citing 2 distinct sources, after 1 was dropped/)).toBeInTheDocument()
+    expect(screen.getByText(/3 findings passed the citation checks \(ids, dates, rating words, numbers\), citing 2 distinct sources, after 1 was dropped/)).toBeInTheDocument()
     expect(screen.getByText(/has 2 status reports and 1 rating change up to 2025-10-01/)).toBeInTheDocument()
     expect(screen.getByLabelText('Key findings').querySelectorAll('li')).toHaveLength(2)
   })
 
   it('puts the summary sentence into the PAD notes', () => {
-    expect(findingsToMarkdown(OUTPUT)).toContain('Summary: 3 comparable completed projects (1 rated Moderately Satisfactory or better, 1 below); passages from 2 of them (1 successful, 1 unsuccessful); 3 verified findings citing 2 distinct sources; predecessor P176543: 2 reports, 1 rating changes.')
+    expect(findingsToMarkdown(OUTPUT)).toContain('Summary: 3 comparable completed projects (1 rated Moderately Satisfactory or better, 1 below); passages from 2 of them (1 successful, 1 unsuccessful); 3 findings that passed the citation checks, citing 2 distinct sources; predecessor P176543: 2 reports, 1 rating changes.')
   })
 })
 

@@ -65,7 +65,7 @@ export function ExecutiveSummary({ output, onCite }: Props) {
         {c.comparables} comparable completed {c.comparables === 1 ? 'project was' : 'projects were'} found: {c.ratedWell} rated Moderately Satisfactory or
         better, {c.ratedBelow} below{c.unknown ? `, ${c.unknown} not yet rated at the as-of date` : ''}. Passages were retrieved from {c.withPassages.total} of
         them, {c.withPassages.successful} successful and {c.withPassages.unsuccessful} unsuccessful{c.openPassages ? `, plus ${c.openPassages} from an open search across all completed projects` : ''}.{' '}
-        {c.findings} {c.findings === 1 ? 'finding' : 'findings'} passed verification, citing {c.sources} distinct {c.sources === 1 ? 'source' : 'sources'}
+        {c.findings} {c.findings === 1 ? 'finding' : 'findings'} passed the citation checks (ids, dates, rating words, numbers), citing {c.sources} distinct {c.sources === 1 ? 'source' : 'sources'}
         {c.dropped ? `, after ${c.dropped} ${c.dropped === 1 ? 'was' : 'were'} dropped` : ''}; coverage is <strong>{output.coverage}</strong>
         {output.thin_evidence ? ' (evidence thin)' : ''}.
         {c.predecessor ? (

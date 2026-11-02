@@ -64,9 +64,9 @@ export function statusText(status: string, e?: StepEvent): string {
     case 'thin':
       return 'evidence thin: fewer than 2 projects with passages'
     case 'retry':
-      return cited ? `${cited}; rewriting with those problems listed` : 'verification failed: retrying synthesis once'
+      return cited ? `${cited}; rewriting with those problems listed` : 'citation checks failed: retrying synthesis once'
     case 'failed':
-      return cited ? `${cited} on the second attempt too; unverified findings dropped` : 'verification failed again: unverified findings dropped'
+      return cited ? `${cited} on the second attempt too; findings that still fail the checks dropped` : 'citation checks failed again: findings that still fail them dropped'
     case 'passed':
       return total !== null && e?.attempt_note ? String(e.attempt_note) : 'passed'
     case 'skipped':

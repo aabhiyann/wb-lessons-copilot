@@ -47,7 +47,13 @@ check) is still pending, so this is measured, not deployed.
   0.70. The 0.52 is 8 points below v1.1's low repeat; on the 27 common cases it is 14 of 27 against 15 and 17. llama
   does not move (0.73, 0.73 against 0.74, 0.80).
 - **Reliability got worse.** v1.2's first repeat lost 3 of 30 cases to generator errors (two empty responses, one
-  invalid finding type, each after the retry); v1.1 lost none in 60 calls. v1.2's second repeat passed verification on
+  invalid finding type, each after the retry); v1.1 lost none in 60 calls. Whether the two empty responses were
+  length cut-offs (`finish_reason` "length") cannot be determined after the fact: the LLM wrapper keeps the message
+  content and the token usage, not the finish reason, and a failed call records neither; the log for the two cases
+  shows only that each took 25 to 41 s for two calls against 12 to 20 s for one normal call. With a reasoning model
+  and `max_tokens` 3000, reasoning that consumed the budget would present exactly as an empty content string, so a
+  cut-off is plausible and unproven. Recording `finish_reason` on every call is a one-line change in `src/agent/llm.py`
+  that waits for the code freeze to lift. v1.2's second repeat passed verification on
   the first draft 16 of 30 times against 20 and 22 for v1.1 (its first repeat: 20 of 27).
 - **The rule did what it was written to do.** Findings with causal wording that are not labelled interpretation
   fell from 17 and 17 (v1.1) to 8 and 11 (v1.2), and the causal-wording share from 8% to 4 to 6%, while the

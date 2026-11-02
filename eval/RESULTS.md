@@ -1,7 +1,7 @@
 # Evaluation results
 
 Run `2026-11-01T21:29:26.392532+00:00` on serverless (`notebooks/06_eval.py`); model `databricks-gpt-oss-120b`; judge `databricks-gpt-oss-120b`.
-Results file: `/Volumes/workspace/wb_lessons/raw/eval/results_20261101T212926Z.json`. MLflow experiment: `/Users/<your-email>/wb-lessons-experiment` (id 2934270219236835). No MLflow run was logged by runs 1 to 5: the eval logged one trace per case and the trace ids are in the results file (the experiment's only run, `7a94daf811ff43dd83786e269fcb4fc2` of Oct 30, is a phase 05 live run, not an eval). Since Nov 2 the notebook logs one run per eval with the summary metrics, so the next run will be listed here.
+Results file: `/Volumes/workspace/wb_lessons/raw/eval/results_20261101T212926Z.json`. MLflow experiment: `/Users/<your-email>/wb-lessons-experiment` (id 2934270219236835). No MLflow run was logged by runs 1 to 5: the eval logged one trace per case and the trace ids are in the results file (the experiment's only run, `7a94daf811ff43dd83786e269fcb4fc2` of Oct 30, is a phase 05 live run, not an eval). Since Nov 2 the notebook logs one run per eval with the summary metrics: run 6 (Nov 2, 17:27 UTC, `results_20261102T172726Z.json`) is MLflow run `660dd06beeec4861a599416a8d63b3b7` in that experiment.
 
 ## Full agent vs baseline
 
@@ -254,7 +254,7 @@ v1.1 stays live** (Abhiyan's rule: support up in both repeats, anticipation with
 | score distribution, full | 0: 8, 1: 22, 2: 0 | 0: 7, 1: 23, 2: 0 |
 | score distribution, baseline | 0: 13, 1: 16, 2: 1 | 0: 7, 1: 23, 2: 0 |
 
-Agreement between the two judges over the 60 judgements: exact 77%, within one point 100%, linearly weighted Cohen's kappa 0.47 (moderate). What this says: the second judge sees no difference between the full agent and the plain-search baseline on lesson anticipation (24 ties, 3 each way), and scores the baseline higher than the first judge did. The 0.73 against 0.60 of the headline table is therefore one judge's view; the second judge's view is a tie. The anticipation metric should be read as "both systems anticipate about three quarters of a point on a 0 to 2 scale", not as a ranking, until a human scores the hand check. What the full agent adds is still not measured by this judge: verified citations, the as-of discipline, the predecessor history and the benchmark, none of which the baseline has.
+Agreement between the two judges over the 60 judgements: exact 77%, within one point 100%, linearly weighted Cohen's kappa 0.47 (moderate). What this says: the second judge sees no difference between the full agent and the plain-search baseline on lesson anticipation (24 ties, 3 each way), and scores the baseline higher than the first judge did. The 0.73 against 0.60 of the headline table is therefore one judge's view; the second judge's view is a tie. The anticipation metric should be read as "both systems anticipate about three quarters of a point on a 0 to 2 scale", not as a ranking, until a human scores the hand check. What the full agent adds is still not measured by this judge: citations checked for existence, date, rating words and numbers, the as-of discipline, the predecessor history and the benchmark, none of which the baseline has.
 
 **Judge vs human:** _pending. Abhiyan scores `eval/hand_check.csv` (10 backtest cases, written from run 2; the case ids and target lessons are unchanged in run 4); agreement with each judge is then computed and reported here._
 
@@ -285,7 +285,13 @@ Labels, from reading target lessons against findings: bt_P155235 **altitude mism
 - The headline design/full row of run 4 has 15 first-draft values, not 20: dq10 and dq12 failed on a rate limit and the three out-of-scope queries have no draft. Two more rows ended with 0 findings: dq20 (first draft failed, nothing survived) and dq04, which the verifier of that build counted as a pass with 0 findings because the model call itself had failed; that reporting bug was fixed after the run (DATA_NOTES, Nov 1). The clean design rerun (run 5) is the row to quote for scope and filters.
 - Document text covers three Global Practices evaluated FY2015+; evidence outside that is lessons-only by construction.
 - The projects download (v2 API, Oct 31) is missing 160 of the 22,729 ids the API lists, the ids skipped when a live
-  index was paged in default order (Nov 2 check, sorted listing, `scripts/list_project_ids.py`); 60 of them are
-  IEG-rated and would be comparables for some queries, none for the two demo queries; the v3 API lists 5,496 more,
-  mostly pipeline and 2026 approvals, including the demo's own P511767, which is by design outside a design-stage run.
+  index was paged in default order (Nov 2 check, sorted listing, `scripts/list_project_ids.py`). This is a known
+  ingestion defect, not a harmless duplicate drop: 60 of the missing projects are IEG-rated and absent from the
+  comparables pool, so queries in the practices and regions they fall in (Energy and Macroeconomics in East Asia and
+  Africa most of all) can get a different similar-projects set and base rate than a complete download would give.
+  Neither demo query is affected (none is Digital or Water in South Asia; none with contracts is in a demo benchmark
+  cohort). The fix, after every download, is to reconcile the id set against a sorted listing and re-fetch the missing
+  ids before loading bronze; the tables are not rebuilt before Thursday. The v3 API lists 5,496 more projects, mostly
+  pipeline and 2026 approvals, including the demo's own P511767, which the v2 API omits; the as-of date and the
+  evaluated-only rule would exclude it from a design-stage run anyway.
 - Procurement benchmarks use contracts signed since FY2020 only (left truncation handled by the approval cutoff, not by data).
