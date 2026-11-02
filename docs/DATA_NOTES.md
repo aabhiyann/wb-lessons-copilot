@@ -534,6 +534,19 @@ themes on the live result, a live run of the demo query (result in 1:04 app time
 passed, 8 findings), after captures `after_01` to `after_06`. Not done from the review: the 25-row table and the
 duplicate chip labels.
 
+## Brief 2, step 1: Unity Catalog trace storage (Nov 2, 14:12 to 14:45)
+`mlflow.tracing.set_experiment_trace_location(UCSchemaLocation(...))` returned "Creation of UC schema trace locations is
+disabled. Please use UC table prefix locations instead." The 3.17 path is `mlflow.set_experiment(name,
+trace_location=UnityCatalog(catalog, schema, table_prefix))` with `MLFLOW_TRACING_SQL_WAREHOUSE_ID` set; on the
+existing experiment it created the six `lessons_copilot_traces_*` tables, then refused the link: "Experiment
+2934270219236835 already contains traces. A UC Trace Destination can only be linked to an Experiment that does not
+already contain any traces." A new experiment (id 1974738480414312) linked cleanly. One `understand_only` call from the
+laptop against it: `SELECT count(*) FROM lessons_copilot_traces_otel_spans` gives 1 row, 1 trace (the call's single
+`llm_json` span); `mlflow.get_trace` on the laptop returned the trace with 0 spans both with and without the warehouse
+id set, so the read path through the client is not confirmed, the table is. The grant for the app's service principal
+was refused by the auto-mode classifier (D48). Step 2: the timeline chips carry their part number ("nco 2024-11-22
+context #0" and "#1" instead of two identical labels); UI frozen after this unless a dry run shows a usability problem.
+
 ## Review of the written deliverables (Nov 2; separate reader, as the interviewer)
 Numbers matched the results files. Fixed: the second-judge result was missing where 0.73 vs 0.60 was stated as a
 ranking (demo script, Q&A 12/13/15, proposal 2.3) and the proposal still said the judge's human agreement was

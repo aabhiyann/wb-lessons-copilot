@@ -27,3 +27,16 @@ databricks experiments update-permissions "$EXPERIMENT_ID" \
 echo "4/4 check: /api/filters through the deployed app (expect JSON, not a 502)"
 curl -s -H "Authorization: Bearer $(databricks auth token | jq -r .access_token)" "$APP_URL/api/filters" | head -c 300
 echo
+
+# ---- Nov 2: traces with spans from the deployed app (Abhiyan said yes to Unity Catalog trace storage) ----
+# The original experiment already holds traces and cannot be linked to a UC location (the API refuses). A second
+# experiment, /Users/<your-email>/wb-lessons-app-traces (id 1974738480414312), is linked to the
+# tables workspace.wb_lessons.lessons_copilot_traces_* (created Nov 2; a laptop call's span landed there).
+# The app's service principal needs CAN_EDIT on it, which this script cannot grant from the coding assistant:
+TRACE_EXPERIMENT_ID="1974738480414312"
+echo "5/5 CAN_EDIT on the UC-backed trace experiment $TRACE_EXPERIMENT_ID"
+databricks experiments update-permissions "$TRACE_EXPERIMENT_ID" \
+  --json "{\"access_control_list\":[{\"service_principal_name\":\"$SP\",\"permission_level\":\"CAN_EDIT\"}]}" >/dev/null
+echo "   then: set WB_MLFLOW_EXPERIMENT in app.yaml to /Users/<your-email>/wb-lessons-app-traces,"
+echo "   redeploy (scripts/demo_morning.sh), run one query, and check the trace has spans:"
+echo "   MLFLOW_TRACING_SQL_WAREHOUSE_ID=d6ec87fe0ec1a87c .venv/bin/python -c \"import mlflow; mlflow.set_tracking_uri('databricks'); t=mlflow.get_trace('<trace id from the How-made panel>'); print(len(t.data.spans))\""

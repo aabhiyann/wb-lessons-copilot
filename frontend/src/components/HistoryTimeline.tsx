@@ -125,7 +125,7 @@ export function HistoryTimeline({ history, onCiteEvent, onCiteEvidence }: Props)
               <div className={styles.chips}>
                 {h.evidence.map((c) => (
                   <button key={c.chunk_id} type="button" className={styles.chip} onClick={() => onCiteEvidence(c.chunk_id)} aria-label={`Show passage ${c.chunk_id}`}>
-                    {c.source_type} {c.doc_date ?? ''} {c.section?.replaceAll('_', ' ')}
+                    {c.source_type} {c.doc_date ?? ''} {c.section?.replaceAll('_', ' ')} #{c.chunk_id.split(':')[2] ?? '0'}
                   </button>
                 ))}
               </div>

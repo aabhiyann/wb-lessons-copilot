@@ -296,3 +296,22 @@ This file is the answer to "why did you do it this way?" Add to it as you build.
   the eval and this measurement; (3) only then a live support check (one more model call per run, about 10 s).
 - **Alternatives:** add the judge to the verify loop now (latency and cost, on an uncalibrated judge); drop
   success-factor findings (loses the contrast, D7).
+
+## D48. Unity Catalog trace storage: set up, one grant short of working from the app (Nov 2, 1-hour box)
+- **What was done:** the workspace refuses schema-level trace locations ("use UC table prefix locations"), and refuses to
+  link a location to an experiment that already holds traces. So a second experiment,
+  `/Users/<your-email>/wb-lessons-app-traces` (id 1974738480414312), was created linked to the table
+  prefix `workspace.wb_lessons.lessons_copilot_traces` (six tables: otel_spans, otel_logs, otel_metrics,
+  otel_annotations, trace_metadata, trace_unified). A laptop call against it put its span in `..._otel_spans`
+  (1 row, 1 trace), which is the mechanism the app needs: spans go through the tracking server, not the cloud
+  storage upload that fails from inside the app.
+- **What is not done:** the app's service principal needs CAN_EDIT on the new experiment; the coding assistant's classifier
+  refuses every permission grant, so the command sits in `scripts/grant_app_sp.sh` (step 5) with the two follow-ups
+  (point `WB_MLFLOW_EXPERIMENT` in `app.yaml` at the new experiment, redeploy, check one trace). The success criterion
+  of the box, a deployed-app trace with spans, is therefore not met; the app is unchanged and still logs to the
+  original experiment.
+- **Reverted or kept:** the app config is untouched (nothing to revert there). The new experiment and the six empty
+  tables are kept because the grant is the only step left; dropping them would only recreate this work after it.
+  Abhiyan can drop them with `DROP TABLE workspace.wb_lessons.lessons_copilot_traces_*` if he prefers a clean schema.
+- **The UI never links to an empty trace:** the How-made panel links to the experiment's traces page, not to a
+  trace, and now says that app traces are recorded without span detail. The demo script keeps the notebook trace.

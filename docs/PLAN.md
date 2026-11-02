@@ -68,6 +68,8 @@ Never cut: the citation check, the backtest, extraction accuracy on the referenc
   traces are not stored yet; re-running the script does only that step plus the check.
   Check after granting (no browser sign-in needed):
   `curl -H "Authorization: Bearer $(databricks auth token --profile wb | jq -r .access_token)" https://wb-lessons-copilot-<org-id>.aws.databricksapps.com/api/filters | head -c 300`
+  **Nov 2, traces with spans from the app (D48):** step 5 of the same script grants CAN_EDIT on the UC-backed experiment
+  `wb-lessons-app-traces`; then point `WB_MLFLOW_EXPERIMENT` in `app.yaml` at it and redeploy. Until then the demo shows a notebook trace.
 - If only compute stopped (no code change): `databricks apps start wb-lessons-copilot --profile wb`.
 - Logs: `databricks apps logs wb-lessons-copilot --profile wb`. The whole repo is the app source
   (`app.yaml` + `requirements.txt` at the root), so `src/agent` imports work without a separate copy.

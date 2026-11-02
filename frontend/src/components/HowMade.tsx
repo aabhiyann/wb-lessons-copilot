@@ -87,6 +87,7 @@ export function HowMade({ output }: Props) {
               <a href={experimentUrl} target="_blank" rel="noreferrer">
                 open the experiment's traces
               </a>
+              <span className={styles.traceNote}> (traces from this app are recorded without span detail; the demo opens a notebook trace)</span>
             </>
           ) : null}
         </dd>
