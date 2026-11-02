@@ -287,6 +287,17 @@ if "temporal" in REPORT["sets"]:
 REPORT["summary"] = summary
 print(json.dumps(summary, indent=1, default=str))
 
+# One MLflow run per eval run, so the experiment lists the run beside its traces (phase 06 Definition of Done:
+# "MLflow run IDs are listed"; runs 1 to 5 logged traces only, which is why RESULTS.md names trace ids instead).
+with mlflow.start_run(run_name=f"eval {RUN_AT.strftime('%Y-%m-%dT%H:%M')}Z {WHICH}") as eval_run:
+    mlflow.log_params({"model": box.llm.model, "judge": JUDGE_MODEL, "set": WHICH, "limit": LIMIT,
+                       "prompt.understand": load_prompt("understand")[0], "prompt.synthesize": load_prompt("synthesize")[0]})
+    for key, values in summary.items():
+        for metric, value in values.items():
+            if isinstance(value, (int, float)) and not isinstance(value, bool):
+                mlflow.log_metric(f"{key}/{metric}".replace(" ", "_"), float(value))
+    REPORT["mlflow_runs"]["summary"] = eval_run.info.run_id
+
 os.makedirs(f"{VOLUME}/eval", exist_ok=True)
 out_path = f"{VOLUME}/eval/results_{RUN_AT.strftime('%Y%m%dT%H%M%SZ')}.json"
 with open(out_path, "w", encoding="utf-8") as handle:

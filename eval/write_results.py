@@ -28,7 +28,9 @@ def render(report: dict) -> str:
     sets = report.get("sets", {})
     lines = ["# Evaluation results", "",
              f"Run `{report['run_at']}` on serverless (`notebooks/06_eval.py`); model `{report['model']}`; judge `databricks-gpt-oss-120b`.",
-             f"Results file: `{report.get('results_path')}`. MLflow experiment: `/Users/<your-email>/wb-lessons-experiment` (trace ids per case are in the results file).", "",
+             f"Results file: `{report.get('results_path')}`. MLflow experiment: `/Users/<your-email>/wb-lessons-experiment`"
+             + (f"; MLflow run id `{report['mlflow_runs']['summary']}`" if report.get("mlflow_runs", {}).get("summary") else "; no MLflow run was logged by this eval version, only traces")
+             + " (trace ids per case are in the results file).", "",
              "## Full agent vs baseline", "",
              "Baseline (ablation): plain hybrid search over all chunks with the description as the query, same leakage parameters,",
              "no SQL similarity, no outcome balance, no history, no verify, same synthesize prompt.", "",

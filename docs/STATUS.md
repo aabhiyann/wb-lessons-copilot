@@ -36,7 +36,7 @@ prompt asked; "not done" means nothing yet. Evidence names the file or the live 
 | 05 | Vague and out-of-scope examples show the stop conditions | done | DATA_NOTES phase 05 table: vague 1.5 s, out_of_scope 1.3 s, both `unavailable` |
 | 05 | Decisions: thresholds, k values, prompts | done | D39, D43, D44 |
 | 06 Eval | RESULTS has the table, judge/human agreement, 3 examples with traces, error analysis, limitations | partly | all present except judge vs human, marked pending (hand check unscored); second judge measured instead |
-| 06 | Every number from a run in this phase; MLflow run IDs listed | partly | run timestamps, results files and per-case trace ids are listed; MLflow run ids are not |
+| 06 | Every number from a run in this phase; MLflow run IDs listed | partly | run timestamps, results files and per-case trace ids are listed; runs 1 to 5 logged no MLflow run (checked Nov 2: the experiment holds one unrelated Oct 30 run), so RESULTS.md says so; the notebook now logs one run per eval for the next run |
 | 06 | Where the baseline wins the table shows it and says why | done | run 4 first-draft pass 86% vs 57% explained; second judge's tie reported as such |
 | 07 App | Deployed app works for the two demo queries, thin evidence, out of scope | done | Nepal digital: many runs, latest Nov 2 (8 findings); Nepal water preset: Nov 2 live run, Water / South Asia / Nepal / IPF with P143036 ticked, 25 similar, 12 passages from 5 projects (2 successful, 3 unsuccessful), 18 reports in the timeline, 8 findings after one retry, coverage supported; thin: `data/logs/deployed_ask_thin.txt`; out of scope: "Write me a poem" gave "Outside scope" live on Nov 2 |
 | 07 | Tests pass | done | 167 Python + 19 frontend |

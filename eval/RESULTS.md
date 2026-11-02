@@ -1,7 +1,7 @@
 # Evaluation results
 
 Run `2026-11-01T21:29:26.392532+00:00` on serverless (`notebooks/06_eval.py`); model `databricks-gpt-oss-120b`; judge `databricks-gpt-oss-120b`.
-Results file: `/Volumes/workspace/wb_lessons/raw/eval/results_20261101T212926Z.json`. MLflow experiment: `/Users/<your-email>/wb-lessons-experiment` (trace ids per case are in the results file).
+Results file: `/Volumes/workspace/wb_lessons/raw/eval/results_20261101T212926Z.json`. MLflow experiment: `/Users/<your-email>/wb-lessons-experiment` (id 2934270219236835). No MLflow run was logged by runs 1 to 5: the eval logged one trace per case and the trace ids are in the results file (the experiment's only run, `7a94daf811ff43dd83786e269fcb4fc2` of Oct 30, is a phase 05 live run, not an eval). Since Nov 2 the notebook logs one run per eval with the summary metrics, so the next run will be listed here.
 
 ## Full agent vs baseline
 
