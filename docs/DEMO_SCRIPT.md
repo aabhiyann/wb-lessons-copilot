@@ -38,37 +38,39 @@ later leaks in."
      listed", point at the problems under it: "This is the loop. The verifier is code, not a model: it found these,
      the model gets them back, and the second draft is checked the same way. Nothing unverified reaches the page."
      The clock beside "Steps" shows the cost of the loop; the How-made panel lists it attempt by attempt afterwards.
-4. Scroll past **Successful beside unsuccessful** (10 s): "The raw material of the contrast: the passages the balanced
-   search found, successful projects on the left, unsuccessful on the right, each chip a source. Here one side has a
-   single project, and the panel says so; the copilot only contrasts with two or more on each side."
-   Then **Predecessor history**.
+4. The result opens on the **Summary** (10 s). Read its first line as it stands: the counts of comparable projects,
+   how many have passages on each side, how many findings passed verification citing how many sources, the coverage,
+   and the predecessor's reports and rating changes. "Every number in that paragraph is a count from this run; nothing
+   in it is generated." Under it, the lead finding of each group with its chips.
+5. **Successful beside unsuccessful** (10 s), directly under the summary: "The raw material of the contrast: the
+   passages the balanced search found, successful projects on the left, unsuccessful on the right, each chip a source.
+   Here one side has a single project, and the panel says so; the copilot only contrasts with two or more on each side."
+6. **Findings** (15 s): "Each finding carries a basis: observed, straight from ratings or rows; documented, a cited
+   passage states it; interpretation, the copilot's synthesis. Every chip is a citation the verifier checked exists, is
+   dated on or before the as-of date, and quotes ratings and numbers that are in the data." Click one chip: the drawer
+   names the document, links the project, gives the date and the link first, then the exact excerpt, and says which
+   kind of finding cited it. Press Escape.
+7. Open **Predecessor history** (the collapsed row says "P176543: 4 reports, 5 rating changes"; one click).
    "Observed, not predicted: implementation progress went Satisfactory, Moderately Satisfactory, Unsatisfactory over
-   2022 to 2024, and political risk went to High. These chips are the reports."
-   Click the chip **nco 2024-11-22 lessons**. Point at "Ensure GoN commitment" and "specific budget allocations".
-   "The Note on Cancelled Operation, in the Bank's own words: no budget allocation, nothing implemented, credit
-   cancelled in May 2024." Press Escape.
-5. Scroll to **Time from approval to first signed contract**.
-   "A benchmark from five comparable projects, not a prediction: none signed by six months, 20% by twelve, 40% by
-   eighteen. One closed with no contract; a plain survival curve would hide that, this treats it as a competing
+   2022 to 2024, and political risk went to High." The changes are listed in words under the table; click one to open
+   the report page. Then the chip **nco 2024-11-22 lessons**: "The Note on Cancelled Operation, in the Bank's own words:
+   no budget allocation, nothing implemented, credit cancelled in May 2024." Press Escape.
+8. Open **Procurement precedents** (the row says "18 of 25 with contract awards; 20% of 5 signed a first contract by
+   12 months"). "A benchmark from five comparable projects, not a prediction: none signed by six months, 20% by twelve,
+   40% by eighteen. One closed with no contract; a plain survival curve would hide that, this treats it as a competing
    event. Small sample, and it says so."
-6. Scroll up to **Findings**.
-   "Each finding carries a basis: observed, straight from ratings or rows; documented, a cited passage states it;
-   interpretation, the copilot's synthesis. Every chip is a citation the verifier checked exists, is dated on or
-   before the as-of date, and quotes ratings and numbers that are in the data."
-   If the banner shows: "It refused the successful-versus-unsuccessful contrast because one side had fewer than two
-   projects with documented outcomes."
 
 ## 2:00 to 2:30. How the answer was made, and a trace (30 s)
 
-7. Expand **How this answer was made**.
+9. Expand **How this answer was made**.
    "Filters, the one relaxation, the as-of date, the evidence split three ways, verification attempts and drops, the
    prompt versions, the trace id."
-8. Switch to the notebook trace tab.
+10. Switch to the notebook trace tab.
    "Every node is a span: three searches, the model calls, the verify step with the exact problems it found."
 
 ## 2:30 to 3:00. The numbers, two limitations (30 s)
 
-9. Switch to `eval/RESULTS.md`.
+11. Switch to `eval/RESULTS.md`.
    "Thirty IEG-evaluated projects, each run as of the year before its evaluation with the target excluded at the
    source; no citation after the as-of date in any run. A model judge scores how far the findings anticipate IEG's own
    lessons: 0.73 for the agent, 0.60 for plain search. A second judge model scores both at 0.77. So the level is

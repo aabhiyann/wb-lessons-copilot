@@ -520,6 +520,20 @@ distribution); leakage 0, target leaked 0; temporal 5 of 5 clean; design scope 1
 Written up in `eval/RESULTS.md` as the before/after for D46 with the conclusion that the repair cannot be credited
 with the two cases. MLflow run `660dd06beeec4861a599416a8d63b3b7` carries the summary metrics (first run with them).
 
+## Steps 5 to 7 (Abhiyan's Nov 2 brief): review, implementation, verification
+Step 5: `docs/UI_REVIEW.md`, ten captures of the deployed app with the Nepal result in light and dark
+(`docs/screenshots/review_*.jpg`), eleven findings with file, value, effort and risk. Step 6 (about four hours):
+an executive summary built from the result's counts and one finding per group (`ExecutiveSummary.tsx`; the same
+sentence heads the PAD notes), the contrast panel moved under it, similar projects, history and procurement wrapped
+in collapsible sections whose rows carry the counts (`Collapsible.tsx`), the drawer restructured (document named by type
+and id, project linked, date, page rule, link first, exact excerpt, the citing finding's basis), timeline cells in
+words with a change list, the procurement section led by the 12-month benchmark sentence, the Run button given back
+its primary style (a specificity bug), the step list scrolled into view on Run, the understand prompt version shown
+when the node did not run. Step 7: 179 Python and 28 frontend tests, production build, axe-core 0 violations in both
+themes on the live result, a live run of the demo query (result in 1:04 app time, 1:05 on the UI clock; first draft
+passed, 8 findings), after captures `after_01` to `after_06`. Not done from the review: the 25-row table and the
+duplicate chip labels.
+
 ## Review of the written deliverables (Nov 2; separate reader, as the interviewer)
 Numbers matched the results files. Fixed: the second-judge result was missing where 0.73 vs 0.60 was stated as a
 ranking (demo script, Q&A 12/13/15, proposal 2.3) and the proposal still said the judge's human agreement was

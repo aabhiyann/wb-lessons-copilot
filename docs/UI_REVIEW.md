@@ -82,9 +82,10 @@ Value: what a reader gains. Effort: hours. Risk: what could break or mislead.
    panel open the "Steps" heading sits at the bottom edge of a 746 px viewport (every capture). The results column shows
    the building state, so the run is not invisible, but the verify-loop sentences are. Expected: when a run starts, the
    aside scrolls the step list into view. Effort: 0.3 h. Risk: none.
-9. **Two primary-looking actions.** "Find lessons" keeps its filled style after step 1 while "Run" is the action at step
-   2; both are filled (`DescribeForm.module.css`, `FilterChips.module.css`). Expected: once filters exist, Run is the
-   primary button and Find lessons steps down. Effort: 0.3 h. Risk: none.
+9. **The wrong button looks primary at step 2.** "Find lessons" keeps its filled style after step 1, and "Run", the
+   action at step 2, renders as a plain outline button (computed background white): `.addRow button` in
+   `FilterChips.module.css` outranks `.run` by specificity. Expected: once filters exist, Run is the primary button and
+   Find lessons steps down. Effort: 0.3 h. Risk: none.
 10. **25-row table.** Similar projects shows all rows; the Evidence column reads "lessons, reports" on nearly every row.
     Expected: 8 rows and a "show all 25" control; the column collapsed to icons or dropped. Effort: 0.5 h.
 11. **Duplicate chip labels** under the timeline ("nco 2024-11-22 context" twice: two chunks of one section). Expected: a
@@ -98,3 +99,16 @@ Value: what a reader gains. Effort: hours. Risk: what could break or mislead.
 - Mobile: low priority per the brief; the one-column layout exists and is unit-tested.
 - The yellow coverage banner stays: it is the honest state. It moves under the summary and loses its emphasis when a
   summary carries the counts.
+
+## Outcome (Step 6 and 7, Nov 2 evening)
+
+Done: items 1 to 9 (all of Priority 1 and the two cheapest of Priority 2). Not done: 10 (the 25-row table stays whole
+inside its collapsed section) and 11 (duplicate chip labels). After captures: `docs/screenshots/after_01` to `after_06`.
+Verified on the deployed app (v20): the summary's counts match the How-made panel; the contrast panel sits under the
+summary; similar projects, history and procurement are collapsed with their counts in the row; the drawer names the
+document, links the project, gives the date, the page rule and the link before the excerpt, and says which kind of
+finding cited it; the timeline prints the rating words and lists the changes in words with the page; the procurement
+section opens with the 12-month sentence; Run is the filled button once filters exist; the step list is in view when
+the run starts. axe-core: 0 violations in light and dark with the result on screen. Page width 1,905 px in a 1,920 px
+window (no horizontal scroll). UI clock 1:05 against the app's own 1:04 at the respond step: the browser adds about a
+second end to end.
