@@ -108,7 +108,7 @@ function countProjects(rows: Evidence[]): number {
 }
 
 function snippet(text: string): string {
-  const clean = text.replace(/\s+/g, ' ').trim()
+  const clean = text.replace(/[\uE000-\uF8FF]/g, '').replace(/\s+/g, ' ').trim() // drop the PDF's private-use bullet glyphs
   if (clean.length <= SNIPPET) return clean
   const cut = clean.slice(0, SNIPPET)
   return `${cut.slice(0, Math.max(cut.lastIndexOf(' '), SNIPPET - 40))}…`

@@ -34,7 +34,10 @@ later leaks in."
      listed", point at the problems under it: "This is the loop. The verifier is code, not a model: it found these,
      the model gets them back, and the second draft is checked the same way. Nothing unverified reaches the page."
      The clock beside "Steps" shows the cost of the loop; the How-made panel lists it attempt by attempt afterwards.
-4. Scroll to **Predecessor history**.
+4. Scroll past **Successful beside unsuccessful** (10 s): "The raw material of the contrast: the passages the balanced
+   search found, successful projects on the left, unsuccessful on the right, each chip a source. Here one side has a
+   single project, and the panel says so; the copilot only contrasts with two or more on each side."
+   Then **Predecessor history**.
    "Observed, not predicted: implementation progress went Satisfactory, Moderately Satisfactory, Unsatisfactory over
    2022 to 2024, and political risk went to High. These chips are the reports."
    Click the chip **nco 2024-11-22 lessons**. Point at "Ensure GoN commitment" and "specific budget allocations".

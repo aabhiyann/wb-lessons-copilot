@@ -468,6 +468,18 @@ called P130871 Moderately Satisfactory, data says Satisfactory), dropped; 10 fin
 clock 1:25 at the result. Both failures are the two most common verifier catches from eval run 4 (invented citation
 ids, rating words), now visible to whoever watches the demo. Screenshot 04.
 
+## Phase 07 addendum: the contrast panel (Nov 2, late afternoon)
+The fourth of Abhiyan's frontend items: "Successful beside unsuccessful", after the findings. It is built from the
+balanced retrieval the agent already did (`retrieval = balanced` passages only; open-search and predecessor passages
+are not comparables), split by the `successful` flag, grouped by project with the IEG outcome in the outcome colour,
+each passage cut to about 280 characters with its source and section and a chip that opens the drawer. Passages from
+projects not rated at the as-of date are counted in the lead sentence and sit on neither side. When a side has fewer
+than 2 projects the column says so in the agent's own rule's words. Placed after the findings on purpose: on the Nepal
+digital preset the unsuccessful side has one project, and a panel at the top would make the thinnest evidence the
+headline. Live (water preset, v18): 12 passages from 5 projects, 2 successful (6 passages) beside 3 unsuccessful;
+the first successful block is P143036 itself (an IEG review passage and an ISR status passage); run ended with 5
+findings, coverage supported. Screenshot 13.
+
 ## Review of the written deliverables (Nov 2; separate reader, as the interviewer)
 Numbers matched the results files. Fixed: the second-judge result was missing where 0.73 vs 0.60 was stated as a
 ranking (demo script, Q&A 12/13/15, proposal 2.3) and the proposal still said the judge's human agreement was
