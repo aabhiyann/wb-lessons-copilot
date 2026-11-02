@@ -397,6 +397,15 @@ a seven-digit number is not an id (unit test). On one column the answer scrolls 
 not resize below the desktop width in this session). The tab has an SVG favicon (a margin rule and three lines,
 served at `/favicon.svg`, 200 image/svg+xml) and `theme-color` for both schemes.
 
+## Phase 07 addendum: screenshots retaken, audit repeated (Nov 2, late morning)
+Screenshots 00 (empty state, with the shortcut hint) and 02 (the README hero: the Thin-contrast banner, the findings
+with linked ids, the keyboard hint) retaken on the deployed app after the day's changes; 01, 05 to 07 and 10 to 12
+still match the live UI apart from the id styling and were left. axe-core rerun on the live result view with the
+new components (building state, keyboard hint, linked ids): 0 violations in both themes. One observation not
+reproduced: after one run the page was found scrolled 992 px down on the two-column layout; a second run with
+`scrollY` sampled every 2 s stayed at 65 px throughout, including when the result arrived, so the app's own
+scroll (one column only) was not the cause.
+
 ## Review of the written deliverables (Nov 2; separate reader, as the interviewer)
 Numbers matched the results files. Fixed: the second-judge result was missing where 0.73 vs 0.60 was stated as a
 ranking (demo script, Q&A 12/13/15, proposal 2.3) and the proposal still said the judge's human agreement was
