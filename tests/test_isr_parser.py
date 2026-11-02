@@ -67,3 +67,18 @@ def test_missing_rows_stay_none():
     extraction = p.parse_isr("Nothing that looks like a ratings table.\n")
     assert extraction.pdo_progress.current is None and extraction.pdo_progress.page is None
     assert extraction.sequence_number is None and extraction.report_date is None
+
+
+def test_pages_fall_back_to_footers_when_text_has_no_form_feeds():
+    from src.history.isr_parser import find_row, split_pages
+    text = ("Overall Ratings\nProgress towards achievement of PDO \uf06c Satisfactory \uf06c Satisfactory\nPage 1 of 3\n"
+            "Risks\nPolitical and Governance \uf06c Moderate \uf06c Moderate \uf06c Moderate\nPage 2 of 3\nResults\nPage 3 of 3\n")
+    assert len(split_pages(text)) == 3
+    assert find_row(text, "Progress towards achievement of PDO").page == 1
+    assert find_row(text, "Political and Governance").page == 2
+    # the same report with the marker printed at the top of each page (P181456 seq 3's text)
+    top = ("The World Bank\nPage 1 of 3\nOverall Ratings\nProgress towards achievement of PDO \uf06c Satisfactory\n"
+           "Page 2 of 3\nRisks\nPolitical and Governance \uf06c Moderate\nPage 3 of 3\nResults\n")
+    assert len(split_pages(top)) == 3
+    assert find_row(top, "Progress towards achievement of PDO").page == 1
+    assert find_row(top, "Political and Governance").page == 2

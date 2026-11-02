@@ -50,9 +50,35 @@ def _cells(rest: str) -> list[str | None]:
     return cells
 
 
+_FOOTER = re.compile(r"Page\s+\d+\s+of\s+\d+")
+
+
+def split_pages(text: str) -> list[str]:
+    """Pages by form feed; when the text has none, by the "Page k of n" footers.
+
+    WDS text for some newer ISRs (P181456 seq 3, Oct 2026) arrives without form feeds, so every row would be
+    "page 1". The footer each page ends with gives the same boundaries.
+    """
+    pages = text.split("\f")
+    if len(pages) > 1:
+        return pages
+    marks = list(_FOOTER.finditer(text))
+    if len(marks) < 2:
+        return pages
+    # Some extractions print the marker at the top of each page, some at the bottom: a marker preceded by
+    # only a short header (under 400 characters) is a page start, otherwise it is a page end.
+    if len(text[: marks[0].start()].strip()) < 400:
+        cuts = [m.start() for m in marks]
+        bounds = list(zip(cuts, cuts[1:] + [len(text)]))
+        return [text[a:b] for a, b in bounds]
+    ends = [m.end() for m in marks]
+    starts = [0] + ends[:-1]
+    return [text[a:b] for a, b in zip(starts, ends)] + ([text[ends[-1]:]] if text[ends[-1]:].strip() else [])
+
+
 def find_row(text: str, label_pattern: str) -> ParsedRow | None:
     """First line starting with the label; cells are what follows it on that line."""
-    pages = text.split("\f")
+    pages = split_pages(text)
     for page_number, page in enumerate(pages, start=1):
         for line in page.split("\n"):
             match = re.match(rf"\s*{label_pattern}\s*(.*)$", line, re.I)

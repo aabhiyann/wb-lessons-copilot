@@ -6,7 +6,7 @@ works; phase 03b measures that). The other tests cover the bugs found in the ori
 import json
 from pathlib import Path
 
-from src.history.change_detector import detect_changes, normalize, self_consistency
+from src.history.change_detector import detect_changes, drop_duplicate_filings, normalize, self_consistency
 
 REFERENCE = Path(__file__).resolve().parents[1] / "reference" / "isr_reference.json"
 
@@ -26,7 +26,8 @@ def rec(date, seq, obs, **extra):
 
 
 def test_reference_nepal_changes():
-    records = json.loads(REFERENCE.read_text())["records"]
+    # The reference file now holds other projects too (Nov 2); this test is about the Nepal digital timeline.
+    records = [r for r in json.loads(REFERENCE.read_text())["records"] if r["project_id"] == "P176543"]
     events, invalid = detect_changes(records)
     got = {(e.field, e.previous_value, e.current_value, e.current_report_date) for e in events}
     assert invalid == []
@@ -139,3 +140,14 @@ def test_self_consistency_passes_when_previous_matches():
         rec("2023-06-01", 2, {"pdo_progress": "Unsatisfactory"}, reported_previous={"pdo_progress": "S"}),
     ]
     assert self_consistency(records) == []
+
+
+def test_duplicate_filing_is_not_compared_with_itself():
+    # P158364 seq 5 is in WDS twice: compared with itself, its printed Previous column contradicts its own Current.
+    older = rec("2019-11-08", 4, {"pdo_progress": "Moderately Unsatisfactory"})
+    dup_a = rec("2020-05-14", 5, {"pdo_progress": "Moderately Satisfactory"}, reported_previous={"pdo_progress": "Moderately Unsatisfactory"})
+    dup_b = rec("2020-05-14", 5, {"pdo_progress": "Moderately Satisfactory"}, reported_previous={"pdo_progress": "Moderately Unsatisfactory"})
+    assert len(drop_duplicate_filings([older, dup_a, dup_b])) == 2
+    assert self_consistency([older, dup_a, dup_b]) == []
+    events, _ = detect_changes([older, dup_a, dup_b])
+    assert [(e.previous_value, e.current_value) for e in events] == [("Moderately Unsatisfactory", "Moderately Satisfactory")]

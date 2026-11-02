@@ -121,6 +121,25 @@ class InvalidValue:
     raw_value: str
 
 
+def drop_duplicate_filings(records: Iterable[dict]) -> list[dict]:
+    """One record per (project, sequence number, report date), first one kept.
+
+    WDS can hold the same ISR twice (P158364 seq 5, ISR41516, is filed as doc ids 32035479 and 32038189, the
+    second dated a day later in the catalogue). Compared with itself, a duplicate makes the self-consistency
+    check report the report's own 'previous' column against its own 'current' column, which produced two of
+    the three flags in the Oct 30 run. Dropping it here keeps both change detection and the check honest.
+    """
+    seen: set[tuple] = set()
+    kept: list[dict] = []
+    for record in sorted(records, key=lambda r: (r["project_id"], r["report_date"] or "", r["sequence_number"])):
+        key = (record["project_id"], record["sequence_number"], record["report_date"])
+        if key in seen:
+            continue
+        seen.add(key)
+        kept.append(record)
+    return kept
+
+
 def detect_changes(records: Iterable[dict]) -> tuple[list[ChangeEvent], list[InvalidValue]]:
     """Compare consecutive reports per project.
 
@@ -132,7 +151,7 @@ def detect_changes(records: Iterable[dict]) -> tuple[list[ChangeEvent], list[Inv
     by_project: dict[str, list[dict]] = defaultdict(list)
     invalid: list[InvalidValue] = []
 
-    for record in records:
+    for record in drop_duplicate_filings(records):
         normalized = {}
         for field, raw in record["observations"].items():
             value, ok = normalize(field, raw)
@@ -179,7 +198,7 @@ def self_consistency(records: Iterable[dict]) -> list[dict]:
     checked agreed. This needs no hand labels, so it works on every extracted ISR.
     """
     by_project: dict[str, list[dict]] = defaultdict(list)
-    for r in records:
+    for r in drop_duplicate_filings(records):
         by_project[r["project_id"]].append(r)
 
     disagreements = []
