@@ -160,7 +160,7 @@ def main() -> None:
     picked += [r for r in pool if r not in picked][: 10 - len(picked)]
     sheet = REPO / "eval" / "support_hand_check.csv"
     with sheet.open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.writer(handle)
+        writer = csv.writer(handle, lineterminator='\n')
         writer.writerow(["case_id", "finding_index", "type", "basis", "finding_text", "citations", "cited_passages", "judge_label", "judge_reasoning", "human_label", "human_note"])
         for r in picked:
             texts = "\n\n".join(f"[{c}] {passages[c]['text'][:1500]}" for c in split_citations(r["citations"])[0] if c in passages)

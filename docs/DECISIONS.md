@@ -280,3 +280,17 @@ This file is the answer to "why did you do it this way?" Add to it as you build.
 - **Tradeoff:** a bare project id that meant "the project in general" now points at one item of it; the finding is
   then judged against that item by the same rules, so a wrong repair fails on content rather than on the id.
   Measured before/after in `eval/RESULTS.md` (run 6).
+
+## D47. Citation support: measured first, fixed in the prompt before anything is added to the live path (Nov 2, open)
+- **What was measured:** `eval/support_check.py` judges every run-4 backtest finding against the passages it cites with
+  `llama-3-3-70b` (not the generator). Full agent, questions left out: 50% supported, 65% supported or partial; baseline
+  63% and 71%. Weakest: success-factor findings (6 supported of 25) and design questions (which are not claims).
+- **Why no live change yet:** the judge is strict by instruction and uncalibrated; `eval/support_hand_check.csv` (10
+  findings) is for Abhiyan to score first. Abhiyan's rule for the day: no extra model call on the live path unless the
+  numbers show a real problem. They may; the hand check decides.
+- **Planned order if confirmed:** (1) synthesize prompt v1.2: a documented finding restates what the cited passage
+  says and adds no cause, outcome or comparison the passage does not state; success factors cite the passage that
+  states the practice and the outcome facts line for the rating, and say "associated with", not "drove"; (2) rerun
+  the eval and this measurement; (3) only then a live support check (one more model call per run, about 10 s).
+- **Alternatives:** add the judge to the verify loop now (latency and cost, on an uncalibrated judge); drop
+  success-factor findings (loses the contrast, D7).

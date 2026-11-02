@@ -181,6 +181,12 @@ Missing and incomplete data, and how each is handled:
 
 ## Limitations and risks
 
+- Citation support, measured November 2 with one judge model on the run-4 backtest: half of the full agent's
+  passage-cited findings (questions left out) are fully backed by the passage they cite, 65% at least partly; the
+  plain-search baseline scores 63% and 71%. The verifier checks ids, dates, ratings and numbers, not prose; the
+  success-factor findings attribute outcomes to causes the passages do not state. The judge is uncalibrated until the
+  10-finding hand check is scored; the planned fix is a prompt rule, then a live support check if that is not enough.
+
 - The judge of the backtest is the model that writes the findings (gpt-oss-120b). A second judge (llama-3-3-70b) agreed on 77% of judgements and scored the two systems level; a 10-case hand check exists and is not yet scored, so there is no human calibration of either judge.
 - The backtest's ground truth is the IEG lesson text, often one paragraph per evaluation; partial anticipation is common.
 - Document text covers three Global Practices evaluated FY2015+; outside them the agent has lessons only.

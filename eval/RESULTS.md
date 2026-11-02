@@ -59,6 +59,48 @@ This is eval run 4, the first after the D43 changes (open search beside the bala
 - **Coverage:** `supported` in 21 of 30 backtest runs (run 2: 9), `incomplete` in 9, `unavailable` in 0; no run took the thin-evidence exit. 7.7 findings kept on average (unchanged).
 - **Latency:** 28.4 s per full run against 13.1 s for the baseline (two or three model calls and three searches against one call and one search).
 
+## Citation support (Nov 2, `eval/support_check.py`, judge `databricks-meta-llama-3-3-70b-instruct`)
+
+What the live verifier checks is that a cited id exists, is dated on or before the as-of date, and that rating words and
+numbers are in the data. It does not check that a cited passage *says* what the finding says. This section measures
+that on the run-4 backtest findings (30 cases, full agent and baseline), one judge call per finding with all its cited
+passages, labels `supported` (the passages state the claim; paraphrase allowed; a rating word or project id taken from
+the outcome facts does not count against it), `partial` (part is in the passages, the rest is added or stretched),
+`unsupported`. Findings that cite only structured rows (procurement rows, the benchmark row) are the verifier's
+domain and are not judged here. Output `data/logs/support_meta-llama-3-3-70b-instruct_results_20261101T212926Z.json`
+(558 s on the laptop).
+
+| system | findings | judged against passages | supported | partial | unsupported | supported | supported or partial |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| full agent | 230 | 174 (56 cite rows only) | 70 | 22 | 82 | 40% | 53% |
+| full agent, design questions left out | | 107 | 53 | 17 | 37 | 50% | 65% |
+| baseline | 228 | 226 (2 passages not found) | 108 | 23 | 95 | 48% | 58% |
+| baseline, design questions left out | | 150 | 94 | 12 | 44 | 63% | 71% |
+
+By type, full agent (supported / partial / unsupported): recurring lessons 24 / 11 / 9; risks 23 / 2 / 12; success factors
+6 / 4 / 15; design questions 17 / 5 / 45; procurement 0 / 0 / 1. Baseline: recurring lessons 39 / 3 / 9; risks 38 / 1 / 10;
+success factors 17 / 8 / 25; design questions 14 / 11 / 51.
+
+**Read as:** by this judge, half of the full agent's passage-cited statements (questions left out) are fully backed by
+what they cite, and the plain-search baseline does better, 63%. The two weak groups are the same in both systems and
+worse in the full agent: *success factors*, where the finding attributes an outcome to a cause ("the PBF system was a key
+driver of the Highly Satisfactory outcome") that the passage describes without the attribution, and *design questions*,
+which are questions rather than claims, so the judge mostly cannot call them supported. The verifier catches none of
+this: a wrong attribution with a real citation id and a correct rating word passes. The baseline's higher share fits
+its design: it quotes single passages; the full agent is asked to contrast and generalise across projects, which is
+where the stretching happens.
+
+**Caveats:** one LLM judge, strict by instruction, not yet calibrated against a person: `eval/support_hand_check.csv`
+holds 10 full-agent findings (5 documented, 3 interpretation, 2 observed where available) with their passages and the
+judge's label for Abhiyan to score; agreement will be reported here. The judge saw only the cited passages, not the
+outcome facts or rows the model also had, so a finding that correctly combines a passage with the outcome table can be
+marked partial. Ratings and numbers were already verified; this measures the prose.
+
+**What follows, and what does not yet:** the live path gets no extra model call until the hand check says the judge is
+right. If it is, the cheapest fix is in the synthesize prompt (a documented finding restates what the passage says and
+does not add a cause or an outcome the passage does not state), which is a prompt version and a rerun, not a new call;
+a live support check would be the second step. Recorded as the open decision in D47.
+
 ## Judge vs judge (second model), and judge vs human
 
 **Second judge, measured (`eval/rejudge.py`, Nov 2, `data/logs/rejudge_meta-llama-3-3-70b-instruct_results_20261101T212926Z.json`):** the same 60 sets of findings from run 4 (30 full, 30 baseline), the same prompt, judged by `databricks-meta-llama-3-3-70b-instruct` instead of `databricks-gpt-oss-120b`.

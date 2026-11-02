@@ -494,6 +494,15 @@ the three texts and the as-of date (2025-10-01 sits after the cancellation note 
 says what the date means beside the control ("Simulating the design stage: only evidence dated on or before ... is
 used") and above the answer ("Design stage simulated as of ...: nothing dated after it was used").
 
+## Step 3 (Abhiyan's Nov 2 brief): citation support measured
+`eval/support_check.py` fetched the 300 distinct cited passages of run 4's backtest findings from `gold_knowledge_chunks`
+through the SQL warehouse (cached in `data/logs/support_passages.json`) and asked `llama-3-3-70b` one question per
+finding: do the cited passages say what the finding says. 458 findings, 400 judged (56 full-agent findings cite only
+procurement or benchmark rows, 2 baseline citations were not in the table), 0 judge failures, 558 s. Numbers in
+`eval/RESULTS.md`; the headline is that by this judge half of the full agent's passage-cited claims are fully backed
+and the baseline's 63% are, with success factors the weak group in both. The 10-finding hand-check sheet is
+`eval/support_hand_check.csv`. No live-path change (D47).
+
 ## Review of the written deliverables (Nov 2; separate reader, as the interviewer)
 Numbers matched the results files. Fixed: the second-judge result was missing where 0.73 vs 0.60 was stated as a
 ranking (demo script, Q&A 12/13/15, proposal 2.3) and the proposal still said the judge's human agreement was

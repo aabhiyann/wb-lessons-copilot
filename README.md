@@ -121,6 +121,11 @@ during the first pass, not scoping decisions):
   the as-of discipline, the predecessor history, the benchmark) is not what this judge measures.
 - **Temporal check:** 5 cases of a predecessor's history as of a date before a known later event: 0 citations after
   the as-of date, 0 forbidden later-event terms.
+- **Citation support** (Nov 2, one judge model, not yet calibrated by a person): does a cited passage say what the
+  finding says? Full agent, questions left out: 50% of passage-cited findings fully supported, 65% at least partly;
+  the plain-search baseline 63% and 71%. The weak group is the success-factor findings, which attribute outcomes to
+  causes the passages describe without the attribution. The verifier does not catch this; the fix is a prompt change
+  after the hand check, not a hidden number. Details and caveats in `eval/RESULTS.md`.
 - **ISR extraction** (`eval/ISR_RESULTS.md`, run of November 2): the deterministic parser matches the 13-record
   reference set on 65 of 65 values and 65 of 65 page numbers, the LLM on 65 of 65 values, and the two agree with each
   other on 205 of 205 values across 43 ISRs; 9 of 9 change events between consecutive reference reports are reproduced.
