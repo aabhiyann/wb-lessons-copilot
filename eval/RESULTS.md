@@ -59,6 +59,52 @@ This is eval run 4, the first after the D43 changes (open search beside the bala
 - **Coverage:** `supported` in 21 of 30 backtest runs (run 2: 9), `incomplete` in 9, `unavailable` in 0; no run took the thin-evidence exit. 7.7 findings kept on average (unchanged).
 - **Latency:** 28.4 s per full run against 13.1 s for the baseline (two or three model calls and three searches against one call and one search).
 
+## Latency by node and the retry (Nov 2, `eval/node_timings.py`)
+
+Three runs of the demo query against the deployed app (Nepal digital preset, related P176543, as of 2025-10-01,
+12:24 to 12:26 UTC, nothing else on the endpoint; `data/logs/nepal_run_*.sse`). Every step event carries the seconds
+since the run began, so a node's time is the gap to the previous event (measured in the app's process, before the
+network). Seconds:
+
+| node | run 1 | run 2 | run 3 |
+|---|---:|---:|---:|
+| understand (model call) | 4.8 | 3.6 | 5.3 |
+| find similar projects (SQL, two functions) | 6.1 | 2.5 | 2.5 |
+| procurement (SQL, two functions) | 3.9 | 1.7 | 1.8 |
+| retrieve evidence (three searches) | 3.2 | 1.5 | 1.4 |
+| predecessor history (SQL + search) | 2.4 | 1.2 | 1.3 |
+| synthesize, attempt 1 (model call) | 17.4 | 14.2 | 31.0 |
+| verify (code) | 0.0 | 0.0 | 0.0 |
+| synthesize, attempt 2 | | 10.9 | |
+| total in the app | 37.8 | 35.6 | 43.3 |
+| first draft passed / findings | yes / 9 | no / 7 | yes / 10 |
+
+Model calls are 60 to 85% of a run; the SQL tools and the searches together take 5 to 16 s, most of it in the first run
+after a deploy (warm caches thereafter). The verifier is free. The same split from MLflow trace spans of five Nepal
+runs in eval runs 4 and 5 (dq02 twice, t1, t4, t5; the deployed app's own traces carry no spans, DATA_NOTES Nov 1):
+
+| trace | total s | model calls s | searches s | SQL and glue s | model calls |
+|---|---:|---:|---:|---:|---:|
+| dq02, run 4 | 20.4 | 13.2 | 1.6 | 5.6 | 2 |
+| dq02, run 5 | 27.0 | 20.3 | 1.3 | 5.3 | 2 |
+| t1 | 55.3 | 45.9 | 2.1 | 7.4 | 3 |
+| t4 | 45.8 | 39.8 | 0.8 | 5.2 | 3 |
+| t5 | 46.3 | 39.2 | 1.2 | 5.9 | 2 |
+
+**UI latency:** the browser receives each step as the app emits it (SSE, 15-second heartbeat); the clock in the UI
+runs from Run to the result frame. The remaining difference between the UI clock and the app's total is the network
+and the time to render, measured on the Step 7 live run below.
+
+**Why first drafts fail, and what was changed.** Run 4's 13 failing first drafts (30 backtest cases): 9 cited a
+project id instead of an item id, 7 misquoted a rating word, 2 a date (`How to read the table`). Live on Nov 2 the
+same two causes appeared: "citation 'P144140' is not in the evidence given" (the procurement row is `proc:P144140`)
+and, in run 2 above, "says P155645 was rated Moderately Satisfactory, data says Satisfactory". The first cause has an
+unambiguous repair: a bare project id that can only mean one citable item of that project (its procurement row, its one
+passage, its one event) is mapped to that item before verification (D46, `normalize_citations`, no prompt change). The
+second has no safe code repair: the verifier is right to fail it, and the prompt already says to copy the rating word.
+Before/after on the backtest: run 4 first-draft pass 57% (17 of 30) with the old normalisation; run 6, same code
+otherwise, below once it completes.
+
 ## Citation support (Nov 2, `eval/support_check.py`, judge `databricks-meta-llama-3-3-70b-instruct`)
 
 What the live verifier checks is that a cited id exists, is dated on or before the as-of date, and that rating words and

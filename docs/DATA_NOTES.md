@@ -503,6 +503,15 @@ procurement or benchmark rows, 2 baseline citations were not in the table), 0 ju
 and the baseline's 63% are, with success factors the weak group in both. The 10-finding hand-check sheet is
 `eval/support_hand_check.csv`. No live-path change (D47).
 
+## Step 4 (Abhiyan's Nov 2 brief): node timings and the retry
+`Agent.stream` stamps every step event with `elapsed_s`; the step list shows it. Three deployed runs of the demo query
+(12:24 to 12:26 UTC) took 37.8, 35.6 and 43.3 s inside the app, with one retry (run 2: a rating word; 10.9 s for the
+second draft). Model calls are 60 to 85% of a run; the five SQL functions and three searches 5 to 16 s; verify 0.0 s.
+Trace spans of five Nepal eval runs give the same split (`eval/RESULTS.md`, "Latency by node"). D46 repairs the most
+common first-draft failure (a bare project id as a citation) when it is unambiguous; eval run 6 measures the change in
+the first-draft pass rate. The elapsed clock the UI showed on the v17 run (1:25 with a retry: 27.4 + 42.6 s of
+synthesis) is consistent with the app's own numbers; the Step 7 run measures the UI-to-app difference.
+
 ## Review of the written deliverables (Nov 2; separate reader, as the interviewer)
 Numbers matched the results files. Fixed: the second-judge result was missing where 0.73 vs 0.60 was stated as a
 ranking (demo script, Q&A 12/13/15, proposal 2.3) and the proposal still said the judge's human agreement was
