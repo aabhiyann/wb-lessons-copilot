@@ -14,6 +14,7 @@ import { SimilarProjects } from './components/SimilarProjects'
 import { StepList } from './components/StepList'
 import { ThemeToggle } from './components/ThemeToggle'
 import type { FilterOptions, Filters, Understanding } from './types'
+import { scrollToAnswer } from './scrollToAnswer'
 import { useAgentRun } from './useAgentRun'
 import styles from './App.module.css'
 
@@ -50,12 +51,8 @@ export default function App() {
   const { run, cancel, events, result, error, status } = useAgentRun()
   const resultsRef = useRef<HTMLElement>(null)
 
-  // On one column (phone, narrow window) the answer lands below the brief: bring it into view when it arrives.
   useEffect(() => {
-    if (!result || !resultsRef.current) return
-    if (!window.matchMedia?.('(max-width: 67.99rem)').matches) return
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    resultsRef.current.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' })
+    if (result) scrollToAnswer(resultsRef.current)
   }, [result])
 
   useEffect(() => {

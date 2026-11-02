@@ -385,6 +385,14 @@ precedents" were filled within 6 s of Run, "Predecessor history" by 26 s, Findin
 in the description box submits (checked live: the button read "Working…" after the key); the hint shows the
 platform's modifier.
 
+## Phase 07 addendum: ids, phone scroll, tab basics (Nov 2, afternoon)
+Project ids inside finding text (`P\d{6}`) are set in the identifier face and link to the project's public page;
+live run: three ids linked in the first findings (P144140, P156894, P176543), the rest of the text untouched, and
+a seven-digit number is not an id (unit test). On one column the answer scrolls into view when it arrives
+(`scrollToAnswer`, unit-tested with the media query mocked; not checked on a real phone: the Brave window would
+not resize below the desktop width in this session). The tab has an SVG favicon (a margin rule and three lines,
+served at `/favicon.svg`, 200 image/svg+xml) and `theme-color` for both schemes.
+
 ## Review of the written deliverables (Nov 2; separate reader, as the interviewer)
 Numbers matched the results files. Fixed: the second-judge result was missing where 0.73 vs 0.60 was stated as a
 ranking (demo script, Q&A 12/13/15, proposal 2.3) and the proposal still said the judge's human agreement was
