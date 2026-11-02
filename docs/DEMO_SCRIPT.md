@@ -62,8 +62,8 @@ later leaks in."
    source; no citation after the as-of date in any run. A model judge scores how far the findings anticipate IEG's own
    lessons: 0.73 for the agent, 0.60 for plain search. A second judge model scores both at 0.77. So the level is
    real; the ranking is not, and the file says so."
-   "The predecessor timeline rests on a four-report reference set that a person has not yet checked against the
-   PDFs, and the parser was tuned on those same four. I report agreement, not accuracy."
+   "The predecessor timeline rests on a 13-report reference set read from the PDF pages, which I have not yet
+   confirmed myself. I report agreement, not accuracy."
 
 ## 3:00 to 3:10. What is next (10 s)
 

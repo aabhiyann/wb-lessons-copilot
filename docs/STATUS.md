@@ -25,9 +25,9 @@ prompt asked; "not done" means nothing yet. Evidence names the file or the live 
 | 03 | Smoke-test results with an honest note | done | DATA_NOTES: 24 hybrid queries, no filter violations, 0.21 to 2.29 s; what looks good and what does not |
 | 03 | Decisions: chunk size, overlap, patterns, dedupe, hybrid, TRIGGERED | done | D34, D36 (figures re-measured Nov 2) |
 | 03b ISR history | Tables exist with real counts | done | `silver_isr_reports` 53, `silver_isr_observations`, `gold_change_events` 37 (`eval/ISR_RESULTS.md`) |
-| 03b | `eval/ISR_RESULTS.md`: accuracy per field, self-consistency, change-event reproduction, method | done | parser and LLM 20/20; 205/205 agreement; 3 self-consistency flags on P158364; 5/5 events; `ai_extract` failure shown |
-| 03b | Gate outcome recorded in D17 | partly | D17 says "provisional pass": the 4 reference records have `verified_by` null and Samoa + 6 more are not added |
-| 03b | P176543 timeline matches the reference change events | done | 5 of 5 reproduced (`eval/ISR_RESULTS.md`) |
+| 03b | `eval/ISR_RESULTS.md`: accuracy per field, self-consistency, change-event reproduction, method | done | Nov 2 run: parser 65/65 values and pages, LLM 65/65, 205/205 agreement, 1 self-consistency flag (genuine), 9/9 events over 7 consecutive pairs; `ai_extract` ran and mapped no values |
+| 03b | Gate outcome recorded in D17 | partly | 13 records (Samoa 3 + 6 more added Nov 2 from the PDF pages); `verified_by` still null on all 13: D17 waits for Abhiyan's confirmation (`reference/VERIFY_CHECKLIST.md`) |
+| 03b | P176543 timeline matches the reference change events | done | 5 of 5 on P176543; 9 of 9 across the set (`eval/ISR_RESULTS.md`) |
 | 04 Tools | Functions exist with comments; wrappers pass tests | done | `src/agent/tools.py`, `tests/test_tools.py` |
 | 04 | Integration output in DATA_NOTES (real rows, real base rate) | done | DATA_NOTES phase 04: `find_similar_projects` top 10, `rating_breakdown` 73.5% / 77.9% |
 | 04 | Decisions: scoring weights, close-match threshold, leakage parameters | done | D38, D14 |
@@ -67,7 +67,7 @@ All six items of the protected core are built and work on the deployed app. What
 
 ### Eval report (backtest, ablation, ISR extraction gate)
 1. **Judge vs human** (about 1 h): Abhiyan scores the 10 cases in `eval/hand_check.csv` (30 min); a short script computes agreement with both judges and writes the pending line in `eval/RESULTS.md`, README and proposal (30 min). This is the one gap in the phase 06 Definition of Done and the caveat every judge number carries.
-2. **D17 gate** (3 h full, 1 h minimum): verify the 4 Nepal reference ISRs against the PDFs (40 min, Abhiyan), including the 2023-04-24/25 date and the three P158364 self-consistency flags; add Samoa plus 6 more records (about 2 h); rerun `03b_isr_history` (15 min serverless) and regenerate `eval/ISR_RESULTS.md`; close D17. The minimum that closes the gate honestly: verify the 4 and record the gate as "passed on 4 verified records, extension not done".
+2. **D17 gate** (30 min, Abhiyan): the set is extended to 13 records, the notebook rerun, the flags explained (Nov 2). What is left is the confirmation: open each PDF at the pages in `reference/VERIFY_CHECKLIST.md`, compare the five values, set `verified_by` (about two minutes a record). Then `scripts/upload.sh`, one more 03b run (15 min, mine) so the report says "13 confirmed", and D17 closes.
 3. **Design-query expectations review** (35 min): Abhiyan reviews the 20 rows of `eval/design_queries.jsonl` (20 min); filter and scope accuracy are re-scored from the run-5 results file without rerunning the agent (15 min).
 4. **MLflow run ids in RESULTS** (10 min): the experiment holds them; add one line per run.
 5. **Ablation**: nothing left; the baseline is measured under the same verifier and both judges.

@@ -121,13 +121,16 @@ during the first pass, not scoping decisions):
   the as-of discipline, the predecessor history, the benchmark) is not what this judge measures.
 - **Temporal check:** 5 cases of a predecessor's history as of a date before a known later event: 0 citations after
   the as-of date, 0 forbidden later-event terms.
-- **ISR extraction** (`eval/ISR_RESULTS.md`): the deterministic parser and the LLM both match the 4-record reference
-  set 20 of 20 fields, and agree with each other on 205 of 205 fields across 43 ISRs. Read that as agreement, not
-  accuracy: the reference set is four records from the demo project, hand-entered by another agent and not yet confirmed
-  against the PDFs by a person, and the parser was tuned on those same four. Three self-consistency disagreements on
-  P158364 are unexplained, and one change event on P176543 carries a date one day off its report. The predecessor
-  timeline in the demo is built from exactly these records; decision D17 marks the feature provisional until a person
-  has checked them and added at least six more.
+- **ISR extraction** (`eval/ISR_RESULTS.md`, run of November 2): the deterministic parser matches the 13-record
+  reference set on 65 of 65 values and 65 of 65 page numbers, the LLM on 65 of 65 values, and the two agree with each
+  other on 205 of 205 values across 43 ISRs; 9 of 9 change events between consecutive reference reports are reproduced.
+  Read that as agreement, not accuracy: the records were entered from the PDF pages by two agents (four on October 30,
+  nine on November 2, each before reading the parser's output) and no person has confirmed them yet, and the parser's
+  rating rule was tuned on the first four and its page rule on one of the nine. One self-consistency disagreement
+  remains, on P158364, and it is the Bank's own reports disagreeing: the September 2022 ISR prints the previous
+  political-and-governance risk as Substantial where the March 2022 ISR rated it High. Two earlier flags were one ISR
+  filed twice in the document catalogue, now dropped. Decision D17 keeps the feature provisional until Abhiyan has
+  confirmed the 13 records (`reference/VERIFY_CHECKLIST.md`).
 - **Procurement:** the tool's benchmark counts match an independent SQL recomputation for all three cohorts checked.
 
 Limitations of this eval, as written in the results file:

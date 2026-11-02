@@ -439,6 +439,20 @@ Parser change: WDS text for P181456 seq 3 (Oct 2026) has no form feeds, so every
 pages before the fix). `split_pages` now falls back to the "Page k of n" markers; it decides whether a marker opens
 or closes a page by whether only a short header (under 400 characters) precedes the first one. Tested both ways.
 
+## Phase 03b: official rerun on the 13-record reference set (Nov 2, 15:32 and 15:44 UTC)
+Two serverless runs of `03b_isr_history` (`data/logs/isr_history_run_output.json` holds the second). First run:
+parser 65 of 65 values and pages; LLM 60 of 65 because one call returned an empty body for P181456 seq 3 (schema
+validation error, counted as 5 missing values); self-consistency 1 disagreement (down from 3 after the duplicate
+filing was dropped); reference change events "9 of 10", the miss being the governance-risk change the reference set
+places between seq 5 (2020) and seq 10 (2022) because it has no records in between, while the pipeline sees it on
+2021-04-06 from seq 7: a gap in the reference set, not an extraction miss. Fixed before the second run by deriving
+reference events only between reference records with consecutive sequence numbers. Second run: parser 65 of 65
+values and 65 of 65 pages; LLM 65 of 65 values and 63 of 65 pages (413 s); parser-LLM agreement 205 of 205 over 43
+ISRs; 1 self-consistency disagreement (P158364 seq 11, genuine); 9 of 9 reference events over 7 consecutive pairs;
+37 change events; 151 history chunks. `ai_extract` no longer errors (its variant result is read through JSON) but
+mapped 0 of 65 values onto the schema fields; the parser is the primary method (D35) and the LLM the check, so this
+is reported and not chased further today.
+
 ## Review of the written deliverables (Nov 2; separate reader, as the interviewer)
 Numbers matched the results files. Fixed: the second-judge result was missing where 0.73 vs 0.60 was stated as a
 ranking (demo script, Q&A 12/13/15, proposal 2.3) and the proposal still said the judge's human agreement was

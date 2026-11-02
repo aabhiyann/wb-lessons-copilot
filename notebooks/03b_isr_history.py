@@ -163,7 +163,10 @@ try:
         raw = row["fields"]
         # Spark returns the ai_extract result as a variant (VariantVal) on serverless env 4: read it through JSON.
         fields = raw if isinstance(raw, dict) else (json.loads(raw.toJson()) if hasattr(raw, "toJson") else (raw.asDict() if hasattr(raw, "asDict") else {}))
-        values = {name: RatingValue(current=(fields.get(label) or None)) for name, label in AI_EXTRACT_FIELDS.items()}
+        # version 2.1 nests the answers: {"response": {label: {"value": ...}}, "error_message": ..., "metadata": ...}
+        answers = fields.get("response", fields) if isinstance(fields, dict) else {}
+        values = {name: RatingValue(current=((answers.get(label) or {}).get("value") if isinstance(answers.get(label), dict) else answers.get(label)) or None)
+                  for name, label in AI_EXTRACT_FIELDS.items()}
         extractions[row["doc_id"]]["ai_extract"] = IsrExtraction(**values)
 except Exception as error:  # noqa: BLE001
     ai_extract_error = f"{type(error).__name__}: {str(error)[:600]}"
