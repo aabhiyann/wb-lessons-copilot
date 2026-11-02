@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import type { SimilarProject } from '../types'
+import { projectUrl } from './ProjectIds'
 import styles from './SimilarProjects.module.css'
 
 type SortKey = 'match_score' | 'evaluation_fy' | 'outcome_score' | 'country_name'
@@ -71,7 +72,7 @@ export function SimilarProjects({ projects, baseRates, relaxed }: Props) {
             {sorted.map((p) => (
               <tr key={p.project_id} className={p.is_close_match ? styles.close : ''}>
                 <td>
-                  <a href={`https://projects.worldbank.org/en/projects-operations/project-detail/${p.project_id}`} target="_blank" rel="noreferrer">
+                  <a href={projectUrl(p.project_id)} target="_blank" rel="noreferrer">
                     {p.project_id}
                   </a>
                   <div className={styles.name}>{p.name}</div>

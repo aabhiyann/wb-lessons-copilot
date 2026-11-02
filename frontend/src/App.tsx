@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { fetchFilterOptions, understand } from './api'
 import { copyText, findingsToMarkdown } from './export'
 import { Building } from './components/Building'
@@ -48,6 +48,15 @@ export default function App() {
   const [options, setOptions] = useState<FilterOptions | null>(null)
   const [citation, setCitation] = useState<Citable | null>(null)
   const { run, cancel, events, result, error, status } = useAgentRun()
+  const resultsRef = useRef<HTMLElement>(null)
+
+  // On one column (phone, narrow window) the answer lands below the brief: bring it into view when it arrives.
+  useEffect(() => {
+    if (!result || !resultsRef.current) return
+    if (!window.matchMedia?.('(max-width: 67.99rem)').matches) return
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    resultsRef.current.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' })
+  }, [result])
 
   useEffect(() => {
     fetchFilterOptions().then(setOptions).catch(() => setOptions(null))
@@ -148,7 +157,7 @@ export default function App() {
           ) : null}
         </aside>
 
-        <section className={styles.results} aria-label="Evidence and findings">
+        <section ref={resultsRef} className={styles.results} aria-label="Evidence and findings">
           {result ? (
             <>
               {result.message ? <p className={`${styles.banner} ${styles[result.coverage]}`}>{result.message}</p> : null}

@@ -197,3 +197,14 @@ describe('DescribeForm keyboard', () => {
     expect(onSubmit).toHaveBeenCalledWith('A rural water project') // the form trims
   })
 })
+
+describe('ProjectIds', () => {
+  it('sets project ids in the identifier face and links them to the project page', async () => {
+    const { ProjectIds } = await import('../components/ProjectIds')
+    render(<p><ProjectIds text="P176543 was restructured; see also P143036 and the number 1234567." /></p>)
+    const links = screen.getAllByRole('link')
+    expect(links.map((a) => a.textContent)).toEqual(['P176543', 'P143036'])
+    expect(links[0]).toHaveAttribute('href', 'https://projects.worldbank.org/en/projects-operations/project-detail/P176543')
+    expect(screen.getByText(/the number 1234567/)).toBeInTheDocument()
+  })
+})

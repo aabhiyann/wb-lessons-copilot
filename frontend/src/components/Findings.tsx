@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { Finding } from '../types'
+import { ProjectIds } from './ProjectIds'
 import styles from './Findings.module.css'
 
 const GROUPS: { type: Finding['type']; title: string }[] = [
@@ -57,7 +58,9 @@ export function Findings({ findings, onCite, onCopy }: Props) {
                   <span className={`${styles.basis} ${styles[f.basis]}`} title={BASIS_HELP[f.basis]}>
                     {f.basis}
                   </span>
-                  <p className={styles.text}>{f.text}</p>
+                  <p className={styles.text}>
+                    <ProjectIds text={f.text} />
+                  </p>
                   <div className={styles.chips}>
                     {f.citations.map((id) => (
                       <button key={id} type="button" className={styles.chip} onClick={() => onCite(id)} aria-label={`Show evidence ${id}`}>
