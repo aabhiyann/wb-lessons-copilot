@@ -20,6 +20,10 @@ later leaks in."
 
 1. Click the preset **Nepal digital transformation (follows P176543)**. The description fills and the as-of date
    becomes 2025-10-01.
+   "The new project, P511767: USD 50 million IDA plus 40 from ADB, data centre, GovCloud, cybersecurity, national ID;
+   no connectivity. Its predecessor, Digital Nepal Acceleration: 140 million, broadband, cancelled in 2024. The as-of
+   date simulates the design stage: October 2025, after the cancellation, before this project's approval in February
+   2026, so the predecessor's whole history is visible and nothing about the new project is." (`docs/demo_facts.json`)
    "Nepal Digital Transformation, the 2026 project that replaced Digital Nepal Acceleration. The clock is set to late
    2025, the design period."
 2. Click **Find lessons**. Wait for the filters (about 8 s).

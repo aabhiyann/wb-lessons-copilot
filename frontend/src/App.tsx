@@ -29,7 +29,7 @@ export const PRESETS: Preset[] = [
   {
     label: 'Nepal digital transformation (follows P176543)',
     description:
-      'Nepal Digital Transformation project: expand broadband to rural municipalities, build a national data exchange platform and digital ID integration, and strengthen the cybersecurity agency. IPF, roughly USD 140 million. Follows the Digital Nepal Acceleration project P176543.',
+      'Nepal Digital Transformation project: upgrade the government data centre and build a government cloud, strengthen cybersecurity (a security operations centre and a cyber response centre), modernise the national ID system and link it to an integrated social protection registry, and deliver digital public services. IPF, about USD 50 million IDA with USD 40 million ADB co-financing; no connectivity component. Follows the Digital Nepal Acceleration project P176543 (USD 140 million, broadband, cancelled).',
     asOfDate: '2025-10-01',
   },
   { label: 'Nepal rural water (follows P143036)', description: EXAMPLE },
@@ -158,6 +158,10 @@ export default function App() {
         <section ref={resultsRef} className={styles.results} aria-label="Evidence and findings">
           {result ? (
             <>
+              <p className={styles.asOf}>
+                Design stage simulated as of <strong>{String(result.how_made?.as_of_date ?? 'today')}</strong>: nothing dated after it was used.
+                {result.how_made?.exclude_project_id ? ` ${String(result.how_made.exclude_project_id)} itself was excluded.` : ''}
+              </p>
               {result.message ? <p className={`${styles.banner} ${styles[result.coverage]}`}>{result.message}</p> : null}
               <Findings findings={result.findings} onCite={cite} onCopy={() => copyText(findingsToMarkdown(result))} />
               <ContrastPanel evidence={result.evidence} projects={result.similar_projects} onCite={cite} />

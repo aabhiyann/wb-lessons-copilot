@@ -97,6 +97,7 @@ export function FilterChips({ filters, options, inScope, reason, unmatched, sugg
         <label className={styles.field}>
           <span>As of date</span>
           <input type="date" value={asOfDate} onChange={(e) => onAsOfDateChange(e.target.value)} disabled={busy} />
+          <span className={styles.asOfHint}>Simulating the design stage: only evidence dated on or before {asOfDate || 'today'} is used.</span>
         </label>
       </div>
       {unmatched && Object.keys(unmatched).length > 0 ? (

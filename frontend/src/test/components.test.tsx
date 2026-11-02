@@ -97,6 +97,7 @@ describe('FilterChips: typed related project ids', () => {
     await user.type(box, 'p176543')
     await user.click(screen.getByRole('button', { name: 'Add' }))
     expect(screen.getByRole('checkbox', { name: /P176543 \(added by you\)/ })).toBeChecked()
+    expect(screen.getByText(/Simulating the design stage: only evidence dated on or before 2026-10-30 is used/)).toBeInTheDocument()
     await user.type(box, 'nepal')
     await user.keyboard('{Enter}')
     expect(screen.getByRole('alert')).toHaveTextContent('P followed by six digits')

@@ -480,6 +480,20 @@ headline. Live (water preset, v18): 12 passages from 5 projects, 2 successful (6
 the first successful block is P143036 itself (an IEG review passage and an ISR status passage); run ended with 5
 findings, coverage supported. Screenshot 13.
 
+## Step 2 (Abhiyan's Nov 2 brief): the two Nepal projects kept apart
+Checked against the Projects API on Nov 2: P176543 Digital Nepal Acceleration, IDA 140,000,000, approved 2022-06-16,
+PDO "expand access to broadband...", closed; P511767 Nepal Digital Transformation, total 50,000,000, approved
+2026-02-09, components data centre and GovCloud, cybersecurity, national ID, social protection registry, digital
+services (no connectivity component; the ADB USD 40 million co-financing is from `docs/PROJECT_BRIEF.md`, the API has
+no field for it). P511767 is not in the projects download (0 rows), so the agent cannot find the project itself.
+Three texts described the new project with the predecessor's attributes: the UI preset and the demo-morning warm run
+("expand broadband ... roughly USD 140 million") and eval design query dq02 ("broadband ... IDA about US$150m"). All
+three now describe P511767's own components and financing and name the predecessor's figures after "Follows".
+`docs/demo_facts.json` pins ids, amounts, dates and the as-of rationale; `tests/test_demo_facts.py` checks the facts,
+the three texts and the as-of date (2025-10-01 sits after the cancellation note and before the approval). The UI now
+says what the date means beside the control ("Simulating the design stage: only evidence dated on or before ... is
+used") and above the answer ("Design stage simulated as of ...: nothing dated after it was used").
+
 ## Review of the written deliverables (Nov 2; separate reader, as the interviewer)
 Numbers matched the results files. Fixed: the second-judge result was missing where 0.73 vs 0.60 was stated as a
 ranking (demo script, Q&A 12/13/15, proposal 2.3) and the proposal still said the judge's human agreement was

@@ -1,0 +1,30 @@
+{
+  "checked_on": "2026-11-02",
+  "sources": [
+    "Projects API v2 (P176543) and v3 (P511767), fetched 2026-11-02",
+    "docs/PROJECT_BRIEF.md (ADB co-financing of P511767, not in the Projects API fields)"
+  ],
+  "projects": {
+    "P511767": {
+      "name": "Nepal Digital Transformation Project",
+      "role": "the project being designed in the demo",
+      "board_approval_date": "2026-02-09",
+      "ida_usd": 50000000,
+      "adb_cofinancing_usd": 40000000,
+      "has_connectivity_component": false,
+      "components_in_brief": "government data centre and GovCloud, cybersecurity (SOC, NOC, forensics lab), national ID modernisation, integrated social protection registry, digital public services",
+      "in_projects_download": false
+    },
+    "P176543": {
+      "name": "Digital Nepal Acceleration (DNA) Project",
+      "role": "the cancelled predecessor whose history the demo shows",
+      "board_approval_date": "2022-06-16",
+      "ida_usd": 140000000,
+      "has_connectivity_component": true,
+      "status": "Closed (credit cancelled May 2024; Note on Cancelled Operation dated 2024-11-22)",
+      "pdo": "To expand access to broadband in Project areas, to improve the capacity of individuals to engage in the digital economy, and to enhance the foundations for digital government."
+    }
+  },
+  "demo_as_of_date": "2025-10-01",
+  "why_this_as_of_date": "the design stage of P511767: after DNA's cancellation note (Nov 2024) and before P511767's approval (Feb 2026), so the predecessor's whole history is visible and nothing about the new project is"
+}

@@ -32,7 +32,7 @@ curl -s -o /dev/null -w "   /api/filters HTTP %{http_code}\n" -H "Authorization:
 
 echo "5/5 warm run of the demo query (about a minute; nothing else may use the model endpoint now)"
 curl -s -N --max-time 300 -H "Authorization: Bearer $TOK" -H "Content-Type: application/json" -X POST "$URL/api/ask" \
-  -d '{"description":"Nepal Digital Transformation project: expand broadband to rural municipalities, build a national data exchange platform and digital ID integration, and strengthen the cybersecurity agency. IPF, roughly USD 140 million. Follows the Digital Nepal Acceleration project P176543.","related_project_ids":["P176543"],"as_of_date":"2025-10-01"}' \
+  -d '{"description":"Nepal Digital Transformation project: upgrade the government data centre and build a government cloud, strengthen cybersecurity (a security operations centre and a cyber response centre), modernise the national ID system and link it to an integrated social protection registry, and deliver digital public services. IPF, about USD 50 million IDA with USD 40 million ADB co-financing; no connectivity component. Follows the Digital Nepal Acceleration project P176543 (USD 140 million, broadband, cancelled).","related_project_ids":["P176543"],"as_of_date":"2025-10-01"}' \
   | grep -A1 '^event: result' | tail -1 | cut -c7- | jq -r '"   findings: " + (.findings|length|tostring) + ", coverage: " + .coverage + ", first draft passed: " + (.verification.first_draft_passed|tostring)'
 
 echo
