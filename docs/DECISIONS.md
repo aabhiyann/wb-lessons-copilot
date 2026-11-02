@@ -307,6 +307,14 @@ This file is the answer to "why did you do it this way?" Add to it as you build.
   16 of 30 in the other (v1.1: 20, 22). **Not shipped; v1.1 stays live; the file stays in the repo as the measured
   candidate.** The hand check (0 of 10 scored at the time of writing) can still change the reading of the judge, not of
   the comparison: the comparison's own noise is visible in the two v1.1 repeats.
+- **Failure analysis (Nov 2, later; `eval/support_failures.py`, no new model calls):** questions and success factors
+  out, 57% supported (full) against 77% (baseline); findings citing two or more projects 26% against 57% for one; 34 of
+  the full agent's 104 failures quote a rating or row the judge never saw. The AI assistant's taxonomy of the 104 (not a
+  measurement): 36 questions scored as claims, 28 unstated conclusions, 23 outcome attributions, 12 combined links, 5
+  judge blind spot, 0 should-have-been-questions. Sheet `eval/support_failure_taxonomy.csv`, Abhiyan's
+  `judge_disagreement` column empty. The next experiment, if the hand check confirms the judge, is on the
+  success-factor type itself (what it asserts), not on wording; it goes in the proposal, not into the prompt before
+  Thursday.
 
 ## D48. Unity Catalog trace storage: set up, one grant short of working from the app (Nov 2, 1-hour box)
 - **What was done:** the workspace refuses schema-level trace locations ("use UC table prefix locations"), and refuses to

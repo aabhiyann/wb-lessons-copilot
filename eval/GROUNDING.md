@@ -18,6 +18,18 @@ Support by finding type (supported / partial / unsupported):
 - v1.2 rep 1: design_question 12 / 5 / 34; recurring_lesson 33 / 5 / 9; risk 29 / 1 / 6; success_factor 6 / 7 / 14
 - v1.2 rep 2: design_question 16 / 3 / 36; recurring_lesson 35 / 3 / 6; risk 17 / 1 / 16; success_factor 2 / 5 / 19
 
+## Where the run-4 support failures are (Nov 2, `eval/support_failures.py`, existing files only)
+
+With design questions and success factors left out, run 4 reads 57% fully supported for the full agent against 77% for
+the baseline, so the success-factor type carries the gap. Findings citing two or more projects are supported 26% of the
+time against 57% for one project (baseline 55% against 67%). Of the full agent's 104 partial or unsupported findings,
+34 quote an outcome-facts rating or cite a structured row the judge never saw. The AI assistant's reading of the 104
+(`eval/support_failure_taxonomy.csv`, `judge_disagreement` column left for Abhiyan): 36 are design questions whose
+premise the passage states, 28 topic-matches with an unstated conclusion, 23 outcomes attributed to an activity, 12
+true facts joined into a link no passage states, 5 the judge's blind spot, 0 claims that should have been questions.
+The 35 attribution and combined-link cases are what the v1.2 rule aimed at; it halved the wording without moving the
+judge. Full tables in `eval/RESULTS.md`.
+
 ## Ship rule (Abhiyan, Nov 2)
 
 Deploy v1.2 only if support improves in both repeats, anticipation does not drop beyond the run-to-run spread, the interpretation share stays reasonable, and the hand check has been scored. _Verdict written by hand below after reading the table._

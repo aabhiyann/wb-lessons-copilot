@@ -185,6 +185,63 @@ and the other passed first-draft verification 16 of 30 times against 20 and 22. 
 under both prompts (2 to 7 of about 26), so the problem is what those findings assert, not only the verb. **Not shipped:
 v1.1 stays live** (Abhiyan's rule: support up in both repeats, anticipation within the spread, hand check scored). D47.
 
+### Where the support failures are (Nov 2, `eval/support_failures.py`, run-4 file, no new model calls)
+
+| system | subset | judged | supported | partial | unsupported | supported | supported or partial |
+|---|---|---:|---:|---:|---:|---:|---:|
+| full | questions out | 107 | 53 | 17 | 37 | 50% | 65% |
+| full | questions and success factors out | 82 | 47 | 13 | 22 | 57% | 73% |
+| full | questions out, cites one project | 80 | 46 | 10 | 24 | 57% | 70% |
+| full | questions out, cites two or more projects | 27 | 7 | 7 | 13 | 26% | 52% |
+| baseline | questions out | 150 | 94 | 12 | 44 | 63% | 71% |
+| baseline | questions and success factors out | 100 | 77 | 4 | 19 | 77% | 81% |
+| baseline | questions out, cites one project | 94 | 63 | 6 | 25 | 67% | 73% |
+| baseline | questions out, cites two or more projects | 56 | 31 | 6 | 19 | 55% | 66% |
+
+- **Success factors carry the gap.** With questions and success factors left out, 57% of the full agent's findings and
+  77% of the baseline's are fully supported (Abhiyan's reading of the table, confirmed). Recurring lessons and risks:
+  55% and 62% (full) against 77% and 78% (baseline).
+- **Cross-project findings are the weak form.** A full-agent finding whose citations span two or more projects is
+  fully supported 26% of the time against 57% for one project; the baseline shows the same direction, 55% against 67%.
+  The full agent is asked to contrast and generalise, which is where it stretches; the 27 such findings are a quarter of
+  its claims.
+- **Judge blind spot.** The judge saw only the cited passages, not the outcome-facts line or the procurement rows the
+  model also had. Of the full agent's 104 partial or unsupported findings, 3 also cite a structured row and 33 quote an
+  outcome-facts rating ("Highly Satisfactory", "efficacy rated Modest"); 34 either. Baseline: 37 of 118 quote a rating,
+  none cites a row. The judge was told a rating taken from elsewhere does not count against the finding, but its
+  reasoning names the missing rating in most of those 33, so some of them are the judge's miss, not the model's.
+- **Error taxonomy (the AI assistant's reading of the 104, not a measurement; `eval/support_failure_taxonomy.csv`, with an empty
+  `judge_disagreement` column for Abhiyan's hand check):**
+
+| category | count | mostly |
+|---|---:|---|
+| design question whose premise the passage states; the judge scored the question as a claim | 36 | all design questions |
+| topic matches, the conclusion or generalisation is not stated | 28 | 11 lessons, 11 questions with a premise not in the passage, 6 risks |
+| outcome or rating attributed to an activity the passage only describes | 23 | 13 success factors, 6 risks |
+| true facts, often from two projects, combined into a link no passage states | 12 | 5 success factors, 4 lessons |
+| leans on a structured row or an outcome-facts rating the judge did not see | 5 | 2 lessons, the one procurement finding |
+| a claim that should have been a design question | 0 | the prescriptive content already lands in the questions |
+
+  Read together: 36 of the 104 are questions the judge could not call supported by construction, and 5 more are the
+  judge's blind spot; the 63 that remain are the model's, and 35 of those (attribution and combined links) are the
+  causal and comparative claims that the success-factor type invites. That is what the v1.2 prompt rule aimed at, and
+  it halved the unlabelled causal wording without moving this judge (above).
+
+- **Three examples for the interview** (finding, what the cited passage says, label):
+  1. *Success factor, P160717* (case bt_P104164): "The introduction of a Performance-Based Financing (PBF) system was
+     highlighted as a key driver of the Highly Satisfactory outcome." The lesson passage says PBF "proved to be an
+     innovative approach to enhancing performance" and "led to production of quality statistics"; "Highly Satisfactory"
+     is the outcome-facts rating. Judge: unsupported. The AI assistant's category: outcome attribution, and a candidate for judge
+     disagreement, since the passage is itself causal about performance, just not about the rating.
+  2. *Recurring lesson, P071259* (case bt_P149091): "Inclusion of performance-based incentives, such as the Performance
+     Enhancement Agreement (PEA), was linked to improved financial sustainability and service delivery." The efficacy
+     passages report "The PEAs have been successfully implemented" and, separately, "LWSC's sustainability has improved
+     as a result of its much improved financial position". Judge: unsupported. Category: true facts combined into a link.
+  3. *Recurring lesson, P114264* (case bt_P154447): "Projects that revised their development objectives during
+     implementation, such as the Ghana Commercial Agriculture Project, still achieved a Satisfactory IEG outcome." The
+     objectives passage states the PDO was revised twice; the rating is from the facts line the judge never saw.
+     Judge: unsupported. Category: judge blind spot.
+
 ## Judge vs judge (second model), and judge vs human
 
 **Second judge, measured (`eval/rejudge.py`, Nov 2, `eval/results/rejudge_meta-llama-3-3-70b-instruct_results_20261101T212926Z.json`):** the same 60 sets of findings from run 4 (30 full, 30 baseline), the same prompt, judged by `databricks-meta-llama-3-3-70b-instruct` instead of `databricks-gpt-oss-120b`.
