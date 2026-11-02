@@ -153,6 +153,26 @@ this: a wrong attribution with a real citation id and a correct rating word pass
 its design: it quotes single passages; the full agent is asked to contrast and generalise across projects, which is
 where the stretching happens.
 
+**Hand check, how it is set up (Nov 2, evening; `eval/make_blind_sheets.py`, `eval/merge_hand_checks.py`).** Two blind sheets,
+no judge label or reasoning on them. Set 1 (`eval/support_hand_check_blind.md`): the 10 findings above. Set 2
+(`eval/support_hand_check_blind_2.md`): 8 full-agent findings not in set 1 that cite exactly one passage shorter than
+1,500 characters, drawn at random with seed 20261102 from the 18 eligible (Abhiyan asked for passages under 800
+characters; only 2 of the 101 single-passage findings have one that short, since the chunker aims at about 1,000 to
+1,500 characters; eligible by threshold: 800 gives 2, 1,000 gives 4, 1,200 gives 8, 1,500 gives 18). The filter limits
+what set 2 can say about longer passages and about findings that combine several passages, which is where the
+cross-project stretching happens (above): set 2 measures the judge on the easy end. Readers: Abhiyan on both sets, a
+second reader on set 2 only, each separately; readings are kept per reader in `eval/support_hand_check_readings.csv`
+with the judge's labels in separate files, and two AI readings of set 1 (two AI assistants) are recorded there
+as AI readers, not as human ones. Agreement is reported per reader against the judge, between the two humans, and with
+the n for each; the judge-vs-reader figures stay hidden (`--reveal`) until both readers are done.
+
+**The passage text the readers see is exactly what the judge saw**, the chunk text cut at 3,500 characters (checked
+by `make_blind_sheets.py` against the passage cache; no passage in either set reaches the cut, so all are whole), with
+one exception that is recorded: the first version of the set-1 sheet (Nov 2, afternoon) cut each passage at 1,500
+characters, and 10 of its 13 passages lost between 18 and 779 characters. Abhiyan's quick first pass on set 1 was read
+on that cut sheet and is recorded as such in the readings file; the sheet was regenerated with the full judge text
+before any other reader saw it.
+
 **Caveats:** one LLM judge, strict by instruction, not yet calibrated against a person: `eval/support_hand_check.csv`
 holds 10 full-agent findings (5 documented, 3 interpretation, 2 observed where available) with their passages and the
 judge's label for Abhiyan to score; agreement will be reported here. The judge saw only the cited passages, not the
