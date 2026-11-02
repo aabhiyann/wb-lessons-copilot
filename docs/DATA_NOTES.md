@@ -348,6 +348,14 @@ Tests passing; 11 of 15 traced numbers matched. Findings and what was done:
   from the Documents API and the client's User-Agent carries the author's email (by design, so the Bank can
   contact the caller).
 
+## Phase 07 addendum: export, print, first paint (Nov 2)
+"Copy as Markdown" in the Findings header: the findings grouped as on screen, each with its basis label and citation
+ids, the cited sources with their document links, and a provenance footer (filters, as-of date, coverage, trace id),
+so a paste into a draft PAD stays auditable. A print stylesheet gives one column, hides controls, opens the how-made
+panel, and keeps a finding or a table row on one page. The chart library (recharts) is now loaded only when a result
+renders: the main bundle went from about 620 KB to 257 KB (81 KB gzipped), with the procurement view a separate
+365 KB chunk. A system/light/dark control in the masthead (earlier on Nov 2) stores the choice per browser.
+
 ## Review of the written deliverables (Nov 2; separate reader, as the interviewer)
 Numbers matched the results files. Fixed: the second-judge result was missing where 0.73 vs 0.60 was stated as a
 ranking (demo script, Q&A 12/13/15, proposal 2.3) and the proposal still said the judge's human agreement was
