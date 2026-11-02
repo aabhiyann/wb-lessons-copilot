@@ -356,6 +356,20 @@ panel, and keeps a finding or a table row on one page. The chart library (rechar
 renders: the main bundle went from about 620 KB to 257 KB (81 KB gzipped), with the procurement view a separate
 365 KB chunk. A system/light/dark control in the masthead (earlier on Nov 2) stores the choice per browser.
 
+## Phase 07 addendum: accessibility audit of the deployed app (Nov 2)
+
+axe-core 4.10.2, injected into the live page in Brave with a result on screen (Nepal digital run), rules wcag2a,
+wcag2aa, wcag21aa and best-practice, in both themes. Light theme before the fix: 32 colour-contrast nodes, all the
+same cause, the muted text token `--ink-3` (#7a858e) at 3.47:1 on the paper tone and 3.76:1 on white for 8.4 to
+9.8 pt labels (kicker, section headings, table sequence numbers, hints, footer); and one `aria-prohibited-attr`
+(an `aria-label` on the chart's plain `div`). Dark theme: no violations. Nothing else fired: the drawer is a
+labelled modal dialog with a focus trap and Escape, every control has a name, the regions are labelled.
+Fix: `--ink-3` is #636d76 in light (4.86:1 on paper, 5.28:1 on white, 4.60:1 on the raised surface) and #8b9490
+in dark (4.80:1 on the raised surface); the chart container is `role="img"`. Re-run after deploy: 0 violations
+in either theme; axe still lists 11 `color-contrast` nodes as "incomplete", which is its label for elements it
+cannot measure (text over the chart's gradient and the tinted rating cells), not failures. Tracked files were
+also scanned for token patterns (`dapi…`, `dose…`, inline client secrets): none.
+
 ## Review of the written deliverables (Nov 2; separate reader, as the interviewer)
 Numbers matched the results files. Fixed: the second-judge result was missing where 0.73 vs 0.60 was stated as a
 ranking (demo script, Q&A 12/13/15, proposal 2.3) and the proposal still said the judge's human agreement was
