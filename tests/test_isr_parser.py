@@ -71,7 +71,8 @@ def test_missing_rows_stay_none():
 
 def test_pages_fall_back_to_footers_when_text_has_no_form_feeds():
     from src.history.isr_parser import find_row, split_pages
-    text = ("Overall Ratings\nProgress towards achievement of PDO \uf06c Satisfactory \uf06c Satisfactory\nPage 1 of 3\n"
+    filler = "Project Development Objective text. " * 15  # a real first page is long; the marker comes after it
+    text = (filler + "Overall Ratings\nProgress towards achievement of PDO \uf06c Satisfactory \uf06c Satisfactory\nPage 1 of 3\n"
             "Risks\nPolitical and Governance \uf06c Moderate \uf06c Moderate \uf06c Moderate\nPage 2 of 3\nResults\nPage 3 of 3\n")
     assert len(split_pages(text)) == 3
     assert find_row(text, "Progress towards achievement of PDO").page == 1
