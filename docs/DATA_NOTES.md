@@ -450,8 +450,11 @@ reference events only between reference records with consecutive sequence number
 values and 65 of 65 pages; LLM 65 of 65 values and 63 of 65 pages (413 s); parser-LLM agreement 205 of 205 over 43
 ISRs; 1 self-consistency disagreement (P158364 seq 11, genuine); 9 of 9 reference events over 7 consecutive pairs;
 37 change events; 151 history chunks. `ai_extract` no longer errors (its variant result is read through JSON) but
-mapped 0 of 65 values onto the schema fields; the parser is the primary method (D35) and the LLM the check, so this
-is reported and not chased further today.
+mapped 0 of 65 values onto the schema fields: version 2.1 nests its answers as `{"response": {label: {"value": ...}}}`
+(seen with one SQL call on the warehouse). Third run (15:55 UTC, the reported one): all three methods 65 of 65 values
+on the 13 records; `ai_extract` agrees with the parser on 205 of 205 values over the 43 ISRs in 20 s, the LLM on
+200 of 200 in 422 s with one call failing schema validation; everything else unchanged. The parser stays primary
+(D35): it is deterministic, free and cites a page; `ai_extract` returns no page.
 
 ## Review of the written deliverables (Nov 2; separate reader, as the interviewer)
 Numbers matched the results files. Fixed: the second-judge result was missing where 0.73 vs 0.60 was stated as a

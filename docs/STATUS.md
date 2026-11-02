@@ -25,7 +25,7 @@ prompt asked; "not done" means nothing yet. Evidence names the file or the live 
 | 03 | Smoke-test results with an honest note | done | DATA_NOTES: 24 hybrid queries, no filter violations, 0.21 to 2.29 s; what looks good and what does not |
 | 03 | Decisions: chunk size, overlap, patterns, dedupe, hybrid, TRIGGERED | done | D34, D36 (figures re-measured Nov 2) |
 | 03b ISR history | Tables exist with real counts | done | `silver_isr_reports` 53, `silver_isr_observations`, `gold_change_events` 37 (`eval/ISR_RESULTS.md`) |
-| 03b | `eval/ISR_RESULTS.md`: accuracy per field, self-consistency, change-event reproduction, method | done | Nov 2 run: parser 65/65 values and pages, LLM 65/65, 205/205 agreement, 1 self-consistency flag (genuine), 9/9 events over 7 consecutive pairs; `ai_extract` ran and mapped no values |
+| 03b | `eval/ISR_RESULTS.md`: accuracy per field, self-consistency, change-event reproduction, method | done | Nov 2 run (15:55 UTC): parser, LLM and `ai_extract` each 65/65 values; parser 65/65 pages; 205/205 agreement; 1 self-consistency flag (genuine); 9/9 events over 7 consecutive pairs |
 | 03b | Gate outcome recorded in D17 | partly | 13 records (Samoa 3 + 6 more added Nov 2 from the PDF pages); `verified_by` still null on all 13: D17 waits for Abhiyan's confirmation (`reference/VERIFY_CHECKLIST.md`) |
 | 03b | P176543 timeline matches the reference change events | done | 5 of 5 on P176543; 9 of 9 across the set (`eval/ISR_RESULTS.md`) |
 | 04 Tools | Functions exist with comments; wrappers pass tests | done | `src/agent/tools.py`, `tests/test_tools.py` |
