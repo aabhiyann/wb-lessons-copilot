@@ -65,11 +65,13 @@ def split_pages(text: str) -> list[str]:
     marks = list(_FOOTER.finditer(text))
     if len(marks) < 2:
         return pages
-    # Some extractions print the marker at the top of each page, some at the bottom: a marker preceded by
-    # only a short header (under 400 characters) is a page start, otherwise it is a page end.
-    if len(text[: marks[0].start()].strip()) < 400:
-        cuts = [m.start() for m in marks]
-        bounds = list(zip(cuts, cuts[1:] + [len(text)]))
+    # Some extractions print the marker at the top of each page, some at the bottom. When the text before the
+    # first marker is shorter than the text after the last one, the markers open pages (content follows each);
+    # otherwise they close pages (content precedes each).
+    lead, tail = text[: marks[0].start()], text[marks[-1].end():]
+    if len(lead.strip()) <= len(tail.strip()):
+        cuts = [m.start() for m in marks[1:]]
+        bounds = list(zip([0] + cuts, cuts + [len(text)]))
         return [text[a:b] for a, b in bounds]
     ends = [m.end() for m in marks]
     starts = [0] + ends[:-1]
