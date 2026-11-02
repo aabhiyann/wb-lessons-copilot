@@ -10,6 +10,8 @@ type Props = {
   busy: boolean
   presets?: Preset[]
   onPreset?: (preset: Preset) => void
+  /** false once the copilot has proposed filters: Run is then the primary action */
+  primary?: boolean
 }
 
 /**
@@ -19,7 +21,7 @@ type Props = {
  */
 const MOD = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl'
 
-export function DescribeForm({ onSubmit, busy, presets = [], onPreset }: Props) {
+export function DescribeForm({ onSubmit, busy, presets = [], onPreset, primary = true }: Props) {
   const [description, setDescription] = useState('')
 
   function submit() {
@@ -67,7 +69,7 @@ export function DescribeForm({ onSubmit, busy, presets = [], onPreset }: Props) 
         </div>
       ) : null}
       <div className={styles.row}>
-        <button type="submit" className={styles.button} disabled={busy}>
+        <button type="submit" className={primary ? styles.button : styles.buttonQuiet} disabled={busy}>
           {busy ? 'Working…' : 'Find lessons'}
         </button>
         <span className={styles.hint}>

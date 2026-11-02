@@ -1,0 +1,56 @@
+.details {
+  border-top: 1px solid var(--rule);
+  padding-top: 0.6rem;
+}
+
+.summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: baseline;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+
+.summary::-webkit-details-marker {
+  display: none;
+}
+
+.summary::before {
+  content: '+';
+  font-family: var(--font-mono);
+  color: var(--ink-3);
+  width: 1rem;
+}
+
+.details[open] .summary::before {
+  content: '\2212';
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.hint {
+  font-size: 0.85rem;
+  color: var(--ink-2);
+}
+
+.body {
+  padding-top: 0.9rem;
+}
+
+/* the wrapped section's own heading repeats the summary title; hide it inside the wrapper */
+.body > section > h2:first-child,
+.body > details > summary:first-child {
+  display: none;
+}
+
+@media print {
+  .summary::before {
+    display: none;
+  }
+}

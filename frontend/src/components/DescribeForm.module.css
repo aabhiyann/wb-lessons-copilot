@@ -66,6 +66,16 @@
   color: var(--accent-ink);
 }
 
+.buttonQuiet {
+  padding: 0.5rem 1rem;
+  font-weight: 600;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--r1);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.buttonQuiet:disabled,
 .button:disabled {
   opacity: 0.55;
   cursor: progress;

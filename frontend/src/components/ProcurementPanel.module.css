@@ -58,3 +58,10 @@
   font-size: 0.78rem;
   font-variant-numeric: tabular-nums;
 }
+
+.headline {
+  font-size: 1rem;
+  line-height: 1.5;
+  max-width: 68ch;
+  font-variant-numeric: tabular-nums;
+}

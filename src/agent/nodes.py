@@ -480,7 +480,8 @@ def respond(state: State, box: Toolbox) -> dict:
         "verification": {"passed": bool(verification.get("passed")), "problems": verification.get("problems") or [],
                          "first_draft_passed": verification.get("first_draft_passed"), "attempts": state.get("attempts") or 0,
                          "dropped_findings": dropped, "attempt_log": verification.get("attempt_log") or []},
-        "how_made": {"model": box.llm.model, "prompt_versions": {"understand": (state.get("understanding") or {}).get("prompt_version"),
+        # the understand node does not run when the browser sends proposed filters; the version in use is still the loaded one
+        "how_made": {"model": box.llm.model, "prompt_versions": {"understand": (state.get("understanding") or {}).get("prompt_version") or load_prompt("understand")[0],
                                                                 "synthesize": draft.get("prompt_version")},
                      "as_of_date": as_of_date.isoformat() if as_of_date else None, "as_of_fy": as_of_fy,
                      "exclude_project_id": state.get("exclude_project_id"), "relaxed": bool(state.get("relaxed")),

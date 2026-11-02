@@ -69,7 +69,7 @@ export function HowMade({ output }: Props) {
         </dd>
         <dt>Model</dt>
         <dd>
-          {String(how.model ?? '')}; prompts understand {prompts.understand ?? '—'}, synthesize {prompts.synthesize ?? '—'}
+          {String(how.model ?? '')}; prompts understand {prompts.understand ?? 'n/a'}, synthesize {prompts.synthesize ?? 'n/a'}
           {how.context_chars ? `; context ${Number(how.context_chars).toLocaleString()} chars` : ''}
         </dd>
         {Array.isArray(how.tool_errors) && how.tool_errors.length ? (

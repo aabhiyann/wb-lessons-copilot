@@ -2,7 +2,9 @@ import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } fro
 import { fetchFilterOptions, understand } from './api'
 import { copyText, findingsToMarkdown } from './export'
 import { Building } from './components/Building'
+import { Collapsible } from './components/Collapsible'
 import { ContrastPanel } from './components/ContrastPanel'
+import { ExecutiveSummary } from './components/ExecutiveSummary'
 import { DescribeForm, EXAMPLE, type Preset } from './components/DescribeForm'
 import { EvidenceDrawer, asHistory, type Citable } from './components/EvidenceDrawer'
 import { FilterChips } from './components/FilterChips'
@@ -14,10 +16,20 @@ const ProcurementPanel = lazy(() => import('./components/ProcurementPanel').then
 import { SimilarProjects } from './components/SimilarProjects'
 import { StepList } from './components/StepList'
 import { ThemeToggle } from './components/ThemeToggle'
-import type { FilterOptions, Filters, Understanding } from './types'
+import type { FilterOptions, Filters, Finding, Understanding } from './types'
 import { scrollToAnswer } from './scrollToAnswer'
 import { useAgentRun } from './useAgentRun'
 import styles from './App.module.css'
+
+/** The one line a closed procurement section shows: who has contracts and the 12-month benchmark. */
+function procurementSummary(result: { procurement: { precedents: { n_with_contracts?: number; n_projects?: number }; benchmark: { n?: number; by_horizon?: Record<string, number> } } }): string {
+  const p = result.procurement.precedents
+  const b = result.procurement.benchmark
+  const parts: string[] = []
+  if (p.n_projects) parts.push(`${p.n_with_contracts ?? 0} of ${p.n_projects} with contract awards`)
+  if (b.n && b.by_horizon?.['12m'] !== undefined) parts.push(`${Math.round(b.by_horizon['12m'] * 100)}% of ${b.n} signed a first contract by 12 months`)
+  return parts.join('; ')
+}
 
 function today(): string {
   return new Date().toISOString().slice(0, 10)
@@ -49,6 +61,7 @@ export default function App() {
   const [asOfDate, setAsOfDate] = useState(today())
   const [options, setOptions] = useState<FilterOptions | null>(null)
   const [citation, setCitation] = useState<Citable | null>(null)
+  const [citedBy, setCitedBy] = useState<Finding['basis'] | null>(null)
   const { run, cancel, events, result, error, status, startedAt, finishedAt } = useAgentRun()
   const resultsRef = useRef<HTMLElement>(null)
 
@@ -78,6 +91,8 @@ export default function App() {
 
   function handleRun() {
     void run({ description, filters, related_project_ids: related, as_of_date: asOfDate || null })
+    // the step list sits under the filters in the sticky aside: bring it into view as the run starts
+    window.setTimeout(() => document.getElementById('steps')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 150)
   }
 
   // Everything a citation chip can point at, keyed by id.
@@ -96,7 +111,13 @@ export default function App() {
     return map
   }, [result])
 
-  const cite = useCallback((id: string) => setCitation(citables.get(id) ?? { kind: 'row', id, row: { note: 'This id is not in the returned evidence.' } }), [citables])
+  const cite = useCallback(
+    (id: string, basis?: Finding['basis']) => {
+      setCitedBy(basis ?? null)
+      setCitation(citables.get(id) ?? { kind: 'row', id, row: { note: 'This id is not in the returned evidence.' } })
+    },
+    [citables],
+  )
   const closeDrawer = useCallback(() => setCitation(null), [])
   const running = status === 'running'
 
@@ -118,6 +139,7 @@ export default function App() {
           <DescribeForm
             onSubmit={handleDescribe}
             busy={understanding_busy || running}
+            primary={!understanding}
             presets={PRESETS}
             onPreset={(preset) => setAsOfDate(preset.asOfDate ?? today())}
           />
@@ -162,14 +184,35 @@ export default function App() {
                 Design stage simulated as of <strong>{String(result.how_made?.as_of_date ?? 'today')}</strong>: nothing dated after it was used.
                 {result.how_made?.exclude_project_id ? ` ${String(result.how_made.exclude_project_id)} itself was excluded.` : ''}
               </p>
+              <ExecutiveSummary output={result} onCite={cite} />
               {result.message ? <p className={`${styles.banner} ${styles[result.coverage]}`}>{result.message}</p> : null}
-              <Findings findings={result.findings} onCite={cite} onCopy={() => copyText(findingsToMarkdown(result))} />
               <ContrastPanel evidence={result.evidence} projects={result.similar_projects} onCite={cite} />
-              <SimilarProjects projects={result.similar_projects} baseRates={result.base_rates} relaxed={result.relaxed} />
-              <HistoryTimeline history={result.history} onCiteEvent={cite} onCiteEvidence={cite} />
-              <Suspense fallback={<p className={styles.banner}>Loading the procurement view…</p>}>
-                <ProcurementPanel procurement={result.procurement} onCite={cite} />
-              </Suspense>
+              <Findings findings={result.findings} onCite={cite} onCopy={() => copyText(findingsToMarkdown(result))} />
+              <Collapsible
+                id="similar"
+                title={`Similar projects (${result.similar_projects.length})`}
+                summary={`${result.similar_projects.filter((p) => String(p.successful) === 'true').length} rated Moderately Satisfactory or better${result.relaxed ? '; filters relaxed once' : ''}`}
+              >
+                <SimilarProjects projects={result.similar_projects} baseRates={result.base_rates} relaxed={result.relaxed} />
+              </Collapsible>
+              {result.history.length ? (
+                <Collapsible
+                  id="history"
+                  title="Predecessor history"
+                  summary={result.history.map((h) => `${h.project_id}: ${h.timeline.length} reports, ${h.change_events.length} rating changes`).join('; ')}
+                >
+                  <HistoryTimeline history={result.history} onCiteEvent={cite} onCiteEvidence={cite} />
+                </Collapsible>
+              ) : null}
+              <Collapsible
+                id="procurement"
+                title="Procurement precedents"
+                summary={procurementSummary(result)}
+              >
+                <Suspense fallback={<p className={styles.banner}>Loading the procurement view…</p>}>
+                  <ProcurementPanel procurement={result.procurement} onCite={cite} asOfDate={result.how_made?.as_of_date ? String(result.how_made.as_of_date) : null} />
+                </Suspense>
+              </Collapsible>
               <HowMade output={result} />
             </>
           ) : running ? (
@@ -180,7 +223,7 @@ export default function App() {
               <p>Describe the project on the left, accept or edit the filters the copilot proposes, and run. The answer is built from public World Bank data and arrives in about a minute:</p>
               <ol>
                 <li>Findings, each labelled observed, documented or interpretation, with the passage or row behind it.</li>
-                <li>The passages behind them, successful projects beside unsuccessful ones.</li>
+                <li>A summary of counts and the lead findings, then the passages behind them, successful projects beside unsuccessful ones.</li>
                 <li>The similar completed projects and how IEG rated them, as of the date you set.</li>
                 <li>A predecessor's implementation ratings report by report, with the changes and the reports that explain them.</li>
                 <li>How comparable projects procured, and how long their first contract took.</li>
@@ -198,7 +241,7 @@ export default function App() {
         </div>
       </footer>
 
-      <EvidenceDrawer item={citation} onClose={closeDrawer} />
+      <EvidenceDrawer item={citation} citedBy={citedBy} onClose={closeDrawer} />
     </div>
   )
 }

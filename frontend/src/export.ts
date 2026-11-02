@@ -1,3 +1,4 @@
+import { summaryCounts } from './components/ExecutiveSummary'
 import type { AgentOutput, Finding } from './types'
 
 const GROUP_TITLES: Record<Finding['type'], string> = {
@@ -21,6 +22,11 @@ export function findingsToMarkdown(output: AgentOutput): string {
     .join('; ')
   const asOf = String(output.how_made?.as_of_date ?? 'today')
   lines.push(`Filters: ${filters || 'none'}${output.relaxed ? ' (relaxed once: country dropped)' : ''}. As of ${asOf}. Coverage: ${output.coverage}.`, '')
+  const c = summaryCounts(output)
+  lines.push(
+    `Summary: ${c.comparables} comparable completed projects (${c.ratedWell} rated Moderately Satisfactory or better, ${c.ratedBelow} below); passages from ${c.withPassages.total} of them (${c.withPassages.successful} successful, ${c.withPassages.unsuccessful} unsuccessful); ${c.findings} verified findings citing ${c.sources} distinct sources${c.predecessor ? `; predecessor ${c.predecessor.id}: ${c.predecessor.reports} reports, ${c.predecessor.changes} rating changes` : ''}.`,
+    '',
+  )
   for (const type of Object.keys(GROUP_TITLES) as Finding['type'][]) {
     const items = output.findings.filter((f) => f.type === type)
     if (items.length === 0) continue

@@ -1,16 +1,17 @@
 import { useEffect, useRef } from 'react'
-import type { ChangeEvent, Evidence } from '../types'
+import type { ChangeEvent, Evidence, Finding } from '../types'
+import { projectUrl } from './ProjectIds'
 import styles from './EvidenceDrawer.module.css'
 
 export type Citable = { kind: 'evidence'; evidence: Evidence } | { kind: 'event'; event: ChangeEvent } | { kind: 'row'; id: string; row: Record<string, unknown> }
 
-type Props = { item: Citable | null; onClose: () => void }
+type Props = { item: Citable | null; citedBy?: Finding['basis'] | null; onClose: () => void }
 
 /**
  * Side drawer for a citation: the passage, its project, outcome, section and document link, or a change
  * event, or a procurement/benchmark row. Keyboard: focus moves in on open, Tab stays inside, Escape closes.
  */
-export function EvidenceDrawer({ item, onClose }: Props) {
+export function EvidenceDrawer({ item, citedBy = null, onClose }: Props) {
   const panelRef = useRef<HTMLDivElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
 
@@ -52,6 +53,7 @@ export function EvidenceDrawer({ item, onClose }: Props) {
             ×
           </button>
         </div>
+        {citedBy ? <p className={styles.citedBy}>Cited by a <strong>{citedBy}</strong> finding{citedBy === 'interpretation' ? ': the copilot\'s synthesis, not a quotation' : citedBy === 'documented' ? ': the finding restates this passage' : ': a number or rating read from the data'}.</p> : null}
         {item.kind === 'evidence' ? <EvidenceBody evidence={item.evidence} /> : null}
         {item.kind === 'event' ? <EventBody event={item.event} /> : null}
         {item.kind === 'row' ? <RowBody id={item.id} row={item.row} /> : null}
@@ -60,33 +62,59 @@ export function EvidenceDrawer({ item, onClose }: Props) {
   )
 }
 
+/** "icrr:34169556:11" -> document 34169556, part 11; "lesson:P105256_PPAR_2021_01:0" -> the lessons file row. */
+export function documentName(evidence: Evidence): string {
+  const parts = evidence.chunk_id.split(':')
+  const doc = parts.length === 3 ? parts[1] : evidence.chunk_id
+  return `${sourceName(evidence.source_type)} ${doc}`
+}
+
 function EvidenceBody({ evidence }: { evidence: Evidence }) {
+  const parts = evidence.chunk_id.split(':')
   return (
     <>
+      <h3 className={styles.docTitle}>{documentName(evidence)}</h3>
       <dl className={styles.meta}>
         <dt>Project</dt>
-        <dd>{evidence.project_id ?? '—'}</dd>
-        <dt>Source</dt>
         <dd>
-          {sourceName(evidence.source_type)}
-          {evidence.section ? ` · ${evidence.section.replaceAll('_', ' ')}` : ''}
-          {evidence.doc_date ? ` · ${evidence.doc_date}` : ''}
+          {evidence.project_id ? (
+            <a href={projectUrl(evidence.project_id)} target="_blank" rel="noreferrer">
+              {evidence.project_id}
+            </a>
+          ) : (
+            'not recorded'
+          )}
         </dd>
+        <dt>Date</dt>
+        <dd>{evidence.doc_date ?? 'not recorded'}</dd>
+        <dt>Section</dt>
+        <dd>
+          {evidence.section ? evidence.section.replaceAll('_', ' ') : 'not recorded'}
+          {parts.length === 3 ? ` · part ${parts[2]}` : ''}
+        </dd>
+        <dt>Page</dt>
+        <dd>not recorded for passages (the page is known for rating changes only)</dd>
         <dt>IEG outcome</dt>
         <dd>{evidence.outcome ?? 'unknown at the as-of date'}</dd>
         <dt>Retrieved by</dt>
         <dd>{retrievalName(evidence.retrieval)}</dd>
-        <dt>Chunk</dt>
+        <dt>Cited as</dt>
         <dd>
           <code>{evidence.chunk_id}</code>
         </dd>
+        <dt>Document</dt>
+        <dd>
+          {evidence.url ? (
+            <a href={evidence.url} target="_blank" rel="noreferrer">
+              Open the document
+            </a>
+          ) : (
+            'no link recorded'
+          )}
+        </dd>
       </dl>
+      <p className={styles.quoteLabel}>Exact excerpt</p>
       <blockquote className={styles.quote}>{evidence.text}</blockquote>
-      {evidence.url ? (
-        <a href={evidence.url} target="_blank" rel="noreferrer">
-          Open the document
-        </a>
-      ) : null}
     </>
   )
 }

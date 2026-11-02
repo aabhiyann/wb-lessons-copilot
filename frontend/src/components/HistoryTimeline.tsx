@@ -89,11 +89,11 @@ export function HistoryTimeline({ history, onCiteEvent, onCiteEvidence }: Props)
                               {value ? (
                                 event ? (
                                   <button type="button" className={`${styles.chip} ${styles[tone(value)] ?? ''} ${styles[event.change_type] ?? ''}`} onClick={() => onCiteEvent(event.event_id)} title={`${event.previous_value} → ${event.current_value} (${event.change_type}); open the report and the passage`}>
-                                    {SHORT[value] ?? value} {event.change_type === 'worsened' ? '▼' : event.change_type === 'improved' ? '▲' : '•'}
+                                    <span className={styles.word}>{value}</span> {event.change_type === 'worsened' ? '▼' : event.change_type === 'improved' ? '▲' : '•'}
                                   </button>
                                 ) : (
-                                  <span className={`${styles.chip} ${styles[tone(value)] ?? ''}`} title={value}>
-                                    {SHORT[value] ?? value}
+                                  <span className={`${styles.chip} ${styles[tone(value)] ?? ''}`} title={`${value} (${SHORT[value] ?? value})`}>
+                                    <span className={styles.word}>{value}</span>
                                   </span>
                                 )
                               ) : (
@@ -107,6 +107,19 @@ export function HistoryTimeline({ history, onCiteEvent, onCiteEvidence }: Props)
                   </tbody>
                 </table>
               </div>
+            ) : null}
+            {h.change_events.length > 0 ? (
+              <ul className={styles.changes} aria-label="Rating changes in words">
+                {h.change_events.map((e) => (
+                  <li key={e.event_id}>
+                    <button type="button" className={styles.changeLink} onClick={() => onCiteEvent(e.event_id)}>
+                      {FIELDS.find((f) => f.key === e.field)?.label ?? e.field.replaceAll('_', ' ')}: {e.previous_value ?? 'not rated'} to {e.current_value ?? 'not rated'} on{' '}
+                      {e.current_date}
+                      {e.current_page ? `, page ${e.current_page}` : ''}
+                    </button>
+                  </li>
+                ))}
+              </ul>
             ) : null}
             {h.evidence.length > 0 ? (
               <div className={styles.chips}>

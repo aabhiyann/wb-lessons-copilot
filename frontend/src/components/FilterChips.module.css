@@ -112,7 +112,7 @@
   font-size: 0.8rem;
 }
 
-.run {
+.addRow .run {
   padding: 0.5rem 1.1rem;
   font-weight: 600;
   border: 1px solid var(--accent);
@@ -121,11 +121,11 @@
   color: var(--accent-ink);
 }
 
-.run:disabled {
+.addRow .run:disabled {
   opacity: 0.55;
 }
 
-.stop {
+.addRow .stop {
   padding: 0.45rem 0.8rem;
   border: 1px solid var(--rule-strong);
   border-radius: var(--r1);

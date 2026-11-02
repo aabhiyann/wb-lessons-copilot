@@ -20,7 +20,7 @@ export function StepList({ events, running, startedAt = null, finishedAt = null 
   const elapsed = useElapsed(startedAt, finishedAt, running)
   if (events.length === 0 && !running) return null
   return (
-    <section aria-live="polite" className={styles.wrap}>
+    <section id="steps" aria-live="polite" className={styles.wrap}>
       <div className={styles.head}>
         <h2>Steps</h2>
         {elapsed !== null ? (

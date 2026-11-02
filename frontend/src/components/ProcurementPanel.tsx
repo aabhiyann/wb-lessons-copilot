@@ -2,13 +2,13 @@ import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YA
 import type { AgentOutput } from '../types'
 import styles from './ProcurementPanel.module.css'
 
-type Props = { procurement: AgentOutput['procurement']; onCite: (id: string) => void }
+type Props = { procurement: AgentOutput['procurement']; onCite: (id: string) => void; asOfDate?: string | null }
 
 /**
  * Precedent mix for the similar projects and the time-to-first-contract cumulative incidence curve
  * (Aalen-Johansen with closing-without-contract as a competing event). Labeled as a benchmark, not a prediction.
  */
-export function ProcurementPanel({ procurement, onCite }: Props) {
+export function ProcurementPanel({ procurement, onCite, asOfDate = null }: Props) {
   const precedents = procurement?.precedents ?? {}
   const bench = procurement?.benchmark ?? {}
   const rows = precedents.rows ?? []
@@ -32,29 +32,14 @@ export function ProcurementPanel({ procurement, onCite }: Props) {
   return (
     <section className={styles.wrap}>
       <h2>Procurement precedents</h2>
-      {rows.length > 0 ? (
-        <div className={styles.block}>
-          <p className={styles.lead}>
-            {precedents.n_with_contracts} of {precedents.n_projects} similar projects have contract awards: {totals.contracts.toLocaleString()} contracts
-            {totals.contracts ? ` (${pct(totals.goods, totals.contracts)} goods, ${pct(totals.works, totals.contracts)} works, ${pct(totals.consultants, totals.contracts)} consultant services, ${pct(totals.nonConsulting, totals.contracts)} non-consulting; ${pct(totals.prior, totals.contracts)} under prior review)` : ''}
-            .
-          </p>
-          {precedents.method_mix && precedents.method_mix.length > 0 ? (
-            <p className={styles.muted}>Methods: {precedents.method_mix.map((m) => `${m.procurement_method} (${m.n})`).join(', ')}</p>
-          ) : null}
-          <div className={styles.chips}>
-            {rows.slice(0, 12).map((r) => (
-              <button key={r.project_id} type="button" className={styles.chip} onClick={() => onCite(`proc:${r.project_id}`)} aria-label={`Procurement profile ${r.project_id}`}>
-                {r.project_id}: {r.contract_count} contracts
-              </button>
-            ))}
-          </div>
-          <p className={styles.muted}>{precedents.coverage_note}</p>
-        </div>
-      ) : null}
       {hasBench ? (
         <div className={styles.block}>
           <h3>Time from approval to first signed contract</h3>
+          <p className={styles.headline}>
+            {bench.by_horizon?.['12m'] !== undefined ? `${Math.round((bench.by_horizon['12m'] ?? 0) * 100)}% of ${bench.n} comparable projects had signed a first contract by 12 months after approval` : `${bench.n} comparable projects in the benchmark`}
+            {asOfDate ? ` (as of ${asOfDate})` : ''}; contracts data from FY2020 only.
+            {bench.small_sample ? <strong className={styles.warn}> Small sample (under 15): read with care.</strong> : null}
+          </p>
           <p className={styles.lead}>
             Benchmark from {bench.n} projects, not a prediction: {Object.entries(bench.by_horizon ?? {}).map(([h, v]) => `${Math.round(v * 100)}% by ${h}`).join(', ')}.{' '}
             {bench.n_signed} signed a first contract, {bench.n_closed_without} closed or were cancelled with none (counted as a competing event, not censored),{' '}
@@ -80,6 +65,26 @@ export function ProcurementPanel({ procurement, onCite }: Props) {
             benchmark row
           </button>
           <p className={styles.muted}>{bench.coverage_note}</p>
+        </div>
+      ) : null}
+      {rows.length > 0 ? (
+        <div className={styles.block}>
+          <p className={styles.lead}>
+            {precedents.n_with_contracts} of {precedents.n_projects} similar projects have contract awards: {totals.contracts.toLocaleString()} contracts
+            {totals.contracts ? ` (${pct(totals.goods, totals.contracts)} goods, ${pct(totals.works, totals.contracts)} works, ${pct(totals.consultants, totals.contracts)} consultant services, ${pct(totals.nonConsulting, totals.contracts)} non-consulting; ${pct(totals.prior, totals.contracts)} under prior review)` : ''}
+            .
+          </p>
+          {precedents.method_mix && precedents.method_mix.length > 0 ? (
+            <p className={styles.muted}>Methods: {precedents.method_mix.map((m) => `${m.procurement_method} (${m.n})`).join(', ')}</p>
+          ) : null}
+          <div className={styles.chips}>
+            {rows.slice(0, 12).map((r) => (
+              <button key={r.project_id} type="button" className={styles.chip} onClick={() => onCite(`proc:${r.project_id}`)} aria-label={`Procurement profile ${r.project_id}`}>
+                {r.project_id}: {r.contract_count} contracts
+              </button>
+            ))}
+          </div>
+          <p className={styles.muted}>{precedents.coverage_note}</p>
         </div>
       ) : null}
       {procurement.errors?.length ? <p className={styles.warn}>Some procurement data was unavailable: {procurement.errors.join('; ')}</p> : null}

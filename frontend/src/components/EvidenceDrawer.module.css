@@ -80,3 +80,23 @@
   color: var(--ink-2);
   font-size: 0.85rem;
 }
+
+.docTitle {
+  margin-bottom: 0.5rem;
+}
+
+.citedBy {
+  font-size: 0.85rem;
+  color: var(--ink-2);
+  border-left: 3px solid var(--rule-strong);
+  padding-left: 0.6rem;
+  margin-bottom: 0.8rem;
+}
+
+.quoteLabel {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin: 0.8rem 0 0.3rem;
+}
