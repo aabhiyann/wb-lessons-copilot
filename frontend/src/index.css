@@ -192,3 +192,53 @@ table {
     transition-duration: 0.001ms !important;
   }
 }
+
+/* Print: the brief and the evidence in one column, controls gone, every panel open, no page breaks inside a finding. */
+@media print {
+  body {
+    background: #fff;
+    color: #000;
+    font-size: 10.5pt;
+  }
+
+  button,
+  select,
+  input,
+  textarea,
+  [role='group'] {
+    display: none !important;
+  }
+
+  details {
+    display: block;
+  }
+
+  details > summary {
+    display: none;
+  }
+
+  details:not([open]) > *:not(summary) {
+    display: block;
+  }
+
+  main {
+    display: block !important;
+  }
+
+  aside {
+    position: static !important;
+    max-height: none !important;
+    overflow: visible !important;
+    margin-bottom: 1.5rem;
+  }
+
+  li,
+  tr {
+    break-inside: avoid;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+}

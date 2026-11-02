@@ -1,12 +1,14 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react'
 import { fetchFilterOptions, understand } from './api'
+import { copyText, findingsToMarkdown } from './export'
 import { DescribeForm, EXAMPLE, type Preset } from './components/DescribeForm'
 import { EvidenceDrawer, asHistory, type Citable } from './components/EvidenceDrawer'
 import { FilterChips } from './components/FilterChips'
 import { Findings } from './components/Findings'
 import { HistoryTimeline } from './components/HistoryTimeline'
 import { HowMade } from './components/HowMade'
-import { ProcurementPanel } from './components/ProcurementPanel'
+// The chart library is the heaviest dependency; it loads only once a result needs it.
+const ProcurementPanel = lazy(() => import('./components/ProcurementPanel').then((m) => ({ default: m.ProcurementPanel })))
 import { SimilarProjects } from './components/SimilarProjects'
 import { StepList } from './components/StepList'
 import { ThemeToggle } from './components/ThemeToggle'
@@ -149,10 +151,12 @@ export default function App() {
           {result ? (
             <>
               {result.message ? <p className={`${styles.banner} ${styles[result.coverage]}`}>{result.message}</p> : null}
-              <Findings findings={result.findings} onCite={cite} />
+              <Findings findings={result.findings} onCite={cite} onCopy={() => copyText(findingsToMarkdown(result))} />
               <SimilarProjects projects={result.similar_projects} baseRates={result.base_rates} relaxed={result.relaxed} />
               <HistoryTimeline history={result.history} onCiteEvent={cite} onCiteEvidence={cite} />
-              <ProcurementPanel procurement={result.procurement} onCite={cite} />
+              <Suspense fallback={<p className={styles.banner}>Loading the procurement view…</p>}>
+                <ProcurementPanel procurement={result.procurement} onCite={cite} />
+              </Suspense>
               <HowMade output={result} />
             </>
           ) : (

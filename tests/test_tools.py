@@ -207,3 +207,31 @@ def test_search_history_evidence_masks_outcomes_assigned_after_the_as_of_year():
     assert masked.ok and masked.rows[0]["outcome"] == "unknown" and masked.rows[0]["successful"] == "unknown"
     unmasked = tools.search_history_evidence(index, "q", "P176543", as_of_date=date(2025, 10, 1))
     assert unmasked.rows[0]["outcome"] == "Highly Unsatisfactory"
+
+
+# --- Nov 2 review: rules that had no test ------------------------------------------------------------------
+
+def test_procurement_profile_cutoff_is_inclusive_and_ids_are_quoted():
+    runner = FakeRunner()
+    tools.procurement_profile(runner, ["P000001", "P000002"], as_of_date=date(2021, 1, 1))
+    statement = runner.statements[-1]
+    assert "signing_date <= DATE '2021-01-01'" in statement and "'P000001'" in statement and "'P000002'" in statement
+    runner2 = FakeRunner()
+    tools.procurement_profile(runner2, ["P000001"])
+    assert "signing_date" not in runner2.statements[-1] or "<=" not in runner2.statements[-1].split("signing_date")[-1][:4]
+
+
+def test_find_related_projects_passes_the_as_of_fy_sentinel():
+    runner = FakeRunner()
+    tools.find_related_projects(runner, "NP", "Water", as_of_fy=2020)
+    assert runner.statements[-1] == "SELECT * FROM find_related_projects('NP', 'Water', 2020)"
+    tools.find_related_projects(runner, "NP")
+    assert runner.statements[-1] == "SELECT * FROM find_related_projects('NP', NULL, 0)"
+
+
+def test_merge_balanced_interleaves_dedupes_and_counts_projects():
+    good = [{"chunk_id": "a", "project_id": "P1"}, {"chunk_id": "b", "project_id": "P1"}, {"chunk_id": "c", "project_id": "P2"}]
+    bad = [{"chunk_id": "d", "project_id": "P3"}, {"chunk_id": "a", "project_id": "P1"}]
+    merged = tools.merge_balanced(good, bad)
+    assert [r["chunk_id"] for r in merged["rows"]] == ["a", "d", "b", "c"]
+    assert merged["projects_successful"] == 2 and merged["projects_unsuccessful"] == 2 and merged["projects_total"] == 3

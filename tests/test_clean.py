@@ -216,3 +216,11 @@ def test_global_practice_from_sectors_first_mapped_sector_wins():
     assert clean.global_practice_from_sectors("Public Admin") is None
     assert clean.global_practice_from_sectors(None) is None
     assert clean.global_practice_from_sectors(float("nan")) is None
+
+
+def test_sector_to_gp_targets_are_real_global_practice_names():
+    from src.etl.clean import SECTOR_TO_GP
+    practices = {"Farming and Agribusiness", "Water", "Digital & AI", "Education", "Health, Nutrition & Population", "Energy",
+                 "Transport and Logistics", "Social Policy", "Finance, Competitiveness and Innovation"}
+    assert set(SECTOR_TO_GP.values()) <= practices
+    assert "Public Administration" not in SECTOR_TO_GP   # D41: deliberately unmapped

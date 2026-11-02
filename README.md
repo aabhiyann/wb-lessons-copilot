@@ -172,8 +172,11 @@ Prerequisites: Python 3.11, Node 20, the Databricks CLI authenticated to a works
 (`export DATABRICKS_CONFIG_PROFILE=wb`), one SQL warehouse, one AI Search endpoint named `wb-lessons`.
 
 ```bash
-python -m venv .venv && .venv/bin/pip install -e ".[dev]"
+python -m venv .venv && .venv/bin/pip install -r requirements.txt requests pandas openpyxl pytest
 ```
+
+(`requirements.txt` is the app's runtime list; the extra packages are the download scripts' and the tests'. The
+repository root is the import root, so run everything from it.)
 
 ```bash
 .venv/bin/python -m pytest -q

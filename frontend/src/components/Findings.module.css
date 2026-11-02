@@ -98,3 +98,36 @@
   border-color: var(--accent);
   color: var(--accent);
 }
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.copyRow {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+
+.copy {
+  font-size: 0.8rem;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--r1);
+  background: var(--surface);
+  color: var(--ink-2);
+}
+
+.copy:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.copyState {
+  font-size: 0.8rem;
+  color: var(--ink-3);
+}
