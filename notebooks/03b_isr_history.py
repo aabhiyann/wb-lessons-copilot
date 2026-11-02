@@ -160,7 +160,9 @@ try:
     extracted = spark.sql(f"""
         SELECT doc_id, ai_extract(text, '{labels}', map('version', '2.1')) AS fields FROM isr_text_for_extract""").collect()
     for row in extracted:
-        fields = row["fields"] if isinstance(row["fields"], dict) else (row["fields"].asDict() if row["fields"] is not None else {})
+        raw = row["fields"]
+        # Spark returns the ai_extract result as a variant (VariantVal) on serverless env 4: read it through JSON.
+        fields = raw if isinstance(raw, dict) else (json.loads(raw.toJson()) if hasattr(raw, "toJson") else (raw.asDict() if hasattr(raw, "asDict") else {}))
         values = {name: RatingValue(current=(fields.get(label) or None)) for name, label in AI_EXTRACT_FIELDS.items()}
         extractions[row["doc_id"]]["ai_extract"] = IsrExtraction(**values)
 except Exception as error:  # noqa: BLE001
@@ -325,11 +327,22 @@ EVENTS_SCHEMA = T.StructType([
 ])
 spark.createDataFrame(event_rows, schema=EVENTS_SCHEMA).write.mode("overwrite").option("overwriteSchema", "true").saveAsTable("gold_change_events")
 
-# Reference change events (from the hand-entered records) for comparison
-ref_events, _ = detect_changes(reference_records)
-ref_set = {(e.project_id, e.field, e.previous_value, e.current_value, e.current_report_date) for e in ref_events}
+# Reference change events for comparison: only between reference records with consecutive sequence numbers.
+# The set has gaps (P158364 seq 5 then seq 10), and a change that happened in between is not the pipeline's miss.
+by_project_ref = defaultdict(list)
+for r in reference_records:
+    by_project_ref[r["project_id"]].append(r)
+pairs = []
+for recs in by_project_ref.values():
+    recs = sorted(recs, key=lambda r: r["sequence_number"])
+    pairs += [(a, b) for a, b in zip(recs, recs[1:]) if b["sequence_number"] == a["sequence_number"] + 1]
+ref_set, pair_dates = set(), set()
+for a, b in pairs:
+    pair_dates.add((a["project_id"], a["report_date"], b["report_date"]))
+    ref_set |= {(e.project_id, e.field, e.previous_value, e.current_value, e.current_report_date) for e in detect_changes([a, b])[0]}
 got_set = {(e.project_id, e.field, e.previous_value, e.current_value, e.current_report_date) for e in events
-           if e.project_id in {r["project_id"] for r in reference_records}}
+           if (e.project_id, e.previous_report_date, e.current_report_date) in pair_dates}
+REPORT.setdefault("reference_pairs", len(pairs))
 REPORT["change_events"] = {
     "rows": len(event_rows), "by_project": dict(Counter(e["project_id"] for e in event_rows)),
     "by_type": dict(Counter(e["change_type"] for e in event_rows)), "invalid_values": len(invalid),

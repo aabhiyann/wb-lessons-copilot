@@ -74,7 +74,8 @@ def render(report: dict) -> str:
         "", "## Change events (deterministic, `src/history/change_detector.py`)", "",
         f"{events['rows']} events: {events['by_type']}; per project {events['by_project']}; invalid values excluded: {events['invalid_values']}.",
         f"Primary method per field value: {events['primary_method_per_field_value']}.",
-        f"Reference change events reproduced: **{events['reference_events_reproduced']} of {events['reference_events']}**.",
+        f"Reference change events reproduced: **{events['reference_events_reproduced']} of {events['reference_events']}**"
+        + (f" (events between the {report['reference_pairs']} pairs of reference records with consecutive sequence numbers)." if report.get("reference_pairs") is not None else "."),
     ]
     if events["missing_reference_events"]:
         lines.append("Missing: " + "; ".join(events["missing_reference_events"]))

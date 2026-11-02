@@ -1,60 +1,57 @@
 # ISR extraction results
 
-Run: `2026-10-30T23:01:20.225894+00:00` on serverless; model for the LLM method: `databricks-gpt-oss-120b`.
+Run: `2026-11-02T15:32:22.196962+00:00` on serverless; model for the LLM method: `databricks-gpt-oss-120b`.
 Documents: 53 ({'isr': 43, 'restructuring': 9, 'nco': 1}); per project: {'P143036': {'isr': 18, 'restructuring': 4}, 'P158364': {'isr': 18, 'restructuring': 4}, 'P176543': {'isr': 4, 'restructuring': 1, 'nco': 1}, 'P181456': {'isr': 3}}.
 
 ## Reference set
-4 hand-entered ISR records, **0 confirmed by Abhiyan against the PDF**.
-Status recorded in the file: _UNVERIFIED: hand-entered by another research agent from the published PDFs. Abhiyan must confirm every value and page against the PDF, then add the Samoa ISRs and at least 6 more. Set "verified_by" on each record once checked._
+13 hand-entered ISR records, **0 confirmed by Abhiyan against the PDF**.
+Status recorded in the file: _UNVERIFIED BY ABHIYAN. 4 records hand-entered by another research agent (Oct 30) and 9 entered by an AI assistant from the PDF page images (Nov 2), each independently of the parser output. Abhiyan confirms every value and page against the PDF (reference/VERIFY_CHECKLIST.md) and sets "verified_by" on each record._
 
-Until the reference set is confirmed and extended (Samoa + 6 more), the accuracy numbers below measure agreement with
-another agent's hand entry, not with ground truth. They are reported as produced.
+Until Abhiyan confirms the records against the PDFs, the accuracy numbers below measure agreement with a hand entry
+made by an agent from the PDF pages (four records on Oct 30, nine on Nov 2), not with ground truth. Reported as produced.
 
 ## Exact-match accuracy against the reference set (per method)
 
 | method | all fields | main three (PDO, IP, overall risk) | pages right | missing values |
 |---|---|---|---|---|
-| parser | 100% (20/20) | 100% (12/12) | 100% (20/20) | 0 |
-| llm | 100% (20/20) | 100% (12/12) | 100% (20/20) | 0 |
+| parser | 100% (65/65) | 100% (39/39) | 100% (65/65) | 0 |
+| llm | 92% (60/65) | 92% (36/39) | 100% (60/60) | 5 |
 | ai_extract | n/a | n/a | n/a | 0 |
 
 Per field:
 
 | field | parser | llm | ai_extract |
 |---|---|---|---|
-| pdo_progress | 100% (4/4) | 100% (4/4) | n/a |
-| implementation_progress | 100% (4/4) | 100% (4/4) | n/a |
-| overall_risk | 100% (4/4) | 100% (4/4) | n/a |
-| political_governance_risk | 100% (4/4) | 100% (4/4) | n/a |
-| sector_strategy_risk | 100% (4/4) | 100% (4/4) | n/a |
+| pdo_progress | 100% (13/13) | 92% (12/13) | n/a |
+| implementation_progress | 100% (13/13) | 92% (12/13) | n/a |
+| overall_risk | 100% (13/13) | 92% (12/13) | n/a |
+| political_governance_risk | 100% (13/13) | 92% (12/13) | n/a |
+| sector_strategy_risk | 100% (13/13) | 92% (12/13) | n/a |
 
 ## Agreement with the parser over all ISRs (no labels needed)
 
-- llm vs parser: 100% (205/205) of fields where both produced a value.
+- llm vs parser: 100% (200/200) of fields where both produced a value.
 - ai_extract vs parser: n/a of fields where both produced a value.
 
-`ai_extract` did not run: `AnalysisException: [AI_FUNCTION_COMPILATION_ERROR] An error occurred while compiling the AI function: INVALID_ARGUMENT: Could not parse the provided schema: Property 'Progress towards achievement of PDO current rating' is invalid. Property names must not start with an underscore, must be 1-150 characters long, and can only contain Unicode letters, digits, underscores (_), dots (.), and hyphens (-). SQLSTATE: 42883; line 2 pos 23
+`ai_extract` did not run: `AttributeError: 'VariantVal' object has no attribute 'asDict'`
 
-JVM stacktrace:
-org.apache.spark.sql.AnalysisException
-	at org.apache.spark.sql.errors.QueryCompilationErrors$.aiFunctionCompileError(QueryCompilationErrors.scala:179)
-	at com.databrick`
+LLM responses that failed schema validation: 1.
 
 ## Self-consistency (each ISR's printed 'Previous' vs the prior ISR's 'Current')
 
-191 printed previous values checked; **3 disagreements**.
-- P158364 pdo_progress on 2020-05-14: printed previous `Moderately Unsatisfactory`, prior report said `Moderately Satisfactory`
-- P158364 political_governance_risk on 2020-05-14: printed previous `High`, prior report said `Substantial`
+191 printed previous values checked; **1 disagreements**.
 - P158364 political_governance_risk on 2022-09-26: printed previous `Substantial`, prior report said `High`
 
 ## Change events (deterministic, `src/history/change_detector.py`)
 
-37 events: {'worsened': 21, 'appeared': 2, 'improved': 14}; per project {'P176543': 5, 'P181456': 1, 'P143036': 21, 'P158364': 10}; invalid values excluded: 0.
+37 events: {'appeared': 2, 'worsened': 21, 'improved': 14}; per project {'P143036': 21, 'P158364': 10, 'P176543': 5, 'P181456': 1}; invalid values excluded: 0.
 Primary method per field value: {'parser': 205, 'llm': 10}.
-Reference change events reproduced: **5 of 5**.
+Reference change events reproduced: **9 of 10**.
+Missing: ('P158364', 'political_governance_risk', 'Substantial', 'High', '2022-03-28')
+Extra events on reference projects (not in the hand-entered set): ('P143036', 'implementation_progress', 'Moderately Satisfactory', 'Moderately Unsatisfactory', '2016-10-17'); ('P143036', 'implementation_progress', 'Moderately Satisfactory', 'Moderately Unsatisfactory', '2017-12-08'); ('P143036', 'implementation_progress', 'Moderately Satisfactory', 'Unsatisfactory', '2018-12-21'); ('P143036', 'implementation_progress', 'Moderately Unsatisfactory', 'Moderately Satisfactory', '2017-05-09'); ('P143036', 'implementation_progress', 'Moderately Unsatisfactory', 'Moderately Satisfactory', '2018-06-25'); ('P143036', 'implementation_progress', 'Moderately Unsatisfactory', 'Moderately Satisfactory', '2019-10-31'); ('P143036', 'implementation_progress', 'Satisfactory', 'Moderately Satisfactory', '2015-09-17'); ('P143036', 'implementation_progress', 'Unsatisfactory', 'Moderately Unsatisfactory', '2019-07-17'); ('P143036', 'overall_risk', 'Moderate', 'Substantial', '2015-09-17'); ('P143036', 'pdo_progress', 'Moderately Satisfactory', 'Satisfactory', '2020-12-18'); ('P143036', 'pdo_progress', 'Moderately Satisfactory', 'Unsatisfactory', '2017-12-08'); ('P143036', 'pdo_progress', 'Moderately Satisfactory', 'Unsatisfactory', '2018-12-21'); ('P143036', 'pdo_progress', 'Moderately Unsatisfactory', 'Moderately Satisfactory', '2019-12-30'); ('P143036', 'pdo_progress', 'Satisfactory', 'Moderately Satisfactory', '2016-03-30'); ('P143036', 'pdo_progress', 'Satisfactory', 'Moderately Satisfactory', '2021-07-13'); ('P143036', 'pdo_progress', 'Unsatisfactory', 'Moderately Satisfactory', '2018-06-25'); ('P143036', 'pdo_progress', 'Unsatisfactory', 'Moderately Unsatisfactory', '2019-07-17'); ('P143036', 'political_governance_risk', 'Substantial', 'High', '2021-07-13'); ('P143036', 'political_governance_risk', None, 'Substantial', '2015-01-28'); ('P143036', 'sector_strategy_risk', 'Substantial', 'Moderate', '2015-09-17'); ('P143036', 'sector_strategy_risk', None, 'Substantial', '2015-01-28'); ('P158364', 'implementation_progress', 'Moderately Satisfactory', 'Moderately Unsatisfactory', '2019-11-08'); ('P158364', 'implementation_progress', 'Moderately Unsatisfactory', 'Moderately Satisfactory', '2023-06-21'); ('P158364', 'implementation_progress', 'Satisfactory', 'Moderately Satisfactory', '2019-05-21'); ('P158364', 'pdo_progress', 'Satisfactory', 'Moderately Unsatisfactory', '2019-11-08'); ('P158364', 'political_governance_risk', 'High', 'Substantial', '2023-06-21'); ('P158364', 'political_governance_risk', 'Substantial', 'High', '2021-04-06'); ('P158364', 'political_governance_risk', 'Substantial', 'High', '2023-03-22')
 
 ## History chunks
 
-151 chunks added to `gold_knowledge_chunks` ({'isr': 89, 'restructuring': 54, 'nco': 8}); table total 43,418. Index sync: skipped: AssertionError: Index name must be specified. (A stale message from the run before the index existed: the 151 history chunks are in the 43,418-row index that was built on Oct 31; see DATA_NOTES, phase 03 index build.)
+151 chunks added to `gold_knowledge_chunks` ({'isr': 89, 'restructuring': 54, 'nco': 8}); table total 43,418. Index sync: triggered.
 
-Timings (seconds): {'parser': 0.0, 'llm': 359.2, 'ai_extract': 0.7}.
+Timings (seconds): {'parser': 0.0, 'llm': 537.7, 'ai_extract': 27.1}.
