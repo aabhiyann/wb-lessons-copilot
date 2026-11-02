@@ -379,7 +379,11 @@ Live run (Nepal digital preset) before the change: the yellow banner showed the 
 explicitly states contrast_possible is false, so no contrast findings are provided." After D45 the banner comes
 from the counts; the next live run read "Successful and unsuccessful projects were not contrasted: 6 successful
 and 1 unsuccessful projects have passages, and the contrast needs at least 2 on each side." (attempt 1, 7 findings,
-0 problems, 36.8 s synthesis). While a run streams, the results column now shows the four sections as placeholders
+0 problems, 36.8 s synthesis). The run after that, with the same 6 and 1, still carried a "what the successful
+projects did differently" finding (P144140's 43 prior reviews against P156894's one, from the procurement rows),
+so "were not contrasted" was false; the banner now reads "Thin contrast: 6 successful and 1 unsuccessful projects
+have passages; a comparison needs at least 2 on each side, so any difference drawn between them rests on too few
+cases.", true whichever way the model goes. While a run streams, the results column now shows the four sections as placeholders
 that fill in with each step's detail line (`Building`): in the live run "Similar projects" and "Procurement
 precedents" were filled within 6 s of Run, "Predecessor history" by 26 s, Findings last. Screenshot 03. Cmd/Ctrl+Enter
 in the description box submits (checked live: the button read "Working…" after the key); the hint shows the

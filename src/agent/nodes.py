@@ -381,8 +381,10 @@ def _contrast_counts_ok(sides: dict) -> bool:
 
 def _no_contrast_message(sides: dict) -> str:
     s, u = sides.get("projects_successful", 0), sides.get("projects_unsuccessful", 0)
-    return (f"Successful and unsuccessful projects were not contrasted: {s} successful and {u} unsuccessful "
-            f"projects have passages, and the contrast needs at least {MIN_PROJECTS_PER_SIDE} on each side.")
+    # A caveat, not a claim of absence: the model may still compare projects (live on Nov 2 it contrasted a
+    # procurement row against the one unsuccessful project), so the banner says what such a comparison rests on.
+    return (f"Thin contrast: {s} successful and {u} unsuccessful projects have passages; a comparison needs at least "
+            f"{MIN_PROJECTS_PER_SIDE} on each side, so any difference drawn between them rests on too few cases.")
 
 
 def respond(state: State, box: Toolbox) -> dict:

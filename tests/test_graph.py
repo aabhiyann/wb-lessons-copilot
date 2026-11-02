@@ -258,6 +258,6 @@ def test_contrast_banner_comes_from_the_counts_not_the_model_notes():
     # One side short: the banner states the counts in plain words whatever the model said.
     out = nodes.respond(_respond_state({"projects_successful": 3, "projects_unsuccessful": 1}, {"findings": [finding], "contrast_possible": True}), box)["output"]
     assert out["coverage"] == "incomplete"
-    assert out["message"] == ("Successful and unsuccessful projects were not contrasted: 3 successful and 1 unsuccessful "
-                              "projects have passages, and the contrast needs at least 2 on each side.")
+    assert out["message"] == ("Thin contrast: 3 successful and 1 unsuccessful projects have passages; a comparison needs at least "
+                              "2 on each side, so any difference drawn between them rests on too few cases.")
     assert "contrast_possible" not in out["message"]

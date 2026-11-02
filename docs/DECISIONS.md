@@ -254,7 +254,7 @@ This file is the answer to "why did you do it this way?" Add to it as you build.
 - **Also from that review, not changed:** `find_related_projects` returns a project's outcome for the suggestion list; the UI no longer prints it (the suggestion is made before the as-of date is chosen), and the agent itself never reads it. Zero commitments from the Projects API are shown as is (DATA_NOTES says so).
 
 ## D45. The coverage banner is written from the retrieval counts, never from the model's notes (Nov 2)
-- **What:** when a contrast between successful and unsuccessful projects is not possible, `respond` says so from
+- **What:** when a contrast between successful and unsuccessful projects is not possible, `respond` states the counts as a caveat ("Thin contrast: ...") from
   `evidence_sides` (the balanced search's project counts per side, the same rule the synthesize prompt is given:
   at least 2 projects with passages on each side). The model's `notes` field is kept in the draft and never shown.
 - **Why:** live on Nov 2 the banner read "the prompt explicitly states contrast_possible is false, so no contrast
@@ -263,4 +263,6 @@ This file is the answer to "why did you do it this way?" Add to it as you build.
 - **Alternatives:** keep the note but strip jargon (fragile, and the contradiction stays); ask the model for a
   user-facing sentence (same problem, one prompt version later).
 - **Tradeoff:** when the counts allow a contrast but the model still writes none, there is no banner; the findings
-  simply have no success-factor group. That case is visible in the trace, not in the UI.
+  simply have no success-factor group. The reverse also happens (Nov 2, live: 6 and 1, and the model still compared
+  a procurement row against the one unsuccessful project), which is why the banner is a caveat about what such a
+  comparison rests on rather than a statement that none was made.
