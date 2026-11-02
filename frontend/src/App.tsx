@@ -9,6 +9,7 @@ import { HowMade } from './components/HowMade'
 import { ProcurementPanel } from './components/ProcurementPanel'
 import { SimilarProjects } from './components/SimilarProjects'
 import { StepList } from './components/StepList'
+import { ThemeToggle } from './components/ThemeToggle'
 import type { FilterOptions, Filters, Understanding } from './types'
 import { useAgentRun } from './useAgentRun'
 import styles from './App.module.css'
@@ -98,6 +99,7 @@ export default function App() {
             <h1>Lessons Copilot</h1>
           </div>
           <p className={styles.tagline}>What completed projects can tell you while you design a new one. Every finding cites its source.</p>
+          <ThemeToggle />
         </div>
       </header>
 

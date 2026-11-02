@@ -1,0 +1,29 @@
+.wrap {
+  display: inline-flex;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--r1);
+  overflow: hidden;
+}
+
+.option {
+  padding: 0.2rem 0.6rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border: none;
+  background: var(--surface);
+  color: var(--ink-3);
+}
+
+.option + .option {
+  border-left: 1px solid var(--rule-strong);
+}
+
+.option:hover {
+  color: var(--ink);
+}
+
+.active {
+  background: var(--surface-2);
+  color: var(--ink);
+}

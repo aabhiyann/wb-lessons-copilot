@@ -151,3 +151,16 @@ describe('asHistory', () => {
     expect(asHistory({ chunk_id: 'nco:1:0', text: 'x', retrieval: 'open' }).retrieval).toBe('open')
   })
 })
+
+describe('ThemeToggle', () => {
+  it('sets data-theme on the document and clears it for system', async () => {
+    const { ThemeToggle } = await import('../components/ThemeToggle')
+    const user = userEvent.setup()
+    render(<ThemeToggle />)
+    await user.click(screen.getByRole('button', { name: 'light' }))
+    expect(document.documentElement.getAttribute('data-theme')).toBe('light')
+    expect(screen.getByRole('button', { name: 'light' })).toHaveAttribute('aria-pressed', 'true')
+    await user.click(screen.getByRole('button', { name: 'system' }))
+    expect(document.documentElement.hasAttribute('data-theme')).toBe(false)
+  })
+})
