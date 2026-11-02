@@ -1,0 +1,154 @@
+.wrap {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.lead {
+  max-width: 68ch;
+  color: var(--ink-2);
+  font-size: 0.9rem;
+}
+
+/* Two columns from a tablet up; one below. Each column keeps its own rule in the outcome colour. */
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+}
+
+@media (min-width: 52rem) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+.column {
+  display: grid;
+  gap: 0.8rem;
+  align-content: start;
+  min-width: 0;
+  border-top: 2px solid var(--rule-strong);
+  padding-top: 0.6rem;
+}
+
+.successful {
+  border-top-color: var(--good);
+}
+
+.unsuccessful {
+  border-top-color: var(--bad);
+}
+
+.column h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.dot {
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--good);
+}
+
+.unsuccessful .dot {
+  background: var(--bad);
+}
+
+.count {
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  color: var(--ink-3);
+  font-weight: 400;
+}
+
+.thin {
+  font-size: 0.85rem;
+  color: var(--ink-2);
+  border-left: 3px solid var(--warn);
+  padding-left: 0.6rem;
+}
+
+.projects,
+.passages {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.8rem;
+}
+
+.project {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.projectHead {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 0.3rem;
+}
+
+.id {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.name {
+  font-size: 0.85rem;
+  color: var(--ink-2);
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.outcome {
+  font-size: 0.8rem;
+  color: var(--good);
+}
+
+.unsuccessful .outcome {
+  color: var(--bad);
+}
+
+.passage {
+  display: grid;
+  gap: 0.2rem;
+  padding-left: 0.6rem;
+  border-left: 1px solid var(--rule);
+}
+
+.where {
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.text {
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.chip {
+  justify-self: start;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  padding: 0.1rem 0.45rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--r1);
+  background: var(--surface);
+  color: var(--ink-2);
+}
+
+.chip:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}

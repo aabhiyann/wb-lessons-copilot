@@ -2,6 +2,7 @@ import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } fro
 import { fetchFilterOptions, understand } from './api'
 import { copyText, findingsToMarkdown } from './export'
 import { Building } from './components/Building'
+import { ContrastPanel } from './components/ContrastPanel'
 import { DescribeForm, EXAMPLE, type Preset } from './components/DescribeForm'
 import { EvidenceDrawer, asHistory, type Citable } from './components/EvidenceDrawer'
 import { FilterChips } from './components/FilterChips'
@@ -159,6 +160,7 @@ export default function App() {
             <>
               {result.message ? <p className={`${styles.banner} ${styles[result.coverage]}`}>{result.message}</p> : null}
               <Findings findings={result.findings} onCite={cite} onCopy={() => copyText(findingsToMarkdown(result))} />
+              <ContrastPanel evidence={result.evidence} projects={result.similar_projects} onCite={cite} />
               <SimilarProjects projects={result.similar_projects} baseRates={result.base_rates} relaxed={result.relaxed} />
               <HistoryTimeline history={result.history} onCiteEvent={cite} onCiteEvidence={cite} />
               <Suspense fallback={<p className={styles.banner}>Loading the procurement view…</p>}>
@@ -174,6 +176,7 @@ export default function App() {
               <p>Describe the project on the left, accept or edit the filters the copilot proposes, and run. The answer is built from public World Bank data and arrives in about a minute:</p>
               <ol>
                 <li>Findings, each labelled observed, documented or interpretation, with the passage or row behind it.</li>
+                <li>The passages behind them, successful projects beside unsuccessful ones.</li>
                 <li>The similar completed projects and how IEG rated them, as of the date you set.</li>
                 <li>A predecessor's implementation ratings report by report, with the changes and the reports that explain them.</li>
                 <li>How comparable projects procured, and how long their first contract took.</li>

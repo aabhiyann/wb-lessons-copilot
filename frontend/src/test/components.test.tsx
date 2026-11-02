@@ -235,3 +235,28 @@ describe('StepList verify loop', () => {
     expect(screen.getByLabelText(/elapsed 0:4/)).toBeInTheDocument()
   })
 })
+
+describe('ContrastPanel', () => {
+  it('splits balanced passages by outcome, groups by project and says when a side is thin', async () => {
+    const { ContrastPanel } = await import('../components/ContrastPanel')
+    const onCite = vi.fn()
+    const ev = (chunk_id: string, project_id: string, successful: string | null, extra: Record<string, unknown> = {}) => ({
+      chunk_id, project_id, successful, text: 'Budget allocations were not secured in time. '.repeat(12), source_type: 'icrr', section: 'lessons', outcome: successful === 'true' ? 'Satisfactory' : successful === 'false' ? 'Unsatisfactory' : null, ...extra,
+    })
+    render(
+      <ContrastPanel
+        projects={[{ project_id: 'P1', name: 'Water One' }, { project_id: 'P2', name: 'Water Two' }, { project_id: 'P3', name: 'Water Three' }]}
+        evidence={[ev('icrr:1:0', 'P1', 'true'), ev('icrr:1:1', 'P1', 'true'), ev('icrr:2:0', 'P2', 'true'), ev('icrr:3:0', 'P3', 'false'), ev('lesson:9:0', 'P9', 'true', { retrieval: 'open' }), ev('icrr:4:0', 'P4', null)]}
+        onCite={onCite}
+      />,
+    )
+    expect(screen.getByText(/2 projects, 3 passages/)).toBeInTheDocument()
+    expect(screen.getByText(/1 project, 1 passage$/)).toBeInTheDocument()
+    expect(screen.getByText(/Only one unsuccessful project has passages/)).toBeInTheDocument()
+    expect(screen.queryByText('P9')).not.toBeInTheDocument() // open-search passages are not comparables
+    expect(screen.getByText(/1 passage from projects not yet rated/)).toBeInTheDocument()
+    await userEvent.click(screen.getByLabelText('Show evidence icrr:3:0'))
+    expect(onCite).toHaveBeenCalledWith('icrr:3:0')
+    expect(screen.getAllByText(/…$/).length).toBeGreaterThan(0) // long passages are cut to a snippet
+  })
+})
