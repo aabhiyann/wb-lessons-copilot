@@ -73,7 +73,8 @@ Never cut: the citation check, the backtest, extraction accuracy on the referenc
   (`app.yaml` + `requirements.txt` at the root), so `src/agent` imports work without a separate copy.
 
 ## Demo-day checklist
-- [ ] App redeployed the same morning and opened once to warm it up
+- [ ] App redeployed the same morning and opened once to warm it up: `scripts/demo_morning.sh` does the sync,
+      start, deploy, health check and one warm run of the demo query (two to four minutes), then prints the URL
 - [ ] No eval or notebook job running during the demo: the model endpoint's per-minute token limit is shared, and a
       running eval starved the app with HTTP 429 on Nov 1 (the client now retries after 20 s and 40 s, but a demo
       should not depend on that)
