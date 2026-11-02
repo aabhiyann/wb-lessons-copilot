@@ -78,7 +78,10 @@ export function SimilarProjects({ projects, baseRates, relaxed }: Props) {
                 </td>
                 <td>{p.country_name ?? p.country_iso2 ?? '—'}</td>
                 <td>{p.instrument ?? '—'}</td>
-                <td className={outcomeClass(p)}>{p.outcome ?? 'unknown'}</td>
+                <td className={outcomeClass(p)}>
+                  <span className={styles.dot} aria-hidden="true" />
+                  {p.outcome ?? 'unknown'}
+                </td>
                 <td>{p.evaluation_fy ?? '—'}</td>
                 <td>
                   {p.match_score ?? '—'}

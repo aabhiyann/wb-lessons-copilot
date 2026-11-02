@@ -138,3 +138,11 @@ def test_experiment_traces_url_adds_scheme_and_handles_missing_parts():
     assert main.experiment_traces_url("dbc-123.cloud.databricks.com", "42") == "https://dbc-123.cloud.databricks.com/ml/experiments/42/traces"
     assert main.experiment_traces_url("https://x.databricks.com/", "42") == "https://x.databricks.com/ml/experiments/42/traces"
     assert main.experiment_traces_url(None, "42") is None and main.experiment_traces_url("h", None) is None
+
+
+def test_ask_rejects_malformed_project_ids():
+    client = TestClient(main.app)
+    bad = client.post("/api/ask", json={"description": "x", "related_project_ids": ["P1765"]})
+    assert bad.status_code == 422 and "six digits" in bad.text
+    bad2 = client.post("/api/ask", json={"description": "x", "exclude_project_id": "P176543'); DROP TABLE t; --"})
+    assert bad2.status_code == 422

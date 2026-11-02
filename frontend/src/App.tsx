@@ -90,26 +90,33 @@ export default function App() {
   const running = status === 'running'
 
   return (
-    <main className={styles.main}>
+    <div className={styles.app}>
       <header className={styles.header}>
-        <h1>Lessons Copilot</h1>
-        <p className={styles.tagline}>What completed World Bank projects can tell you while you design a new one. Every finding cites its source.</p>
+        <div className={styles.headerInner}>
+          <div className={styles.brand}>
+            <span className={styles.kicker}>World Bank project design</span>
+            <h1>Lessons Copilot</h1>
+          </div>
+          <p className={styles.tagline}>What completed projects can tell you while you design a new one. Every finding cites its source.</p>
+        </div>
       </header>
 
-      <DescribeForm
-        onSubmit={handleDescribe}
-        busy={understanding_busy || running}
-        presets={PRESETS}
-        onPreset={(preset) => setAsOfDate(preset.asOfDate ?? today())}
-      />
-      {understandError ? (
-        <p role="alert" className={styles.error}>
-          Could not analyse the description: {understandError}
-        </p>
-      ) : null}
+      <main className={styles.main}>
+        <aside className={styles.aside} aria-label="Your brief and the run">
+          <DescribeForm
+            onSubmit={handleDescribe}
+            busy={understanding_busy || running}
+            presets={PRESETS}
+            onPreset={(preset) => setAsOfDate(preset.asOfDate ?? today())}
+          />
+          {understandError ? (
+            <p role="alert" className={styles.error}>
+              Could not analyse the description: {understandError}
+            </p>
+          ) : null}
 
-      {understanding ? (
-        <FilterChips
+          {understanding ? (
+            <FilterChips
           filters={filters}
           options={options}
           inScope={understanding.in_scope}
@@ -123,30 +130,53 @@ export default function App() {
           onRelatedChange={setRelated}
           onAsOfDateChange={setAsOfDate}
           onRun={handleRun}
-          onStop={cancel}
-          busy={running}
-        />
-      ) : null}
+              onStop={cancel}
+              busy={running}
+            />
+          ) : null}
 
-      <StepList events={events} running={running} />
-      {error ? (
-        <p role="alert" className={styles.error}>
-          {error}
-        </p>
-      ) : null}
+          <StepList events={events} running={running} />
+          {error ? (
+            <p role="alert" className={styles.error}>
+              {error}
+            </p>
+          ) : null}
+        </aside>
 
-      {result ? (
-        <div className={styles.results}>
-          {result.message ? <p className={`${styles.banner} ${styles[result.coverage]}`}>{result.message}</p> : null}
-          <Findings findings={result.findings} onCite={cite} />
-          <SimilarProjects projects={result.similar_projects} baseRates={result.base_rates} relaxed={result.relaxed} />
-          <HistoryTimeline history={result.history} onCiteEvent={cite} onCiteEvidence={cite} />
-          <ProcurementPanel procurement={result.procurement} onCite={cite} />
-          <HowMade output={result} />
+        <section className={styles.results} aria-label="Evidence and findings">
+          {result ? (
+            <>
+              {result.message ? <p className={`${styles.banner} ${styles[result.coverage]}`}>{result.message}</p> : null}
+              <Findings findings={result.findings} onCite={cite} />
+              <SimilarProjects projects={result.similar_projects} baseRates={result.base_rates} relaxed={result.relaxed} />
+              <HistoryTimeline history={result.history} onCiteEvent={cite} onCiteEvidence={cite} />
+              <ProcurementPanel procurement={result.procurement} onCite={cite} />
+              <HowMade output={result} />
+            </>
+          ) : (
+            <div className={styles.empty}>
+              <h2>What appears here</h2>
+              <p>Describe the project on the left, accept or edit the filters the copilot proposes, and run. The answer is built from public World Bank data and arrives in about a minute:</p>
+              <ol>
+                <li>Findings, each labelled observed, documented or interpretation, with the passage or row behind it.</li>
+                <li>The similar completed projects and how IEG rated them, as of the date you set.</li>
+                <li>A predecessor's implementation ratings report by report, with the changes and the reports that explain them.</li>
+                <li>How comparable projects procured, and how long their first contract took.</li>
+              </ol>
+              <p>Nothing dated after the as-of date is used. Nothing is shown without a citation that was checked against the data.</p>
+            </div>
+          )}
+        </section>
+      </main>
+
+      <footer className={styles.footer}>
+        <div className={styles.footerInner}>
+          <span>Data: IEG lessons and ratings, Projects API, contract awards (CC BY 4.0); completion and status reports from Documents and Reports.</span>
+          <span>Not affiliated with the World Bank Group.</span>
         </div>
-      ) : null}
+      </footer>
 
       <EvidenceDrawer item={citation} onClose={closeDrawer} />
-    </main>
+    </div>
   )
 }

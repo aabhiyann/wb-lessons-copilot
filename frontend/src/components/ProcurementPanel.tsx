@@ -1,4 +1,4 @@
-import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import type { AgentOutput } from '../types'
 import styles from './ProcurementPanel.module.css'
 
@@ -63,13 +63,17 @@ export function ProcurementPanel({ procurement, onCite }: Props) {
           </p>
           <div className={styles.chart} aria-label="Cumulative share of projects with a first signed contract, by months since approval">
             <ResponsiveContainer width="100%" height={220}>
-              <LineChart data={curve} margin={{ top: 8, right: 16, bottom: 8, left: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-                <XAxis dataKey="months" type="number" domain={[0, 'dataMax']} tickFormatter={(v) => `${Math.round(v)}m`} stroke="var(--muted)" />
-                <YAxis domain={[0, 100]} tickFormatter={(v) => `${v}%`} stroke="var(--muted)" width={44} />
-                <Tooltip formatter={(v) => [`${v}%`, 'share with a first contract']} labelFormatter={(l) => `${l} months`} />
-                <Line type="stepAfter" dataKey="share" stroke="var(--accent)" dot={false} strokeWidth={2} isAnimationActive={false} />
-              </LineChart>
+              <AreaChart data={curve} margin={{ top: 8, right: 16, bottom: 8, left: 0 }}>
+                <CartesianGrid vertical={false} stroke="var(--rule)" />
+                <XAxis dataKey="months" type="number" domain={[0, 'dataMax']} tickFormatter={(v) => `${Math.round(v)}m`} stroke="var(--rule-strong)" tick={{ fill: 'var(--ink-3)' }} tickLine={false} />
+                <YAxis domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} tickFormatter={(v) => `${v}%`} stroke="var(--rule-strong)" tick={{ fill: 'var(--ink-3)' }} tickLine={false} axisLine={false} width={48} />
+                <Tooltip
+                  formatter={(v) => [`${v}%`, 'share with a first contract']}
+                  labelFormatter={(l) => `${l} months after approval`}
+                  contentStyle={{ background: 'var(--surface)', border: '1px solid var(--rule-strong)', borderRadius: 3, color: 'var(--ink)', fontSize: 12 }}
+                />
+                <Area type="stepAfter" dataKey="share" stroke="var(--accent)" fill="var(--accent-soft)" strokeWidth={2} dot={false} activeDot={{ r: 4, fill: 'var(--accent)', stroke: 'var(--surface)' }} isAnimationActive={false} />
+              </AreaChart>
             </ResponsiveContainer>
           </div>
           <button type="button" className={styles.chip} onClick={() => onCite('bench:time_to_first_contract')}>

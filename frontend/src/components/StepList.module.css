@@ -1,55 +1,107 @@
+.wrap {
+  display: grid;
+  gap: 0.5rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--rule);
+}
+
 .wrap h2 {
-  font-size: 1.05rem;
-  margin: 0 0 0.5rem;
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
 }
 
 .steps {
   list-style: none;
-  padding: 0;
   margin: 0;
+  padding: 0;
   display: grid;
-  gap: 0.3rem;
 }
 
+/* Each step: a marker on a vertical rail, the label, then its status and note. */
 .step {
-  padding: 0.35rem 0.6rem;
-  border-left: 3px solid var(--accent);
-  display: flex;
-  gap: 0.6rem;
-  flex-wrap: wrap;
-  align-items: baseline;
-  font-size: 0.92rem;
+  position: relative;
+  padding: 0.35rem 0 0.45rem 1.4rem;
+  display: grid;
+  gap: 0.1rem;
+  font-size: 0.875rem;
+}
+
+.step::before {
+  content: '';
+  position: absolute;
+  left: 0.33rem;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--rule);
+}
+
+.step:first-child::before {
+  top: 0.9rem;
+}
+
+.step:last-child::before {
+  bottom: calc(100% - 0.9rem);
+}
+
+.step::after {
+  content: '';
+  position: absolute;
+  left: 0.08rem;
+  top: 0.68rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--ink-2);
+  border: 1px solid var(--surface);
+}
+
+.pending::after {
+  background: transparent;
+  border: 1px solid var(--ink-3);
+}
+
+.relaxing::after,
+.thin::after,
+.retry::after,
+.partial::after,
+.skipped::after {
+  background: var(--warn);
+}
+
+.failed::after,
+.error::after {
+  background: var(--bad);
+}
+
+.passed::after {
+  background: var(--good);
 }
 
 .label {
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .status {
   color: var(--warn);
+  font-size: 0.82rem;
+}
+
+.failed .status,
+.error .status {
+  color: var(--bad);
 }
 
 .note {
-  color: var(--muted);
-}
-
-.relaxing,
-.thin,
-.retry,
-.partial {
-  border-left-color: var(--warn);
-}
-
-.error,
-.failed {
-  border-left-color: var(--bad);
-}
-
-.skipped {
-  border-left-color: var(--border);
+  color: var(--ink-2);
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
 }
 
 .pending {
-  border-left-color: var(--border);
-  color: var(--muted);
+  color: var(--ink-3);
 }

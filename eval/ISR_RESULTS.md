@@ -55,6 +55,6 @@ Reference change events reproduced: **5 of 5**.
 
 ## History chunks
 
-151 chunks added to `gold_knowledge_chunks` ({'isr': 89, 'restructuring': 54, 'nco': 8}); table total 43,418. Index sync: skipped: AssertionError: Index name must be specified.
+151 chunks added to `gold_knowledge_chunks` ({'isr': 89, 'restructuring': 54, 'nco': 8}); table total 43,418. Index sync: skipped: AssertionError: Index name must be specified. (A stale message from the run before the index existed: the 151 history chunks are in the 43,418-row index that was built on Oct 31; see DATA_NOTES, phase 03 index build.)
 
 Timings (seconds): {'parser': 0.0, 'llm': 359.2, 'ai_extract': 0.7}.

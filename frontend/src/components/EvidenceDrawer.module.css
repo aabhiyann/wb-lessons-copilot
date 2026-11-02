@@ -1,63 +1,65 @@
 .backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.35);
+  background: rgba(22, 32, 42, 0.35);
   display: flex;
   justify-content: flex-end;
-  z-index: 10;
+  z-index: 20;
 }
 
 .panel {
-  width: min(32rem, 100%);
+  width: min(34rem, 100%);
   height: 100%;
   overflow-y: auto;
-  background: var(--bg);
-  color: inherit;
-  padding: 1rem 1.25rem;
-  box-shadow: -4px 0 16px rgba(0, 0, 0, 0.2);
+  background: var(--surface);
+  color: var(--ink);
+  border-left: 1px solid var(--rule-strong);
+  box-shadow: var(--shadow);
+  padding: 1.1rem 1.4rem 2rem;
+  padding-right: max(1.4rem, env(safe-area-inset-right, 0px));
   display: grid;
-  gap: 0.75rem;
+  gap: 0.9rem;
   align-content: start;
 }
 
 .head {
   display: flex;
+  align-items: baseline;
   justify-content: space-between;
-  align-items: center;
+  gap: 1rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--rule-strong);
 }
 
 .head h2 {
-  margin: 0;
-  font-size: 1.1rem;
+  font-size: 1.15rem;
 }
 
 .close {
-  font: inherit;
-  font-size: 1.3rem;
+  font-size: 1.2rem;
   line-height: 1;
-  width: 2rem;
-  height: 2rem;
-  border: 1px solid var(--border);
-  border-radius: 999px;
+  padding: 0.2rem 0.5rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--r1);
   background: var(--surface);
-  color: inherit;
-  cursor: pointer;
+  color: var(--ink-2);
 }
 
 .meta {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 0.25rem 0.75rem;
   margin: 0;
-  font-size: 0.9rem;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.3rem 1rem;
+  font-size: 0.85rem;
 }
 
 .meta dt {
-  color: var(--muted);
+  color: var(--ink-3);
 }
 
 .meta dd {
   margin: 0;
+  overflow-wrap: anywhere;
 }
 
 .pair {
@@ -66,15 +68,15 @@
 
 .quote {
   margin: 0;
-  padding: 0.75rem;
+  padding: 0.2rem 0 0.2rem 1rem;
   border-left: 3px solid var(--accent);
-  background: var(--surface);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  line-height: 1.55;
   white-space: pre-wrap;
-  font-size: 0.92rem;
 }
 
 .note {
-  color: var(--muted);
+  color: var(--ink-2);
   font-size: 0.85rem;
-  margin: 0;
 }

@@ -116,7 +116,6 @@ export function FilterChips({ filters, options, inScope, reason, unmatched, sugg
           <label key={s.project_id} className={styles.check}>
             <input type="checkbox" checked={related.includes(s.project_id)} onChange={() => toggleRelated(s.project_id)} disabled={busy} />{' '}
             {s.project_id} {s.project_name ?? ''} {s.closing_fy ? `(closed FY${s.closing_fy}` : '('}
-            {s.outcome ? `, ${s.outcome}` : ''}
             {String(s.has_history) === 'true' ? ', history loaded)' : ')'}
           </label>
         ))}

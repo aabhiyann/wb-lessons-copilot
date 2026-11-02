@@ -60,7 +60,7 @@ start FY2020); 4.8% have document text overall, by construction, and **97.7% of 
 none (event 2, competing), 477 still active with none (event 0, censored).
 
 Quirks seen: `total_commitment_usd_m` is 0.0 for some real projects (the Projects API returns `"0"`, e.g. P150520,
-US$0 total commitment next to 1,285 contracts); treat zero commitments as unknown in the tools.
+US$0 total commitment next to 1,285 contracts). The tools do not yet treat a zero commitment as unknown (noted by the Nov 2 review); the similarity score does not use commitments, so the effect is limited to the project profile shown.
 
 ### Sample: Water projects in South Asia (`gold_project_profile`, 77 rows; 5 newest)
 | project | name | country | outcome | eval FY | US$ m | lessons | ICR/Review | contracts |
@@ -91,7 +91,7 @@ of the IEG lesson rows, so the dedupe rule does what it should). 3 documents pro
 `gold_knowledge_chunks_index` (Delta Sync, TRIGGERED, HYBRID, embeddings `databricks-gte-large-en` on `text`, 17 columns
 synced) was created by `03_index create_index=true` at about 01:20 EDT on Oct 31. The notebook's `wait_until_ready()`
 blocked until the job's 2-hour timeout (run 898615659523640, TIMEDOUT at 03:13); the index kept syncing on its own.
-Measured initial-sync progress on Free Edition: 17,450 rows at 06:30, 33,650 rows at 10:05, so roughly 60 to 75 rows
+Measured initial-sync progress on Free Edition: 17,450 rows at 06:30 (a CLI poll, not written to `index_sync.log`, which starts at 10:05), 33,650 rows at 10:05, so roughly 60 to 75 rows
 (about 25k tokens) a minute; the full 43,418 rows take around 10 hours. The notebook now has `rebuild_table` and
 `wait_minutes` widgets so a re-run verifies the index without rewriting the table (an overwrite would re-embed everything).
 The sync finished at 13:24 EDT (about 12 hours end to end). Verify run (`rebuild_table=false`, 17:25 UTC):
@@ -324,6 +324,13 @@ Run 5, design set only (`results_20261101T221331Z.json`, 22:13 to 22:27 UTC, not
 date fix included): 0 errors, scope 20 of 20, filters GP 16 / region 19 / country 19 / all 14, first-draft pass 81%
 (fails dq01, dq05, dq20), dropped 3%, coverage supported 7 / incomplete 10 / unavailable 3 (the three out-of-scope
 queries), 21.4 s per run. Reported in `eval/RESULTS.md` under the main table.
+
+## Second judge (Nov 2, `eval/rejudge.py`, 120 s on the laptop)
+`databricks-meta-llama-3-3-70b-instruct` re-judged the 60 findings sets stored in run 4's results file (30 full, 30
+baseline; identical inputs to the first judge, same prompt). Full 0.767, baseline 0.767; tie 24, full higher 3,
+baseline higher 3; distributions 0: 7, 1: 23, 2: 0 for both systems. Agreement with `gpt-oss-120b`: exact 46 of 60
+(77%), within one 60 of 60, linearly weighted kappa 0.466. The first judge's ranking (0.73 vs 0.60) does not survive
+a change of judge; the level does. Output `data/logs/rejudge_meta-llama-3-3-70b-instruct_results_20261101T212926Z.json`.
 
 ## Review of phases 05 to 07 (Nov 1, late; `prompts/R_review.md` run by a separate reader)
 Tests 156 + 13 passing; 15 numbers traced to results files and matched. Findings and what was done:

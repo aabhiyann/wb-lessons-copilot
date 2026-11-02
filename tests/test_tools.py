@@ -189,3 +189,21 @@ def test_ai_search_credentials_adds_scheme_to_bare_host():
     # Databricks Apps set DATABRICKS_HOST without https://, which made the token URL invalid (Nov 1 2026)
     env = {"DATABRICKS_HOST": "dbc-123.cloud.databricks.com", "DATABRICKS_CLIENT_ID": "cid", "DATABRICKS_CLIENT_SECRET": "sec"}
     assert tools.ai_search_credentials(env)["workspace_url"] == "https://dbc-123.cloud.databricks.com"
+
+
+# --- Nov 2 review: SQL literals, history masking ----------------------------------------------------------
+
+def test_sql_literal_escapes_quotes_and_backslashes():
+    assert tools.sql_literal("O'Neil\\") == "'O''Neil\\\\'"
+    assert tools.sql_literal(date(2024, 3, 5)) == "DATE '2024-03-05'"
+    assert tools.sql_literal(None) == "NULL" and tools.sql_literal(True) == "TRUE" and tools.sql_literal(3) == "3"
+
+
+def test_search_history_evidence_masks_outcomes_assigned_after_the_as_of_year():
+    hit = {"chunk_id": "nco:1:0", "project_id": "P176543", "source_type": "nco", "section": "lessons", "text": "x",
+           "outcome": "Highly Unsatisfactory", "outcome_score": 1, "successful": False, "rating_evaluation_fy": 2025, "evaluation_fy": 2025}
+    index = FakeIndex([hit])
+    masked = tools.search_history_evidence(index, "q", "P176543", as_of_date=date(2023, 6, 30))
+    assert masked.ok and masked.rows[0]["outcome"] == "unknown" and masked.rows[0]["successful"] == "unknown"
+    unmasked = tools.search_history_evidence(index, "q", "P176543", as_of_date=date(2025, 10, 1))
+    assert unmasked.rows[0]["outcome"] == "Highly Unsatisfactory"

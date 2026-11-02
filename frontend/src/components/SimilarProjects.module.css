@@ -1,59 +1,90 @@
-.wrap h2 {
-  font-size: 1.15rem;
-  margin: 0 0 0.4rem;
+.wrap {
+  display: grid;
+  gap: 0.6rem;
 }
 
 .base {
-  margin: 0 0 0.6rem;
-  color: var(--muted);
-  font-size: 0.92rem;
+  color: var(--ink-2);
+  font-size: 0.9rem;
+  max-width: 70ch;
 }
 
 .scroll {
   overflow-x: auto;
+  border-top: 1px solid var(--rule-strong);
 }
 
 .table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.9rem;
+  font-size: 0.875rem;
 }
 
 .table th,
 .table td {
   text-align: left;
-  padding: 0.4rem 0.5rem;
-  border-bottom: 1px solid var(--border);
+  padding: 0.45rem 0.6rem 0.45rem 0;
+  border-bottom: 1px solid var(--rule);
   vertical-align: top;
+}
+
+.table th {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  white-space: nowrap;
 }
 
 .table th button {
   font: inherit;
-  font-weight: 600;
+  letter-spacing: inherit;
+  text-transform: inherit;
   background: none;
   border: none;
   padding: 0;
   color: inherit;
-  cursor: pointer;
   text-decoration: underline dotted;
+  text-underline-offset: 0.2em;
+}
+
+.table th button:hover {
+  color: var(--accent);
+}
+
+.table td:nth-child(5),
+.table td:nth-child(6) {
+  font-variant-numeric: tabular-nums;
 }
 
 .name {
-  color: var(--muted);
-  font-size: 0.82rem;
+  color: var(--ink-2);
+  font-size: 0.8rem;
+  max-width: 24rem;
 }
 
 .close td:first-child {
-  border-left: 3px solid var(--accent);
+  box-shadow: inset 3px 0 0 var(--accent);
+  padding-left: 0.5rem;
 }
 
 .badge {
   margin-left: 0.4rem;
-  font-size: 0.72rem;
-  padding: 0.05rem 0.4rem;
-  border-radius: 999px;
-  border: 1px solid var(--accent);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: var(--accent);
+}
+
+.dot {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  margin-right: 0.4rem;
+  vertical-align: 0.05em;
+  background: currentColor;
 }
 
 .good {
@@ -65,5 +96,5 @@
 }
 
 .unknown {
-  color: var(--muted);
+  color: var(--unknown);
 }

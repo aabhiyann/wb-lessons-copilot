@@ -23,6 +23,8 @@ from typing import Any, Callable, Iterable
 
 import mlflow
 
+from src.etl.clean import fiscal_year
+
 log = logging.getLogger("agent.tools")
 
 CATALOG, SCHEMA = "workspace", "wb_lessons"
@@ -60,7 +62,8 @@ def sql_literal(value) -> str:
         return str(value)
     if isinstance(value, date):
         return f"DATE '{value.isoformat()}'"
-    return "'" + str(value).replace("'", "''") + "'"
+    # Spark reads a backslash in a quoted literal as an escape, so it is doubled along with the quote.
+    return "'" + str(value).replace("\\", "\\\\").replace("'", "''") + "'"
 
 
 # ---------------------------------------------------------------------------------------------
@@ -331,7 +334,11 @@ def search_history_evidence(index: EvidenceIndex, query: str, project_id: str, a
         hits, seconds = _timed(lambda: index.query(query, filters, k))
     except Exception as error:  # noqa: BLE001
         return ToolResult.failure(error)
-    return ToolResult(ok=True, rows=hits, seconds=seconds, data={"filters": filters})
+    # Same point-in-time masking as every other search (D24): a predecessor's IEG outcome assigned after the
+    # as-of year must not ride along on its own report passages (review of phases 01 to 04, Nov 2).
+    as_of_fy = fiscal_year(as_of_date) if as_of_date else None
+    rows = [mask_outcome(h, as_of_fy) for h in hits]
+    return ToolResult(ok=True, rows=rows, seconds=seconds, data={"filters": filters})
 
 
 # ---------------------------------------------------------------------------------------------
@@ -343,7 +350,7 @@ def procurement_profile(runner: SqlRunner, project_ids: list[str], as_of_date: d
     if not project_ids:
         return ToolResult(ok=True, rows=[], data={"n_projects": 0})
     id_list = ", ".join(sql_literal(p) for p in project_ids)
-    cutoff = f" AND signing_date < {sql_literal(as_of_date)}" if as_of_date else ""
+    cutoff = f" AND signing_date <= {sql_literal(as_of_date)}" if as_of_date else ""   # "as of" includes the day, like history (D20)
     statement = f"""
         SELECT project_id, COUNT(*) AS contract_count, SUM(amount_usd) AS total_amount_usd,
                percentile_approx(amount_usd, 0.5) AS median_amount_usd,

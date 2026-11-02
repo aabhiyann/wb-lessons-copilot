@@ -1,25 +1,114 @@
-.main {
+.app {
+  min-height: 100vh;
   display: grid;
-  /* minmax(0, 1fr), not the default minmax(auto, 1fr): otherwise one unbreakable token (a trace id, a long
-     chunk id) sets the minimum width of the whole page and a phone gets a horizontal scrollbar (seen Nov 1). */
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1.25rem;
+  grid-template-rows: auto 1fr auto;
 }
 
-.header h1 {
-  margin: 0 0 0.2rem;
-  font-size: 1.6rem;
+/* ---- masthead ------------------------------------------------------------------------- */
+
+.header {
+  border-bottom: 1px solid var(--rule);
+  background: var(--surface);
+}
+
+.headerInner {
+  max-width: 88rem;
+  margin-inline: auto;
+  padding-inline: var(--gutter) max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0.9rem;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.brand h1 {
+  font-size: 1.45rem;
+}
+
+.kicker {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
 }
 
 .tagline {
-  margin: 0;
-  color: var(--muted);
+  color: var(--ink-2);
+  font-size: 0.9rem;
+  max-width: 40rem;
+}
+
+/* ---- workspace: sticky brief on the left, evidence on the right ------------------------- */
+
+.main {
+  max-width: 88rem;
+  width: 100%;
+  margin-inline: auto;
+  padding-inline: var(--gutter) max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 1.5rem 3rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+  align-items: start;
+}
+
+@media (min-width: 68rem) {
+  .main {
+    grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
+    gap: 3rem;
+  }
+
+  .aside {
+    position: sticky;
+    top: 1rem;
+    max-height: calc(100vh - 2rem);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--rule-strong) transparent;
+    padding-right: 0.5rem;
+  }
+}
+
+.aside {
+  display: grid;
+  gap: 1.5rem;
+  min-width: 0;
 }
 
 .results {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1.25rem;
+  gap: 2.5rem;
+  min-width: 0;
+}
+
+/* The first frame before any run: say what the right column will hold. */
+.empty {
+  border-left: 2px solid var(--rule-strong);
+  padding-left: 1rem;
+  color: var(--ink-2);
+  display: grid;
+  gap: 0.6rem;
+  max-width: 42rem;
+}
+
+.empty h2 {
+  color: var(--ink);
+}
+
+.empty ol {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.25rem;
 }
 
 .error {
@@ -30,16 +119,40 @@
 .banner {
   margin: 0;
   padding: 0.6rem 0.9rem;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  background: var(--surface);
+  border-left: 3px solid var(--rule-strong);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: 0.9rem;
 }
 
 .incomplete,
 .conflicting {
-  border-color: var(--warn);
+  border-left-color: var(--warn);
 }
 
 .unavailable {
-  border-color: var(--bad);
+  border-left-color: var(--bad);
+}
+
+.supported {
+  border-left-color: var(--good);
+}
+
+/* ---- footer ---------------------------------------------------------------------------- */
+
+.footer {
+  border-top: 1px solid var(--rule);
+  color: var(--ink-3);
+  font-size: 0.8rem;
+}
+
+.footerInner {
+  max-width: 88rem;
+  margin-inline: auto;
+  padding-inline: var(--gutter) max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0.9rem;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
 }

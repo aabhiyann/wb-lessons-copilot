@@ -19,6 +19,7 @@ import asyncio
 import json
 import logging
 import os
+import re
 import threading
 from collections.abc import AsyncIterator, Iterator
 from datetime import date
@@ -28,7 +29,7 @@ from typing import Any, Callable
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import StreamingResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 log = logging.getLogger("app")
 STATIC_DIR = Path(__file__).resolve().parent / "static"
@@ -40,12 +41,24 @@ STEP_ORDER = ["understand", "find_similar", "procurement", "retrieve", "history"
 app = FastAPI(title="World Bank Lessons Copilot", version="0.2.0")
 
 
+PROJECT_ID_PATTERN = r"^P\d{6}$"
+
+
 class AskRequest(BaseModel):
     description: str = Field(min_length=1, max_length=5000)
     filters: dict = Field(default_factory=dict)
-    related_project_ids: list[str] = Field(default_factory=list)
+    # Project ids reach SQL function arguments; the shape is checked here so a malformed id is a 422, not a query.
+    related_project_ids: list[str] = Field(default_factory=list, max_length=10)
     as_of_date: date | None = None
-    exclude_project_id: str | None = None
+    exclude_project_id: str | None = Field(default=None, pattern=PROJECT_ID_PATTERN)
+
+    @field_validator("related_project_ids")
+    @classmethod
+    def _project_ids(cls, ids: list[str]) -> list[str]:
+        bad = [i for i in ids if not re.fullmatch(PROJECT_ID_PATTERN, i or "")]
+        if bad:
+            raise ValueError(f"not World Bank project ids (P followed by six digits): {bad}")
+        return ids
 
 
 class UnderstandRequest(BaseModel):

@@ -113,6 +113,11 @@ during the first pass, not scoping decisions):
   Per case: tie in 20, full agent higher in 7, baseline higher in 3. The first eval on October 31 had the baseline
   ahead (0.70 to 0.63); what changed is in decision D43, and both runs are kept because a 0.1 move on 30 cases
   judged by a model is suggestive, not proof.
+- **A second judge disagrees with the ranking.** The same 60 sets of findings re-judged by `llama-3-3-70b` score
+  the full agent and the baseline at 0.77 each (24 ties, 3 each way), with 77% exact agreement and a weighted kappa
+  of 0.47 against the first judge. Read the anticipation number as "both systems anticipate about three quarters of
+  a point out of two", not as a ranking, until the hand check is scored. What the agent adds (verified citations,
+  the as-of discipline, the predecessor history, the benchmark) is not what this judge measures.
 - **Temporal check:** 5 cases of a predecessor's history as of a date before a known later event: 0 citations after
   the as-of date, 0 forbidden later-event terms.
 - **ISR extraction** (`eval/ISR_RESULTS.md`): the deterministic parser and the LLM both match the 4-record reference

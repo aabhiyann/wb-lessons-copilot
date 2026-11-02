@@ -1,25 +1,23 @@
-.wrap h2 {
-  font-size: 1.15rem;
-  margin: 0 0 0.4rem;
-}
-
-.wrap h3 {
-  font-size: 1rem;
-  margin: 0.6rem 0 0.4rem;
+.wrap {
+  display: grid;
+  gap: 0.8rem;
 }
 
 .note {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.85rem;
+  color: var(--ink-2);
+  font-size: 0.9rem;
+  max-width: 70ch;
 }
 
 .project {
-  padding: 0.75rem 0.9rem;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface);
-  margin-bottom: 0.75rem;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.project h3 {
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 600;
 }
 
 .scroll {
@@ -33,62 +31,94 @@
 
 .table th,
 .table td {
-  padding: 0.3rem 0.45rem;
-  border-bottom: 1px solid var(--border);
+  padding: 0.3rem 0.55rem;
+  border-bottom: 1px solid var(--rule);
   text-align: center;
   white-space: nowrap;
 }
 
-.table th[scope='row'] {
+.table thead th {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-2);
+  border-bottom: 1px solid var(--rule-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.table tbody th {
   text-align: left;
+  font-weight: 500;
+  color: var(--ink-2);
+  padding-left: 0;
 }
 
 .seq {
-  color: var(--muted);
-  font-size: 0.72rem;
-  font-weight: normal;
+  font-size: 0.7rem;
+  font-weight: 400;
+  color: var(--ink-3);
 }
 
+/* One cell per report: the rating on the Bank's six-point scale, tinted by where it sits on that scale. */
 .chip {
   display: inline-block;
-  min-width: 2.2rem;
-  padding: 0.1rem 0.4rem;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--bg);
-  font: inherit;
-  font-size: 0.8rem;
-  color: inherit;
+  min-width: 2.4rem;
+  padding: 0.15rem 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  border-radius: var(--r1);
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.chip.up {
+  background: var(--good-soft);
+  color: var(--good);
+  border-color: transparent;
+}
+
+.chip.mid {
+  background: var(--surface-2);
+  color: var(--ink);
+  border-color: transparent;
+}
+
+.chip.down {
+  background: var(--bad-soft);
+  color: var(--bad);
+  border-color: transparent;
 }
 
 button.chip {
   cursor: pointer;
+  border: 1px solid var(--rule-strong);
+}
+
+button.chip:hover {
+  border-color: var(--accent);
 }
 
 .worsened {
-  border-color: var(--bad);
-  color: var(--bad);
+  box-shadow: inset 0 0 0 1px var(--bad);
 }
 
 .improved {
-  border-color: var(--good);
-  color: var(--good);
-}
-
-.appeared,
-.disappeared,
-.changed {
-  border-color: var(--warn);
-  color: var(--warn);
+  box-shadow: inset 0 0 0 1px var(--good);
 }
 
 .none {
-  color: var(--muted);
+  color: var(--ink-3);
 }
 
 .chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.35rem;
-  margin-top: 0.5rem;
+  gap: 0.3rem;
+}
+
+.chips .chip {
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-2);
 }

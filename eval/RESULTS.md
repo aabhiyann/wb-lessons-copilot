@@ -59,9 +59,21 @@ This is eval run 4, the first after the D43 changes (open search beside the bala
 - **Coverage:** `supported` in 21 of 30 backtest runs (run 2: 9), `incomplete` in 9, `unavailable` in 0; no run took the thin-evidence exit. 7.7 findings kept on average (unchanged).
 - **Latency:** 28.4 s per full run against 13.1 s for the baseline (two or three model calls and three searches against one call and one search).
 
-## Judge vs human agreement
+## Judge vs judge (second model), and judge vs human
 
-_Pending: Abhiyan scores `eval/hand_check.csv` (10 backtest cases, written from run 2; the case ids and target lessons are unchanged in run 4); agreement is then computed and reported here._
+**Second judge, measured (`eval/rejudge.py`, Nov 2, `data/logs/rejudge_meta-llama-3-3-70b-instruct_results_20261101T212926Z.json`):** the same 60 sets of findings from run 4 (30 full, 30 baseline), the same prompt, judged by `databricks-meta-llama-3-3-70b-instruct` instead of `databricks-gpt-oss-120b`.
+
+| | gpt-oss-120b (run 4) | llama-3-3-70b (rejudge) |
+|---|---:|---:|
+| full agent, mean (0–2) | 0.73 | 0.77 |
+| baseline, mean (0–2) | 0.60 | 0.77 |
+| full vs baseline per case: tie / full higher / baseline higher | 20 / 7 / 3 | 24 / 3 / 3 |
+| score distribution, full | 0: 8, 1: 22, 2: 0 | 0: 7, 1: 23, 2: 0 |
+| score distribution, baseline | 0: 13, 1: 16, 2: 1 | 0: 7, 1: 23, 2: 0 |
+
+Agreement between the two judges over the 60 judgements: exact 77%, within one point 100%, linearly weighted Cohen's kappa 0.47 (moderate). What this says: the second judge sees no difference between the full agent and the plain-search baseline on lesson anticipation (24 ties, 3 each way), and scores the baseline higher than the first judge did. The 0.73 against 0.60 of the headline table is therefore one judge's view; the second judge's view is a tie. The anticipation metric should be read as "both systems anticipate about three quarters of a point on a 0 to 2 scale", not as a ranking, until a human scores the hand check. What the full agent adds is still not measured by this judge: verified citations, the as-of discipline, the predecessor history and the benchmark, none of which the baseline has.
+
+**Judge vs human:** _pending. Abhiyan scores `eval/hand_check.csv` (10 backtest cases, written from run 2; the case ids and target lessons are unchanged in run 4); agreement with each judge is then computed and reported here._
 
 ## Examples (good, bad, thin evidence)
 

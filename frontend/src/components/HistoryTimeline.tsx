@@ -13,6 +13,27 @@ const SHORT: Record<string, string> = {
   Unsatisfactory: 'U', 'Highly Unsatisfactory': 'HU', Low: 'L', Moderate: 'M', Substantial: 'Sub', High: 'H',
 }
 
+/** Where a rating sits on its scale: satisfactory or low-risk (up), the middle, or unsatisfactory or high-risk (down). */
+export function tone(value?: string | null): 'up' | 'mid' | 'down' | '' {
+  switch (value) {
+    case 'Highly Satisfactory':
+    case 'Satisfactory':
+    case 'Low':
+      return 'up'
+    case 'Moderately Satisfactory':
+    case 'Moderate':
+      return 'mid'
+    case 'Moderately Unsatisfactory':
+    case 'Unsatisfactory':
+    case 'Highly Unsatisfactory':
+    case 'Substantial':
+    case 'High':
+      return 'down'
+    default:
+      return ''
+  }
+}
+
 type Props = { history: Timeline[]; onCiteEvent: (eventId: string) => void; onCiteEvidence: (chunkId: string) => void }
 
 /**
@@ -67,11 +88,11 @@ export function HistoryTimeline({ history, onCiteEvent, onCiteEvidence }: Props)
                             <td key={t.report_date + key}>
                               {value ? (
                                 event ? (
-                                  <button type="button" className={`${styles.chip} ${styles[event.change_type] ?? ''}`} onClick={() => onCiteEvent(event.event_id)} title={`${event.previous_value} → ${event.current_value} (${event.change_type})`}>
+                                  <button type="button" className={`${styles.chip} ${styles[tone(value)] ?? ''} ${styles[event.change_type] ?? ''}`} onClick={() => onCiteEvent(event.event_id)} title={`${event.previous_value} → ${event.current_value} (${event.change_type}); open the report and the passage`}>
                                     {SHORT[value] ?? value} {event.change_type === 'worsened' ? '▼' : event.change_type === 'improved' ? '▲' : '•'}
                                   </button>
                                 ) : (
-                                  <span className={styles.chip} title={value}>
+                                  <span className={`${styles.chip} ${styles[tone(value)] ?? ''}`} title={value}>
                                     {SHORT[value] ?? value}
                                   </span>
                                 )
