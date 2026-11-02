@@ -37,6 +37,14 @@ TRACE_EXPERIMENT_ID="1974738480414312"
 echo "5/5 CAN_EDIT on the UC-backed trace experiment $TRACE_EXPERIMENT_ID"
 databricks experiments update-permissions "$TRACE_EXPERIMENT_ID" \
   --json "{\"access_control_list\":[{\"service_principal_name\":\"$SP\",\"permission_level\":\"CAN_EDIT\"}]}" >/dev/null
+# Nov 2, 16:38: Abhiyan ran step 5. The app then failed to write spans for two reasons (D48): the tracking server
+# writes the trace tables as the app's service principal, which needs MODIFY on each of them, and the MLflow 3.17.2
+# UC exporter fails on multi-span uploads even from the laptop. Step 6 is the grant for a later attempt.
+echo "6/6 MODIFY on the six Unity Catalog trace tables (the tracking server writes them as the app's principal)"
+for t in otel_spans otel_logs otel_metrics otel_annotations trace_metadata trace_unified; do
+  databricks grants update table "workspace.wb_lessons.lessons_copilot_traces_$t" \
+    --json "{\"changes\":[{\"principal\":\"$SP\",\"add\":[\"SELECT\",\"MODIFY\"]}]}" >/dev/null
+done
 echo "   then: set WB_MLFLOW_EXPERIMENT in app.yaml to /Users/<your-email>/wb-lessons-app-traces,"
 echo "   redeploy (scripts/demo_morning.sh), run one query, and check the trace has spans:"
 echo "   MLFLOW_TRACING_SQL_WAREHOUSE_ID=d6ec87fe0ec1a87c .venv/bin/python -c \"import mlflow; mlflow.set_tracking_uri('databricks'); t=mlflow.get_trace('<trace id from the How-made panel>'); print(len(t.data.spans))\""

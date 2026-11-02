@@ -321,7 +321,7 @@ This file is the answer to "why did you do it this way?" Add to it as you build.
   success-factor type itself (what it asserts), not on wording; it goes in the proposal, not into the prompt before
   Thursday.
 
-## D48. Unity Catalog trace storage: set up, one grant short of working from the app (Nov 2, 1-hour box)
+## D48. Unity Catalog trace storage: set up, tried from the app, reverted (Nov 2; 1-hour box, then a 30-minute box)
 - **What was done:** the workspace refuses schema-level trace locations ("use UC table prefix locations"), and refuses to
   link a location to an experiment that already holds traces. So a second experiment,
   `/Users/<your-email>/wb-lessons-app-traces` (id 1974738480414312), was created linked to the table
@@ -339,6 +339,25 @@ This file is the answer to "why did you do it this way?" Add to it as you build.
   Abhiyan can drop them with `DROP TABLE workspace.wb_lessons.lessons_copilot_traces_*` if he prefers a clean schema.
 - **The UI never links to an empty trace:** the How-made panel links to the experiment's traces page, not to a
   trace, and now says that app traces are recorded without span detail. The demo script keeps the notebook trace.
+- **Second box (Nov 2, 16:38 to 17:08, after Abhiyan granted CAN_EDIT on experiment 1974738480414312):** `app.yaml`
+  pointed at the new experiment, redeployed, one query run through `/api/ask`. The app did create a UC-style trace id
+  (`trace:/workspace.wb_lessons.lessons_copilot_traces/50fc...`), but no span and no trace row landed. The app's log
+  (`/logz/batch`) gives two causes: (1) `PERMISSION_DENIED ... to write to
+  workspace.wb_lessons.lessons_copilot_traces_otel_annotations ... table permissions: SELECT, MODIFY`: the service
+  principal needs MODIFY on the six trace tables, not only CAN_EDIT on the experiment; (2) before that, the span
+  exporter itself failed: `mlflow.tracing.export.uc_table: Failed to log spans to the trace server: object of type
+  '_io.BytesIO' has no len()`. The second one is not the app's environment: library versions in the app and on the
+  laptop are the same (mlflow 3.17.2, databricks-sdk 0.158 vs 0.159 with no change in the request path, requests
+  2.34.2, urllib3 2.8.0, protobuf 7.36.2), and a laptop test that wrote a 25-span trace to the same experiment hung on
+  the flush and landed nothing, while the earlier 1-span laptop test had landed. So the multi-span upload through
+  the UC exporter fails with this MLflow version, independent of the grant. **Reverted:** `app.yaml` back to
+  `wb-lessons-experiment` (deployment `01f1d707...`, 16:53); the app records traces there as before, without spans.
+  Nothing else changed; `requirements.txt` untouched. The experiment, the six tables and the CAN_EDIT grant stay.
+- **If this is tried again (not before Thursday):** grant MODIFY on the six `lessons_copilot_traces_*` tables to the
+  service principal (`scripts/grant_app_sp.sh`, step 6), reproduce the multi-span upload from the laptop first
+  (`mlflow.start_span` with 25 children against the app-traces experiment; it must read back with 25 spans before the
+  app is touched), and only then repeat the `app.yaml` change. If the laptop test still fails, the fix is an MLflow
+  version, not a grant.
 
 ## D49. The ratings timeline is dated by the ISR's own header, documents by the catalogue (Nov 2)
 - **What:** `silver_isr_observations.report_date` now takes the "Archived on" date the parser reads from the ISR

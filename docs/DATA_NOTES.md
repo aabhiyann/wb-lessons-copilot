@@ -586,6 +586,18 @@ loading bronze; for a rebuild, page v3 sorted by id. Tables are not rebuilt befo
 - **What did not happen:** no deploy, no rerun of the live presets, no change to retrieval, ranking, verify, schema or
   UI. The hand-check sheets and `verified_by` are untouched.
 
+## Brief 3, step 7: app traces into Unity Catalog, second attempt, reverted (Nov 2, 16:38 to 16:53)
+
+After Abhiyan granted CAN_EDIT on the app-traces experiment, `app.yaml` was pointed at it and the app redeployed. One
+`/api/ask` query (Nepal water, as of 2025-10-01) ran in 105 s and returned a UC-style trace id, but no span landed.
+The app log names two causes: the service principal lacks MODIFY on the six `lessons_copilot_traces_*` tables
+(the tracking server writes them as the caller), and before that the MLflow UC exporter raised "object of type
+'_io.BytesIO' has no len()" on the span upload. The second is reproducible without the app: a 25-span trace written
+from the laptop to the same experiment hung on the flush and landed nothing, while the 1-span test of the first box
+had landed. Library versions are the same in both places except databricks-sdk 0.158 (laptop) against 0.159 (app),
+whose diff does not touch the request path. Reverted to the original experiment (deployment `01f1d707a7ae1f4ca4d787c38d378a8e`);
+`requirements.txt` untouched. What a later attempt needs is in D48 and step 6 of `scripts/grant_app_sp.sh`.
+
 ## Brief 2, step 5: one ISR date (Nov 2)
 The observations table took its `report_date` from the catalogue (`docdt`), the detector records from the header
 (`extraction.report_date or docdt`), so the timeline said 2023-04-25 for P176543 seq 2 and the change events
