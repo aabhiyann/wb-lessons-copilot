@@ -325,6 +325,29 @@ date fix included): 0 errors, scope 20 of 20, filters GP 16 / region 19 / countr
 (fails dq01, dq05, dq20), dropped 3%, coverage supported 7 / incomplete 10 / unavailable 3 (the three out-of-scope
 queries), 21.4 s per run. Reported in `eval/RESULTS.md` under the main table.
 
+## Review of phases 01 to 04 (Nov 2; `prompts/R_review.md` run by a separate reader)
+Tests passing; 11 of 15 traced numbers matched. Findings and what was done:
+- **Three figures could not be reproduced and are corrected:** D34's document sizes ("ICRs 177k to 624k characters,
+  median 226k; Reviews 30k to 63k") re-measured from `documents.jsonl` as ICRs 81k to 288k between the 10th and 90th
+  percentile, median 207k, one padded 15.95M outlier, Reviews 25k to 133k, median 55k (proposal 1.4 corrected);
+  D30's lesson-splitting counts recounted with `clean.split_lessons` as 1,702 enumerated and 7,324 single (were
+  "about 1,770" and 7,255); D34's "10,100 chunks, 4.5M tokens" for ICR outcome sections and D36's "462 ICRs / 509
+  Reviews" are now labelled as pre-build estimates with no run output.
+- **Leakage gaps closed:** `search_history_evidence` now masks a predecessor's outcome by the as-of year like every
+  other search; the UI no longer prints a suggested project's outcome (the suggestion is made before the as-of date
+  is chosen; the agent never read it); the procurement cutoff is "on or before" the as-of date like history.
+- **Input hardening:** `related_project_ids` and `exclude_project_id` are validated as `P` + six digits at the API
+  (422 otherwise); `sql_literal` doubles backslashes as well as quotes. Tested.
+- **Recorded, not changed:** the D17 gate (0 of 4 reference records confirmed, parser tuned on the same 4, the 3
+  self-consistency disagreements on P158364 unexplained) is Abhiyan's; `ai_extract` was never re-run; the 03 smoke
+  test has no project-filtered case and relevance was not scored; `history_projects.txt` said 15 ISRs for P143036
+  (18 downloaded; fixed); the stale "index sync skipped" line in ISR_RESULTS is annotated; DATA_NOTES claimed zero
+  commitments are treated as unknown in the tools (they are not; corrected); P158364 is "closed, rated S" in D37
+  and "Active, closing FY2026, Satisfactory" in the Projects API listing here, which can both be true (IEG rated it
+  in FY2026 while the API status lags) and is left for Abhiyan to check. Document text is fetched over `http://`
+  from the Documents API and the client's User-Agent carries the author's email (by design, so the Bank can
+  contact the caller).
+
 ## Second judge (Nov 2, `eval/rejudge.py`, 120 s on the laptop)
 `databricks-meta-llama-3-3-70b-instruct` re-judged the 60 findings sets stored in run 4's results file (30 full, 30
 baseline; identical inputs to the first judge, same prompt). Full 0.767, baseline 0.767; tie 24, full higher 3,
