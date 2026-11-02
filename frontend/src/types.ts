@@ -149,7 +149,15 @@ export type AgentOutput = {
   coverage: 'supported' | 'incomplete' | 'conflicting' | 'unavailable'
   evidence: Evidence[]
   thin_evidence: boolean
-  verification: { passed: boolean; problems: string[]; first_draft_passed: boolean | null; attempts: number; dropped_findings: number }
+  verification: {
+    passed: boolean
+    problems: string[]
+    first_draft_passed: boolean | null
+    attempts: number
+    dropped_findings: number
+    /** one entry per synthesize attempt: what the verifier found each time (the loop, not only its end state) */
+    attempt_log?: { attempt: number; findings: number; failing: number; problems: string[] }[]
+  }
   how_made: Record<string, unknown>
   message?: string | null
   trace_id?: string | null

@@ -5,6 +5,33 @@
   border-top: 1px solid var(--rule);
 }
 
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.clock {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.problems {
+  margin: 0.15rem 0 0;
+  padding-left: 1rem;
+  display: grid;
+  gap: 0.1rem;
+  font-size: 0.8rem;
+  color: var(--ink-2);
+}
+
+.problems li {
+  overflow-wrap: anywhere;
+}
+
 .wrap h2 {
   font-family: var(--font-body);
   font-size: 0.72rem;

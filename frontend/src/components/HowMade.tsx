@@ -56,7 +56,16 @@ export function HowMade({ output }: Props) {
         <dd>
           first draft {output.verification.first_draft_passed === null ? 'n/a' : output.verification.first_draft_passed ? 'passed' : 'failed'}; {output.verification.attempts} attempt(s);{' '}
           {output.verification.dropped_findings} finding(s) dropped
-          {output.verification.problems.length ? ` · ${output.verification.problems.slice(0, 3).join('; ')}` : ''}
+          {output.verification.attempt_log?.length ? (
+            <ol className={styles.attempts} aria-label="Verification by attempt">
+              {output.verification.attempt_log.map((a) => (
+                <li key={a.attempt}>
+                  attempt {a.attempt}: {a.findings} findings, {a.failing === 0 ? 'all citations matched the data' : `${a.failing} failed the check`}
+                  {a.problems.length ? <ul>{a.problems.slice(0, 3).map((p, i) => <li key={i}>{p}</li>)}</ul> : null}
+                </li>
+              ))}
+            </ol>
+          ) : output.verification.problems.length ? ` · ${output.verification.problems.slice(0, 3).join('; ')}` : ''}
         </dd>
         <dt>Model</dt>
         <dd>

@@ -57,3 +57,17 @@
     margin-top: 0.4rem;
   }
 }
+
+.attempts {
+  margin: 0.35rem 0 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.2rem;
+}
+
+.attempts ul {
+  margin: 0.1rem 0 0;
+  padding-left: 1rem;
+  color: var(--ink-2);
+  font-size: 0.85em;
+}

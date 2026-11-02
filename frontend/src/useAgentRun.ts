@@ -37,6 +37,8 @@ export function useAgentRun() {
   const [result, setResult] = useState<AgentOutput | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [status, setStatus] = useState<RunStatus>('idle')
+  const [startedAt, setStartedAt] = useState<number | null>(null)
+  const [finishedAt, setFinishedAt] = useState<number | null>(null)
   const controllerRef = useRef<AbortController | null>(null)
 
   const run = useCallback(async (request: AskRequest) => {
@@ -47,6 +49,8 @@ export function useAgentRun() {
     setResult(null)
     setError(null)
     setStatus('running')
+    setStartedAt(Date.now())
+    setFinishedAt(null)
 
     try {
       const response = await fetch('/api/ask', {
@@ -77,20 +81,23 @@ export function useAgentRun() {
         }
       }
       if (!sawResult) throw new Error('The stream ended without a result.')
+      setFinishedAt(Date.now())
       setStatus('done')
     } catch (caught) {
       if (controller.signal.aborted) return // superseded by a newer run or unmounted: not an error
       setError(caught instanceof Error ? caught.message : String(caught))
+      setFinishedAt(Date.now())
       setStatus('error')
     }
   }, [])
 
   const cancel = useCallback(() => {
     controllerRef.current?.abort()
+    setFinishedAt(Date.now())
     setStatus('idle')
   }, [])
 
   useEffect(() => () => controllerRef.current?.abort(), [])
 
-  return { run, cancel, events, result, error, status }
+  return { run, cancel, events, result, error, status, startedAt, finishedAt }
 }

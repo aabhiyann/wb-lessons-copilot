@@ -261,3 +261,20 @@ def test_contrast_banner_comes_from_the_counts_not_the_model_notes():
     assert out["message"] == ("Thin contrast: 3 successful and 1 unsuccessful projects have passages; a comparison needs at least "
                               "2 on each side, so any difference drawn between them rests on too few cases.")
     assert "contrast_possible" not in out["message"]
+
+
+def test_verification_keeps_a_log_of_every_attempt():
+    box = Toolbox(runner=FakeRunner(), index=FakeIndex(), llm=Llm(model="fake", chat=FakeChat([])), filter_values=FilterValues(FILTER_ROWS))
+    bad = {"type": "risk", "basis": "documented", "text": "Something.", "citations": ["icr:NOPE:0"]}
+    good = {"type": "risk", "basis": "documented", "text": "Something.", "citations": ["icr:1:0"]}
+    chunk = {"chunk_id": "icr:1:0", "project_id": "P000001", "source_type": "icr", "section": "lessons", "outcome": "Satisfactory", "text": "x"}
+    first = nodes.verify({"description": "x", "draft": {"findings": [bad, good]}, "attempts": 1, "evidence_chunks": [chunk], "similar_projects": []}, box)
+    assert first["verification"]["attempt_log"] == [{"attempt": 1, "findings": 2, "failing": 1, "problems": first["verification"]["problems"]}]
+    assert first["events"][0]["n_failing"] == 1 and first["events"][0]["n_findings"] == 2 and first["events"][0]["status"] == "retry"
+    second = nodes.verify({"description": "x", "draft": {"findings": [good, good]}, "attempts": 2, "evidence_chunks": [chunk], "similar_projects": [],
+                           "verification": first["verification"]}, box)
+    log = second["verification"]["attempt_log"]
+    assert [e["attempt"] for e in log] == [1, 2] and log[1]["failing"] == 0 and second["verification"]["first_draft_passed"] is False
+    out = nodes.respond({"description": "x", "in_scope": True, "similar_projects": [], "draft": {"findings": [good, good]},
+                         "verification": second["verification"], "attempts": 2}, box)["output"]
+    assert len(out["verification"]["attempt_log"]) == 2

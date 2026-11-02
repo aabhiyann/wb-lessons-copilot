@@ -48,7 +48,7 @@ export default function App() {
   const [asOfDate, setAsOfDate] = useState(today())
   const [options, setOptions] = useState<FilterOptions | null>(null)
   const [citation, setCitation] = useState<Citable | null>(null)
-  const { run, cancel, events, result, error, status } = useAgentRun()
+  const { run, cancel, events, result, error, status, startedAt, finishedAt } = useAgentRun()
   const resultsRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
@@ -146,7 +146,7 @@ export default function App() {
             />
           ) : null}
 
-          <StepList events={events} running={running} />
+          <StepList events={events} running={running} startedAt={startedAt} finishedAt={finishedAt} />
           {error ? (
             <p role="alert" className={styles.error}>
               {error}

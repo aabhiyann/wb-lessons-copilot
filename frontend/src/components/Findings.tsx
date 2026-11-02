@@ -38,10 +38,10 @@ export function Findings({ findings, onCite, onCopy }: Props) {
         {onCopy ? (
           <span className={styles.copyRow}>
             <button type="button" className={styles.copy} onClick={handleCopy}>
-              Copy as Markdown
+              Copy as PAD notes
             </button>
             <span role="status" className={styles.copyState}>
-              {copyState === 'copied' ? 'Copied, with citations and sources.' : copyState === 'failed' ? 'Clipboard blocked; select the text instead.' : ''}
+              {copyState === 'copied' ? 'Copied as Markdown, with citations and sources.' : copyState === 'failed' ? 'Clipboard blocked; select the text instead.' : ''}
             </span>
           </span>
         ) : null}

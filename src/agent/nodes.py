@@ -107,6 +107,10 @@ def find_similar(state: State, box: Toolbox) -> dict:
         update["base_rates"] = {"scope": filters.get("region") if filters.get("region") in by_scope else "ALL",
                                 "n": _int(scoped.get("n")), "n_successful": _int(scoped.get("n_successful")),
                                 "share_successful": _float(scoped.get("share_successful")), "all": by_scope}
+        if update["base_rates"]["n"]:
+            # the base rate is the first number worth watching while the run streams
+            detail += f"; base rate {round(100 * (update['base_rates']['share_successful'] or 0))}% successful of {update['base_rates']['n']} rated"
+            detail += f" in {update['base_rates']['scope']}" if update["base_rates"]["scope"] != "ALL" else " overall"
     else:
         update["tool_errors"] = (state.get("tool_errors") or []) + [f"rating_breakdown: {breakdown.error}"]
     update["events"] = [event("find_similar", "relaxing" if relax else "done", detail, n=len(rows), n_close=n_close)]
@@ -362,16 +366,24 @@ def verify(state: State, box: Toolbox) -> dict:
         # Nothing to verify: the model call failed. Not a pass (first_draft_passed stays None for the eval),
         # and the graph may still retry synthesize once (seen Nov 1 as "verify passed, 0 findings" on a 429).
         problem = f"synthesize failed: {str(draft['error'])[:300]}"
+        log = (previous.get("attempt_log") or []) + [{"attempt": attempts, "findings": 0, "failing": 0, "problems": [problem]}]
         return {"verification": {"passed": False, "problems": [problem], "failing": [], "attempts": attempts,
-                                 "first_draft_passed": previous.get("first_draft_passed") if attempts > 1 else None},
-                "events": [event("verify", "retry" if attempts < MAX_SYNTHESIZE_ATTEMPTS else "failed", problem)]}
+                                 "first_draft_passed": previous.get("first_draft_passed") if attempts > 1 else None,
+                                 "attempt_log": log},
+                "events": [event("verify", "retry" if attempts < MAX_SYNTHESIZE_ATTEMPTS else "failed", problem,
+                                 n_findings=0, n_failing=0, n_problems=1, problems=[problem])]}
     findings = draft.get("findings") or []
     problems, failing = verify_draft(findings, context)
+    # The log keeps every attempt's counts and problems, so the UI can show the loop (attempt 1 failed on these,
+    # attempt 2 passed) instead of only the last state. Shown in the step list and "How this answer was made".
+    entry = {"attempt": attempts, "findings": len(findings), "failing": len(set(failing)), "problems": problems}
     verification = {"passed": not problems, "problems": problems, "failing": failing, "attempts": attempts,
-                    "first_draft_passed": previous.get("first_draft_passed") if attempts > 1 else not problems}
+                    "first_draft_passed": previous.get("first_draft_passed") if attempts > 1 else not problems,
+                    "attempt_log": (previous.get("attempt_log") or []) + [entry]}
     status = "passed" if not problems else ("retry" if attempts < MAX_SYNTHESIZE_ATTEMPTS else "failed")
     return {"verification": verification,
-            "events": [event("verify", status, f"{len(findings)} findings, {len(problems)} problems" + (f": {problems[0]}" if problems else ""))]}
+            "events": [event("verify", status, f"{len(findings)} findings, {len(problems)} problems" + (f": {problems[0]}" if problems else ""),
+                             n_findings=len(findings), n_failing=len(set(failing)), n_problems=len(problems), problems=problems[:4])]}
 
 
 def _contrast_counts_ok(sides: dict) -> bool:
@@ -447,7 +459,7 @@ def respond(state: State, box: Toolbox) -> dict:
         "coverage": coverage, "evidence": evidence, "thin_evidence": bool(state.get("thin_evidence")),
         "verification": {"passed": bool(verification.get("passed")), "problems": verification.get("problems") or [],
                          "first_draft_passed": verification.get("first_draft_passed"), "attempts": state.get("attempts") or 0,
-                         "dropped_findings": dropped},
+                         "dropped_findings": dropped, "attempt_log": verification.get("attempt_log") or []},
         "how_made": {"model": box.llm.model, "prompt_versions": {"understand": (state.get("understanding") or {}).get("prompt_version"),
                                                                 "synthesize": draft.get("prompt_version")},
                      "as_of_date": as_of_date.isoformat() if as_of_date else None, "as_of_fy": as_of_fy,

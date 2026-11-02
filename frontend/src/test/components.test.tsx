@@ -208,3 +208,17 @@ describe('ProjectIds', () => {
     expect(screen.getByText(/the number 1234567/)).toBeInTheDocument()
   })
 })
+
+describe('StepList verify loop', () => {
+  it('says what the verifier found and lists the problems', async () => {
+    const { StepList, statusText, formatElapsed } = await import('../components/StepList')
+    const retry = { step: 'verify', index: 7, total: 8, status: 'retry', note: '8 findings, 3 problems: x', n_findings: 8, n_failing: 3, n_problems: 3, problems: ['finding 3 cites icr:NOPE:0, not in the input', 'finding 5 says Satisfactory; data says Moderately Satisfactory'] }
+    expect(statusText('retry', retry)).toBe('3 of 8 findings cited evidence that did not match the data; rewriting with those problems listed')
+    expect(statusText('retry')).toBe('verification failed: retrying synthesis once')
+    expect(formatElapsed(83000)).toBe('1:23')
+    render(<StepList events={[retry]} running startedAt={Date.now() - 42000} />)
+    expect(screen.getByText(/3 of 8 findings cited evidence/)).toBeInTheDocument()
+    expect(screen.getByText(/finding 5 says Satisfactory/)).toBeInTheDocument()
+    expect(screen.getByLabelText(/elapsed 0:4/)).toBeInTheDocument()
+  })
+})

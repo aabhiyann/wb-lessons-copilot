@@ -29,7 +29,7 @@ export function Building({ events }: Props) {
               <p className={styles.note}>{describe(check ?? latest)}</p>
             ) : (
               <>
-                <p className={styles.waiting}>{started ? 'Findings written; checking every citation…' : section.waiting}</p>
+                <p className={styles.waiting}>{started ? buildingNote(events) : section.waiting}</p>
                 <div className={styles.bars} aria-hidden="true">
                   <span style={{ width: '82%' }} />
                   <span style={{ width: '64%' }} />
@@ -42,6 +42,13 @@ export function Building({ events }: Props) {
       })}
     </div>
   )
+}
+
+/** While the findings are being checked: say what the last verify pass found, if there was one. */
+function buildingNote(events: StepEvent[]): string {
+  const verify = lastEvent(events, 'verify')
+  if (verify && verify.status === 'retry') return `Attempt ${(lastEvent(events, 'synthesize')?.note ?? '').match(/attempt (\d+)/)?.[1] ?? 1}: ${statusText('retry', verify)}.`
+  return 'Findings written; checking every citation against the data…'
 }
 
 function lastEvent(events: StepEvent[], step: string): StepEvent | null {
