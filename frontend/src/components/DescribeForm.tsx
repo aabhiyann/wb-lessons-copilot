@@ -42,7 +42,7 @@ export function DescribeForm({ onSubmit, busy, presets = [], onPreset }: Props) 
         rows={4}
       />
       {presets.length > 0 ? (
-        <div className={styles.presets} aria-label="Example projects">
+        <div className={styles.presets} role="group" aria-label="Example projects">
           <span className={styles.hint}>Try an example:</span>
           {presets.map((preset) => (
             <button key={preset.label} type="button" className={styles.preset} onClick={() => applyPreset(preset)} disabled={busy}>
