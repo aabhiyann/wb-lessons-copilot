@@ -185,7 +185,10 @@ Missing and incomplete data, and how each is handled:
   passage-cited findings (questions left out) are fully backed by the passage they cite, 65% at least partly; the
   plain-search baseline scores 63% and 71%. The verifier checks ids, dates, ratings and numbers, not prose; the
   success-factor findings attribute outcomes to causes the passages do not state. The judge is uncalibrated until the
-  10-finding hand check is scored; the planned fix is a prompt rule, then a live support check if that is not enough.
+  10-finding hand check is scored. The prompt rule was tried (v1.2, two repeats each on the same frozen inputs): it
+  halved unlabelled causal claims but moved support only within the judge's run-to-run noise, dropped one judge's
+  anticipation in one repeat and lost three cases to generator errors, so the live prompt is unchanged
+  (`eval/GROUNDING.md`). A live support check remains the next step if the hand check confirms the judge.
 
 - The judge of the backtest is the model that writes the findings (gpt-oss-120b). A second judge (llama-3-3-70b) agreed on 77% of judgements and scored the two systems level; a 10-case hand check exists and is not yet scored, so there is no human calibration of either judge.
 - The backtest's ground truth is the IEG lesson text, often one paragraph per evaluation; partial anticipation is common.

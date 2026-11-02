@@ -283,7 +283,7 @@ This file is the answer to "why did you do it this way?" Add to it as you build.
   the untouched baseline falling from 26 to 18 the same day; so the repair is kept for the cases it fixes, and no speed-up
   is claimed from it (`eval/RESULTS.md`, "Latency by node and the retry").
 
-## D47. Citation support: measured first, fixed in the prompt before anything is added to the live path (Nov 2, open)
+## D47. Citation support: measured first, fixed in the prompt before anything is added to the live path (Nov 2; prompt rule measured and not shipped, hand check still pending)
 - **What was measured:** `eval/support_check.py` judges every run-4 backtest finding against the passages it cites with
   `llama-3-3-70b` (not the generator). Full agent, questions left out: 50% supported, 65% supported or partial; baseline
   63% and 71%. Weakest: success-factor findings (6 supported of 25) and design questions (which are not claims).
@@ -296,6 +296,17 @@ This file is the answer to "why did you do it this way?" Add to it as you build.
   the eval and this measurement; (3) only then a live support check (one more model call per run, about 10 s).
 - **Alternatives:** add the judge to the verify loop now (latency and cost, on an uncalibrated judge); drop
   success-factor findings (loses the contrast, D7).
+- **Outcome of step (1), Nov 2 evening:** `synthesize_v1_2.md` carries only the causal-wording rule (no new labels,
+  schema, UI or architecture change). Measured with `eval/grounding_compare.py` on the 30 run-4 synthesize inputs frozen
+  from the traces (`eval/freeze_inputs.py`, 25 of 30 byte-identical, copy on the Volume under `eval/frozen/`), both
+  prompts twice, interleaved, retrieval and verify untouched; report `eval/GROUNDING.md`. Abhiyan's ship rule: deploy
+  only if support improves in both repeats, anticipation stays within the run-to-run spread, the interpretation share
+  stays reasonable, and he has scored `eval/support_hand_check.csv`. Result: unlabelled causal claims halved (17, 17 to
+  8, 11); supported share 46%, 42% to 50%, 44%, a gain inside the 4-point gap between the two v1.1 repeats; gpt-oss
+  anticipation 0.60, 0.67 to 0.52, 0.70; 3 of 30 cases lost to generator errors in one v1.2 repeat and first-draft pass
+  16 of 30 in the other (v1.1: 20, 22). **Not shipped; v1.1 stays live; the file stays in the repo as the measured
+  candidate.** The hand check (0 of 10 scored at the time of writing) can still change the reading of the judge, not of
+  the comparison: the comparison's own noise is visible in the two v1.1 repeats.
 
 ## D48. Unity Catalog trace storage: set up, one grant short of working from the app (Nov 2, 1-hour box)
 - **What was done:** the workspace refuses schema-level trace locations ("use UC table prefix locations"), and refuses to

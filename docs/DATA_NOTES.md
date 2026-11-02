@@ -562,6 +562,26 @@ one with contracts (P154477, Bhutan hydromet, 2016) predates the FY2020 benchmar
 for the demo queries are unaffected. Tables are not rebuilt before Thursday; the fix for a rebuild is to page v3
 sorted by id. `eval/results/project_listing_check.json` holds the id lists.
 
+## Brief 2, step 3: grounding of causal claims, measured and not shipped (Nov 2, evening)
+
+- **Frozen inputs.** `eval/freeze_inputs.py` replays the 30 run-4 backtest cases up to the synthesize node from the
+  run-4 traces (understand output normalised with the live filter values, then find_similar, procurement, retrieve,
+  history against the live warehouse and index) and compares the rebuilt synthesize user message with the traced one:
+  25 of 30 byte-identical, mean similarity 0.999 (the other five differ in passage order or one passage, since the
+  index has been resynced since Oct 31). Saved as `data/logs/frozen_states_run4.json` and on the Volume under
+  `eval/frozen/`. The comparison uses the rebuilt state, so both prompts see exactly the same inputs.
+- **The run.** `eval/grounding_compare.py`: for each case, v1.1 then v1.2, repeat 1 then 2, interleaved, 120 synthesize
+  calls; each draft normalised and verified by the live verify node (attempt 1 only, so "first-draft pass" means what it
+  means in the eval); both anticipation judges on the respond text; the support judge on every passage-cited finding.
+  3,676 s wall time on the laptop; one MLflow warning at exit (trace export without an experiment id) is harmless, the
+  script does not log runs.
+- **Errors.** v1.2 repeat 1 lost three cases: two empty generator responses and one finding with an invalid type, each
+  twice in a row (the LLM wrapper retries once on validation failure). v1.1 had none in 60 calls. Whether that is the
+  prompt or the endpoint's evening is not separable from one run; it counts against the candidate either way.
+- **Result and verdict:** `eval/GROUNDING.md` (table, by-type support, hand-written verdict). Not shipped; D47.
+- **What did not happen:** no deploy, no rerun of the live presets, no change to retrieval, ranking, verify, schema or
+  UI. The hand-check sheets and `verified_by` are untouched.
+
 ## Brief 2, step 5: one ISR date (Nov 2)
 The observations table took its `report_date` from the catalogue (`docdt`), the detector records from the header
 (`extraction.report_date or docdt`), so the timeline said 2023-04-25 for P176543 seq 2 and the change events

@@ -62,9 +62,10 @@ the verify loop, elapsed clock, base rate, "Copy as PAD notes" and the contrast 
 items); the contrast banner is written from counts; accessibility audit clean in both themes.
 
 Is the eval report behind? `eval/RESULTS.md` is current with everything measured; the one open line is judge vs
-human, which waits for the scored hand check. Citation support (whether a cited passage backs its finding) has not
-been measured at all yet: that is the next eval step, before any further UI work. The technical proposal matches the
-eval files and the Nov 2 ISR numbers; it will need the support measurement and the hand-check line once they exist.
+human, which waits for the scored hand check. Citation support (whether a cited passage backs its finding) is
+measured (run 4, one judge, uncalibrated) and the one-rule prompt fix was tried on frozen inputs and not shipped
+(`eval/GROUNDING.md`, D47). The technical proposal matches the eval files, the Nov 2 ISR numbers and the support
+measurement; it still needs the hand-check line once that exists.
 
 ## What is left, in priority order, with time estimates
 

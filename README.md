@@ -128,7 +128,10 @@ during the first pass, not scoping decisions):
   finding says? Full agent, questions left out: 50% of passage-cited findings fully supported, 65% at least partly;
   the plain-search baseline 63% and 71%. The weak group is the success-factor findings, which attribute outcomes to
   causes the passages describe without the attribution. The verifier does not catch this; the fix is a prompt change
-  after the hand check, not a hidden number. Details and caveats in `eval/RESULTS.md`.
+  after the hand check, not a hidden number. Details and caveats in `eval/RESULTS.md`. The prompt rule was tried
+  (v1.2, causal wording only where the passage states the cause; two repeats each on frozen inputs, `eval/GROUNDING.md`):
+  it halved unlabelled causal claims but moved support only within the judge's run-to-run noise and cost reliability,
+  so v1.1 stays live.
 - **ISR extraction** (`eval/ISR_RESULTS.md`, run of November 2): the deterministic parser matches the 13-record
   reference set on 65 of 65 values and 65 of 65 page numbers, the LLM on 65 of 65 values, and the two agree with each
   other on 205 of 205 values across 43 ISRs; 9 of 9 change events between consecutive reference reports are reproduced.

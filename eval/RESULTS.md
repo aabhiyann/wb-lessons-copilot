@@ -164,6 +164,27 @@ right. If it is, the cheapest fix is in the synthesize prompt (a documented find
 does not add a cause or an outcome the passage does not state), which is a prompt version and a rerun, not a new call;
 a live support check would be the second step. Recorded as the open decision in D47.
 
+**The prompt rule, measured (Nov 2, `eval/grounding_compare.py`, full table in `eval/GROUNDING.md`).** Prompt v1.2 adds
+one rule to v1.1: causal wording ("because", "led to", "drove", "key factor", ...) only where the cited passage states the
+cause; otherwise describe the association, or label the finding interpretation and phrase it as a hypothesis. Both
+prompts ran twice on the same 30 run-4 synthesize inputs, frozen from the traces (25 of 30 byte-identical replays),
+interleaved in one session, with retrieval, ranking and verify untouched (`eval/results/grounding_20261102T203446Z.json`,
+3,676 s on the laptop).
+
+| prompt, repeat | cases | first-draft pass | findings / case | interpretation | causal and not interpretation | supported | supported or partial | anticipation gpt-oss / llama |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| v1.1, 1 | 30 | 20 | 7.6 | 21% | 17 | 46% | 60% | 0.60 / 0.73 |
+| v1.1, 2 | 30 | 22 | 7.8 | 22% | 17 | 42% | 54% | 0.67 / 0.73 |
+| v1.2, 1 | 27 (3 generator errors) | 20 | 8.3 | 18% | 8 | 50% | 61% | 0.52 / 0.74 |
+| v1.2, 2 | 30 | 16 | 7.5 | 21% | 11 | 44% | 52% | 0.70 / 0.80 |
+
+The rule halved the unlabelled causal claims (17 and 17 to 8 and 11) and changed nothing else for the better beyond the
+judge's own noise: supported share moved 2 to 4 points per paired repeat, inside the 4-point gap between the two v1.1
+repeats; gpt-oss anticipation fell to 0.52 in one repeat; one repeat lost 3 cases to empty or invalid generator output
+and the other passed first-draft verification 16 of 30 times against 20 and 22. Success factors stay mostly unsupported
+under both prompts (2 to 7 of about 26), so the problem is what those findings assert, not only the verb. **Not shipped:
+v1.1 stays live** (Abhiyan's rule: support up in both repeats, anticipation within the spread, hand check scored). D47.
+
 ## Judge vs judge (second model), and judge vs human
 
 **Second judge, measured (`eval/rejudge.py`, Nov 2, `eval/results/rejudge_meta-llama-3-3-70b-instruct_results_20261101T212926Z.json`):** the same 60 sets of findings from run 4 (30 full, 30 baseline), the same prompt, judged by `databricks-meta-llama-3-3-70b-instruct` instead of `databricks-gpt-oss-120b`.
