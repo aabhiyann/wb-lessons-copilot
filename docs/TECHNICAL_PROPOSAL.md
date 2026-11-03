@@ -45,28 +45,33 @@ The problem: evidence on what works sits in three places that don't connect: pro
 **The agent.** Eight fixed steps, run in the same order every time.
 
 ```mermaid
+%%{init: {'flowchart': {'nodeSpacing': 24, 'rankSpacing': 34, 'padding': 6, 'wrappingWidth': 340}, 'themeVariables': {'fontSize': '24px'}}}%%
 flowchart LR
-    U[Understand<br/>propose filters] --> S[Find similar<br/>projects]
-    S -- fewer than 5 close matches --> S2[Relax once:<br/>drop the country]
+    U["1 Understand<br/>propose filters"] --> S["2 Find similar<br/>projects"]
+    S --> S2["fewer than 5 close matches:<br/>relax once, drop the country"]
     S2 --> P
-    S --> P[Procurement<br/>benchmark and precedents]
-    P --> R[Retrieve passages<br/>successful, unsuccessful, open]
-    R --> H[Predecessor history<br/>ISR ratings as of the date]
-    H --> Y[Synthesize<br/>one model call]
-    Y --> V[Verify in code<br/>ids, dates, ratings, numbers]
-    V -- problems, once --> Y
-    V --> A[Respond<br/>drop what still fails]
+    S --> P["3 Procurement<br/>benchmark, precedents"]
+    P --> R["4 Retrieve passages<br/>successful, unsuccessful, open"]
 ```
 
-Both loops are bounded: fewer than five close matches relaxes the search once by dropping the country, and a draft that fails the checks gets the problems back once; findings that still fail are dropped and the answer says so.
+```mermaid
+%%{init: {'flowchart': {'nodeSpacing': 24, 'rankSpacing': 34, 'padding': 6, 'wrappingWidth': 340}, 'themeVariables': {'fontSize': '24px'}}}%%
+flowchart LR
+    H["5 Predecessor history<br/>ISR ratings as of the date"] --> Y["6 Synthesize<br/>one model call"]
+    Y --> V["7 Verify in code<br/>ids, dates, ratings, numbers"]
+    V -- "problems, once" --> Y
+    V --> A["8 Respond<br/>drop what still fails"]
+```
+
+The steps run in the numbered order, continuing on the second row. Both loops are bounded: fewer than five close matches relaxes the search once by dropping the country, and a draft that fails the checks gets the problems back once; findings that still fail are dropped and the answer says so.
 
 **The checks.** Every finding cites a passage, an ISR change event or a procurement row that was actually given to the model. Nothing cited may be dated after the as-of date. Every rating word and number must exist in the data. Each finding is labelled observed (from the data), documented (a cited passage states it) or interpretation (the agent's reading). Retrieved text is treated as data, never as instructions.
 
-**The app.** A React app on Databricks Apps streams each step, then shows a summary of counts, the findings with citations, successful projects beside unsuccessful ones, the predecessor's rating timeline, the contract benchmark and a "how this answer was made" panel. One button copies the answer as draft notes for the Project Appraisal Document (PAD), with a note on what the checks do and do not cover. Every run is traced.
+**The app.** A React app on Databricks Apps streams each step, then shows a summary of counts, the findings with citations, successful projects beside unsuccessful ones, the predecessor's rating timeline, the contract benchmark and a "how this answer was made" panel. One button copies the answer as draft notes for the Project Appraisal Document (PAD), with a note on what the checks do and do not cover. Every run is recorded in MLflow; full step-by-step traces come from notebook runs.
 
 ## 3. Key design decisions
 
-**A fixed graph with bounded loops, not free tool use.** The work has a known shape: find comparables, get evidence, write, check. Fixed steps make every run look the same in a trace and testable step by step; the open models on Free Edition are also less reliable in long free-form tool loops. Trade-off: no unplanned routes, and a question outside the shape is refused.
+**A fixed graph with bounded loops, not free tool use.** The work has a known shape: find comparables, get evidence, write, check. Fixed steps make every run traceable and testable step by step. Trade-off: no unplanned routes, and a question outside the shape is refused.
 
 **An as-of date to prevent leakage.** Every retrieval, SQL function and benchmark is filtered at the source by document date and evaluation year, and outcome ratings are masked when the evaluation postdates the as-of year. This makes the backtest honest: each project runs as of the year before its evaluation, so the agent cannot read the answer. Trade-off: less evidence per run, and the backtest checks the pipeline against its own parameters, not an independent audit of the data.
 
@@ -89,7 +94,7 @@ The backtest: 30 IEG-evaluated projects, each run as of the year before its eval
 | First-draft pass of the checks | 57%, with 2% of findings dropped after the one retry | 86% | The baseline is never retried or pruned, so its failures stay in its answer |
 | Citation support (passage backs the finding) | 50% fully, 65% at least partly | 63% and 71% | One judge model, questions left out. Blind human check of 8 findings by two readers: same half fully supported; the judge agrees with the readers on 4 of the 8 labels |
 | ISR rating extraction | 65 of 65 values and 65 of 65 pages on 13 reports; parser and model agree on 205 of 205 values across 43 ISRs | n/a | The 13 reference records were entered by two AI assistants from the PDF pages; 0 of 13 confirmed by a person yet |
-| Latency | 26 to 52 s on six live examples; 28 s mean on the backtest | 13 s mean | Out-of-scope requests refused in under 4 s |
+| Latency | 22 s to 1 min 25 s across the recorded live runs (October 31 to November 3); the long ones include a retry. 28 s mean on the backtest | 13 s mean | Model calls take 60 to 85% of a run; the SQL tools and searches 5 to 16 s; the checks are free. Out-of-scope requests refused in under 4 s |
 
 ## 5. Limitations
 
