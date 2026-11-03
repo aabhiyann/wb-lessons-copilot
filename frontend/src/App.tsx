@@ -128,6 +128,7 @@ export default function App() {
           <div className={styles.brand}>
             <span className={styles.kicker}>World Bank project design</span>
             <h1>Lessons Copilot</h1>
+            <p className={styles.subtitle}>Evidence from past projects to inform new project design.</p>
           </div>
           <p className={styles.tagline}>What completed projects can tell you while you design a new one. Every finding cites its source.</p>
           <ThemeToggle />

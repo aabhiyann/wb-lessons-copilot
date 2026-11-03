@@ -10,12 +10,17 @@ const GROUP_TITLES: Record<Finding['type'], string> = {
   design_question: 'Questions the PAD should answer',
 }
 
+/** What the automated checks do and do not cover; the first line of every export (D50). */
+export const EXPORT_NOTE =
+  'Draft project-design notes. Automated checks validate citation identifiers, applicable temporal boundaries, and certain rating and numerical claims. They do not establish that each cited passage fully supports its finding. Review the original sources before using these notes in a project document.'
+
 /**
  * The findings as Markdown a team leader can paste into a draft PAD or a note: grouped like the screen, each with
  * its basis label and its citations, and a provenance footer (filters, as-of date, trace) so the paste stays auditable.
+ * Deterministic: every line is a count, a finding as the verifier passed it, or a source row; nothing is generated here.
  */
 export function findingsToMarkdown(output: AgentOutput): string {
-  const lines: string[] = ['# Lessons Copilot findings', '']
+  const lines: string[] = [EXPORT_NOTE, '', '# Lessons Copilot findings', '']
   const filters = Object.entries(output.filters)
     .filter(([, v]) => v)
     .map(([k, v]) => `${k.replace('_', ' ')}: ${v}`)
@@ -36,7 +41,14 @@ export function findingsToMarkdown(output: AgentOutput): string {
     }
     lines.push('')
   }
-  const sources = output.evidence.filter((e) => e.url).slice(0, 40)
+  // One line per chunk id, the stable identifier: a chunk the balanced and the open search both retrieved appears
+  // twice in `evidence` and once here. Distinct chunks are never merged on their text.
+  const seen = new Set<string>()
+  const sources = output.evidence.filter((e) => {
+    if (!e.url || seen.has(e.chunk_id)) return false
+    seen.add(e.chunk_id)
+    return true
+  }).slice(0, 40)
   if (sources.length) {
     lines.push('## Sources', '')
     for (const e of sources) lines.push(`- ${e.chunk_id}: ${e.project_id ?? ''} ${e.source_type ?? ''} ${e.doc_date ?? ''} ${e.url}`.replace(/\s+/g, ' '))

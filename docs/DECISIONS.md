@@ -329,41 +329,6 @@ This file is the answer to "why did you do it this way?" Add to it as you build.
   `judge_disagreement` column of the taxonomy sheet is filled from the readings file for the 9 hand-checked findings in
   it. Set 2 says nothing about multi-passage findings (the filter), and n is 8.
 
-## D49. Tester feedback: the export control moved beside the summary and relabelled; content unchanged (Nov 2, late)
-- **Feedback (one tester, Nov 2):** liked the successful-versus-unsuccessful comparison and the lessons; felt the page
-  gives data rather than output they can use. They did not notice "Copy as PAD notes" at the foot of the page, under
-  "Findings".
-- **Decision:** a discoverability fix only. The button now sits in the Summary header, the first thing a reader sees
-  after a run, and reads "Copy as draft PAD notes" (`frontend/src/components/CopyNotes.tsx`, used by
-  `ExecutiveSummary`; removed from `Findings`). What it copies is unchanged: `findingsToMarkdown`, deterministic, from
-  the existing result, no model call. Agent, retrieval, prompts and architecture untouched. This is not evidence that
-  the content is sufficient; the tester never saw it.
-- **Why this branch:** Abhiyan's brief gave two branches on whether the tester noticed the button and left the answer
-  blank; he answered "did not notice", which selects the move-and-relabel branch. The export rework (sections,
-  numbered references with title, project id, date, page and link, a header that says passage support is unchecked)
-  is the other branch and is written into the proposal as Proposed (2.4), with section-level copy and a model-written
-  brief from checked findings behind a support check.
-- **Baseline and after, both from the live app:** `docs/export_before.md` is the clipboard text of a live Nepal-preset
-  run before the change (the app's own `findingsToMarkdown` on the result of trace `tr-6332ac3507fad983e73410ea79d1a72c`,
-  6 findings, 10 sources, 5,627 characters). `docs/export_after.md` is the text the deployed page wrote to the clipboard
-  when the new button was clicked in Brave (trace `tr-acb58eecab9b5a405d50d505f9e2ab45`, 6 findings, 10 sources,
-  5,292 characters, read back from the intercepted clipboard write and equal in length to what the page reported). The
-  two differ only in the findings the model wrote on each run; the shape is identical (six sections, 6 bullets, 21
-  source lines) and every passage id cited in a finding resolves to a Sources line in both.
-- **Verification (done Nov 2, 20:47 to 21:00 EST, inside the two-hour box; no revert needed):** 29 frontend tests
-  (one new: the control renders in the Summary region and reports the copy), production build, deployment
-  `01f1d728a26b1377998e3cbbaa80db5f` serving bundle `index-BSG_-wg6.js`, axe-core 4.10.2 on the live result view with
-  the same rule set as the phase-07 audit: 0 violations in light and in dark (incomplete, which axe cannot measure: 9
-  colour-contrast nodes and the elapsed clock's `aria-label` on a plain span, pre-existing), one live Nepal run in
-  Brave (22 s, coverage incomplete, first draft passed). Revert path if needed: `git revert` this commit, sync, deploy.
-- **What the check showed about the unchanged content (not fixed here, the other branch's work):** the Sources list
-  carries one line per evidence entry, so 3 of 21 lines repeat a chunk the two searches both retrieved; references are
-  chunk ids; the header does not say that passage support was not checked. All three are in the proposal's 2.4.
-- **Alternatives:** rework the export now (not selected by the feedback; the box is two hours); per-finding copy
-  buttons (ruled out by the brief); leave as is (the tester could not find the one export control).
-- **Tradeoff:** the earlier rule of no UI change until after Thursday is set aside for this one change on Abhiyan's
-  instruction; the UI diff is a moved button and a label, and the demo script does not mention the button.
-
 ## D48. Unity Catalog trace storage: set up, tried from the app, reverted (Nov 2; 1-hour box, then a 30-minute box)
 - **What was done:** the workspace refuses schema-level trace locations ("use UC table prefix locations"), and refuses to
   link a location to an experiment that already holds traces. So a second experiment,
@@ -416,3 +381,38 @@ This file is the answer to "why did you do it this way?" Add to it as you build.
   run; runs 4 and 6 read 2023-04-25 and are left as produced.
 - **Tradeoff:** a passage from that ISR is still dated 2023-04-25, so a query as of exactly 2023-04-24 would show the
   rating and not the passage. One day, at one boundary, documented here rather than papered over.
+
+## D50. Tester feedback: export discoverability improved; reusable output and follow-up questions stay Proposed (Nov 2, late; numbered D50 because D49 is the ISR header-date decision)
+- **Feedback (one tester, Nov 2; not a formal World Bank user validation):** the tester valued the
+  successful-versus-unsuccessful comparison and the lessons, but asked what a project team could actually do with that
+  information. They wanted reusable output, such as a summary or material to paste into a project document, and the
+  ability to ask follow-up questions about the reports. Whether the tester had noticed the existing export button was
+  never established (Abhiyan's brief of Nov 2, late, states this; an earlier reading in this file said "did not notice"
+  and is withdrawn).
+- **What was done:** export discoverability was improved by relocating the one export control from the foot of the
+  page (under "Findings") into the Summary header, relabelled "Copy as draft PAD notes"
+  (`frontend/src/components/CopyNotes.tsx`, rendered by `ExecutiveSummary`). The exported text is the same function as
+  before (`findingsToMarkdown`), deterministic, from the existing result, no model call; two presentation fixes were
+  added afterwards (below). Agent, retrieval, prompts, evaluation and architecture unchanged.
+- **What this does not establish:** that the tester's broader concern is solved. The usefulness of the exported notes
+  and report-specific questioning remain open product opportunities, listed as Proposed in the technical proposal
+  (2.4): focused report actions, follow-up questions over the run's own evidence, section-level export, a checked draft
+  PAD section, and "Evidence Library" as a possible name for a browsing section. Not built this week because the Bank's
+  existing tools (OpsChat, Knowledge 360) already cover conversational retrieval over lessons and documents, this app's
+  difference is the structured, outcome-aware, point-in-time comparison, and free-form Q&A would lean hardest on
+  passage support, the weakest measured part (RESULTS, "Citation support").
+- **Two honesty fixes to the export (Nov 2, later; deterministic, no generated text):** (a) the Sources list is
+  deduplicated by chunk id, the stable identifier, so a chunk retrieved by two searches is listed once; every citation
+  in every finding still resolves to a line, and distinct passages are never merged on text; (b) the copied notes open
+  with a statement that the automated checks validate citation identifiers, the temporal boundary, and certain rating
+  and numerical claims, and do not establish that each cited passage fully supports its finding, so the sources must be
+  reviewed before use. The format and the finding wording are otherwise unchanged.
+- **Baseline and after, both from the live app:** `docs/export_before.md` (before any change; trace
+  `tr-6332ac3507fad983e73410ea79d1a72c`, 6 findings, 10 sources) and `docs/export_after.md` (the text the deployed page
+  wrote to the clipboard in Brave after the change; the file records its run). Verification of the button move: 29
+  frontend tests, production build, deployment `01f1d728a26b1377998e3cbbaa80db5f`, axe-core 4.10.2 0 violations in both
+  themes, one live Nepal run (22 s). The two export fixes carry their own verification line in `docs/DATA_NOTES.md`.
+- **Alternatives:** build the export rework or follow-up questions now (ruled out: frozen agent, two-hour box, and the
+  support judge is not fit to gate single findings); per-finding copy buttons (ruled out by the brief); leave as is.
+- **Tradeoff:** the rule of no UI change until after Thursday is set aside for these small presentation changes on
+  Abhiyan's instruction; nothing in the agent path moved.

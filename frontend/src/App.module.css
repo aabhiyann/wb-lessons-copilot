@@ -24,14 +24,31 @@
 }
 
 .brand {
-  display: flex;
+  /* a grid, not a wrapping flex row: its intrinsic width is the wider of its two rows (kicker + title, or the
+     subtitle), so the subtitle sits under the title without pushing the tagline and the toggle off the first row */
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: start;
   align-items: baseline;
-  gap: 0.75rem;
-  flex-wrap: wrap;
+  column-gap: 0.75rem;
+  row-gap: 0.15rem;
+}
+
+@media (max-width: 40rem) {
+  .brand {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .brand h1 {
   font-size: 1.45rem;
+}
+
+.subtitle {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--ink-2);
 }
 
 .kicker {

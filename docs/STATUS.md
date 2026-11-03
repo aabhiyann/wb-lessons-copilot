@@ -58,7 +58,7 @@ logged by runs 1 to 5; stated in RESULTS.md, logged from the next run on). The t
 run, the practice session, reading the proposal.
 
 Repository sharing (Nov 2): history scanned, no secrets; fresh clone passes 181 tests from the README install line; result files now tracked under `eval/results/`; what is left is in `docs/SHARING.md` (a licence, your call). Since the evening version: Abhiyan's seven-step brief done (facts pinned, citation support measured, node timings and D46 with eval run 6, UI review, summary-first layout, verification); earlier that day D17 extended to 13 records with a notebook rerun (parser, LLM and `ai_extract` 65 of 65);
-the verify loop, elapsed clock, base rate, "Copy as PAD notes" (since Nov 2 late "Copy as draft PAD notes", beside the summary, D49) and the contrast panel shipped (Abhiyan's four frontend
+the verify loop, elapsed clock, base rate, "Copy as PAD notes" (since Nov 2 late "Copy as draft PAD notes", beside the summary, D50) and the contrast panel shipped (Abhiyan's four frontend
 items); the contrast banner is written from counts; accessibility audit clean in both themes.
 
 Is the eval report behind? `eval/RESULTS.md` is current with everything measured; the one open line is the anticipation judge vs

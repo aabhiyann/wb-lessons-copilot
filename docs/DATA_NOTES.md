@@ -713,7 +713,7 @@ similar-projects and timeline tables scroll inside their own wrappers. Screensho
 measured before the select fix only: the table was the one remaining wide element and it is inside an
 `overflow-x: auto` wrapper, so it does not widen the page.
 
-## Tester feedback, one button (Nov 2, late; D49)
+## Tester feedback, one button (Nov 2, late; D50)
 
 Baseline before any change: the live Nepal preset through `/api/understand` then `/api/ask` with the proposed filters
 (Digital & AI, South Asia, NP, IPF; P176543; as of 2025-10-01), 28 s, trace `tr-6332ac3507fad983e73410ea79d1a72c`,
@@ -727,3 +727,26 @@ to the length the page reported. axe-core 4.10.2 (wcag2a, wcag2aa, wcag21aa, bes
 violations in both themes; incomplete 9 colour-contrast nodes and 1 `aria-prohibited-attr` (the elapsed clock's
 `aria-label` on a span), both pre-existing. Found in passing, unchanged: 3 of the 21 Sources lines are duplicates (a
 chunk retrieved by two searches is listed once per retrieval).
+
+## Export honesty fixes and the subtitle (Nov 2, later; D50)
+
+Deterministic changes to `frontend/src/export.ts` only: the Sources list is deduplicated by chunk id, and the copied
+notes open with the statement of what the automated checks cover and do not. A subtitle line, "Evidence from past
+projects to inform new project design.", sits under the app title and on the proposal's title page. Verification:
+31 frontend tests (two new: the note is the first line and the title follows; a chunk retrieved twice is listed once,
+a distinct chunk with the same text is kept, every cited passage id resolves), production build, deployment
+`01f1d73c0a021d1c87d037416cc5ba00` (bundle `index-BL_c7FIy.js`), one authenticated Nepal preset run in Brave through
+the page (1:01 on the clock, trace `tr-3d77cf2193f79d6442b27ba5358cba2b`, 25 comparables, relaxed once, 9 findings, 9
+distinct sources, coverage incomplete). The clipboard write was intercepted and saved as `docs/export_after.md`
+(5,899 characters, equal to the length the page reported; the earlier `export_after.md` from the button move, trace
+`tr-acb58eecab9b5a405d50d505f9e2ab45`, is superseded). Checked on that text: the note is the first line; 9 citation
+ids in findings, 4 structured rows (event, proc) and 5 passage ids, all 5 in Sources; 18 source lines, 18 distinct,
+0 duplicates (the earlier export of the same preset had 21 lines with 3 repeats); every source line carries the
+project id, source type, date and URL as the evidence row holds them, nothing added. axe-core 4.10.2 on that result
+view, 0 violations in light and in dark; incomplete 11 colour-contrast nodes and the elapsed clock's `aria-label`,
+as before. Agent and prompts: unchanged (no file under `src/agent/` touched; the run took the usual path, first draft
+passed). A header layout adjustment followed, CSS only: the first deploy with the subtitle pushed the tagline and the theme
+toggle to a second row at 1920px (header 136px tall); the brand block became a two-row grid so the subtitle sits under
+the title without widening the block (deployments `01f1d73cd9df1bbda2d6f1c62b7cbd6a`, then `01f1d73d32f11ad8aaa86797b3d93540`
+serving `index-B3uSgk-L.js`). Checked on the deployed empty page in Brave at 1920px: title, tagline and toggle on one
+row, header 79px; no second agent run.
