@@ -210,7 +210,7 @@ KPIs and how each is measured (targets are proposals, not results):
 
 ## Domain realism
 
-Where the tool helps today and later, by procurement lifecycle stage as set out in the procurement reference brief:
+Where the tool helps today and later, by procurement lifecycle stage:
 - Planning and strategy (today): similar projects, their outcomes and lessons; the time-to-first-contract benchmark with competing risks; precedent procurement profiles; the predecessor's implementation history as of a date.
 - Tender design and packaging (later): needs tender documents and notices, not in the current data; the proposed theme tagging and table extraction are the prerequisites.
 - Execution and monitoring (partly today): ISR change events are early-warning signals for a running project; the proposed ISR-to-contract time join would tie them to specific awards.
@@ -246,11 +246,11 @@ Missing and incomplete data, and how each is handled:
 - Licensing and attribution: all data is World Bank open data under its terms; every answer shows the document URL and page where available; the tool is for non-commercial use.
 - The verifier is strict by design and still has a false-positive rate on number formats; it is measured by the first-draft pass rate and reduced release by release.
 
-## Rubric self-check
+## Where each area is addressed, and its weakest point
 
-| Dimension (points) | Where addressed | Weakest point |
+| Area | Where addressed | Weakest point |
 |---|---|---|
-| System and knowledge architecture (30) | Module 1: medallion layers, ER schema, section-aware chunking, dedupe, provenance columns | Tables and annexes are not parsed; `document_projects` is proposed only |
-| Analytical and AI methodology (30) | Module 2 benchmark with competing risks; Module 2.3 agent; Module 3 verifier and labels | Predictive tender models are designed, not built; one model family |
-| Domain alignment and data utilization (25) | Four World Bank sources used; lifecycle mapping; missing-data handling | No procurement notices or governance indicators ingested yet |
-| Operationalization and scalability (15) | Module 4: eval gate, incremental index, pilot with KPIs | Scheduled job and feedback loop are proposed, not running |
+| System and knowledge architecture | Module 1: medallion layers, ER schema, section-aware chunking, dedupe, provenance columns | Tables and annexes are not parsed; `document_projects` is proposed only |
+| Analytical and AI methodology | Module 2 benchmark with competing risks; Module 2.3 agent; Module 3 verifier and labels | Predictive tender models are designed, not built; one model family |
+| Domain alignment and data utilization | Four World Bank sources used; lifecycle mapping; missing-data handling | No procurement notices or governance indicators ingested yet |
+| Operationalization and scalability | Module 4: eval gate, incremental index, pilot with KPIs | Scheduled job and feedback loop are proposed, not running |
