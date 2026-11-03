@@ -411,7 +411,7 @@ This file is the answer to "why did you do it this way?" Add to it as you build.
   `tr-6332ac3507fad983e73410ea79d1a72c`, 6 findings, 10 sources) and `docs/export_after.md` (the text the deployed page
   wrote to the clipboard in Brave after the change; the file records its run). Verification of the button move: 29
   frontend tests, production build, deployment `01f1d728a26b1377998e3cbbaa80db5f`, axe-core 4.10.2 0 violations in both
-  themes, one live Nepal run (22 s). The two export fixes carry their own verification line in `docs/DATA_NOTES.md`.
+  themes, one live Nepal run (22 s). The two export fixes carry their own verification line in `docs/DATA_NOTES.md`. The summary's "9 distinct sources" counts the citation ids the findings use (passage and structured-row ids); the Sources list holds every retrieved passage with a URL, cited or not, one line per chunk id (`docs/DATA_NOTES.md`, Nov 3).
 - **Alternatives:** build the export rework or follow-up questions now (ruled out: frozen agent, two-hour box, and the
   support judge is not fit to gate single findings); per-finding copy buttons (ruled out by the brief); leave as is.
 - **Tradeoff:** the rule of no UI change until after Thursday is set aside for these small presentation changes on

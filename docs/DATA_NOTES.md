@@ -750,3 +750,27 @@ toggle to a second row at 1920px (header 136px tall); the brand block became a t
 the title without widening the block (deployments `01f1d73cd9df1bbda2d6f1c62b7cbd6a`, then `01f1d73d32f11ad8aaa86797b3d93540`
 serving `index-B3uSgk-L.js`). Checked on the deployed empty page in Brave at 1920px: title, tagline and toggle on one
 row, header 79px; no second agent run.
+
+## Two clarifications before the freeze (Nov 3, morning; documentation only)
+
+**"9 distinct sources" against 18 Sources lines, in the same export.** The two counts measure different things. The
+summary's "citing N distinct sources" is the number of distinct citation ids that appear in the findings
+(`summaryCounts` in `frontend/src/components/ExecutiveSummary.tsx`: the set of every finding's citations). In the Nov 2
+run saved as `docs/export_after.md` that set has 9 ids: 5 passage ids and 4 structured-row ids (two `event` rows of the
+predecessor's history and two `proc` rows). The Sources section lists every passage the run retrieved that has a URL,
+one line per chunk id after the dedupe (18 in that run), whether or not a finding cites it; structured rows have no
+URL and are not listed there. So 18 is the retrieved evidence a reader can open, 9 is what the findings actually
+cite, and the 5 passage ids among the 9 are all among the 18. Neither number is generated; both are counts of the
+result object. The same holds for `docs/export_before.md` (10 cited: 3 passage ids and 7 structured ids; 21 Sources
+lines, 18 distinct, before the dedupe shipped).
+
+**Deployed-app traces still have no spans; the notebook trace stays in the demo.** Checked Nov 3 from the laptop
+without touching permissions or the deployment: the app logs to `/Users/<your-email>/wb-lessons-experiment`
+(`app.yaml`, unchanged after the D48 revert). `MlflowClient().get_trace` on the three app runs of Nov 2 evening
+(`tr-6332ac3507fad983e73410ea79d1a72c`, `tr-acb58eecab9b5a405d50d505f9e2ab45`, `tr-3d77cf2193f79d6442b27ba5358cba2b`)
+raises "cannot be loaded because it is missing span data" for each, and `search_traces` over that experiment finds no
+trace at all since Nov 2, 20:00 EST, because traces without span data are not returned. The newest traces it does
+return (spans 6 to 7 each) are laptop and notebook runs. The cause is the one recorded in D48 and the phase-07
+addendum: the app's exporter cannot reach the workspace storage host, and the Unity Catalog alternative needs the step-6
+grants plus a fix for the multi-span upload. So for the demo the trace shown is a notebook trace of the same query, as
+`docs/DEMO_SCRIPT.md` already says; the How-made panel's trace id from the app identifies the run but opens to no spans.
