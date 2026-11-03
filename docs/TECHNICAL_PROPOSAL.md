@@ -2,9 +2,11 @@
 
 *Evidence from past projects to inform new project design.*
 
-Abhiyan Sainju, November 2026. Companion to the working demo (Databricks App `wb-lessons-copilot`) and the repository `wb-lessons-copilot`.
+Abhiyan Sainju, November 2026. Companion to the working demo (Databricks App `wb-lessons-copilot`). The code can be walked through in the demo.
 
-Every component below carries one of three markers. **Built** means it runs today, with a link to the code and a measured number. **Prototype** means it runs with stated limits. **Proposed** means it is designed here and not built. Every number is copied from `eval/RESULTS.md`, `eval/ISR_RESULTS.md` or `docs/DATA_NOTES.md`; the source file is named next to it.
+Every component below carries one of three markers. **Built** means it runs today in the demo and has a measured number. **Prototype** means it runs with stated limits. **Proposed** means it is designed here and not built. Every number is copied from `eval/RESULTS.md`, `eval/ISR_RESULTS.md` or `docs/DATA_NOTES.md`; the source file is named next to it.
+
+File paths and decision numbers (D1 to D50) refer to the project repository and its decision log, which can be shown on request.
 
 ## Summary
 
