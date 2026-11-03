@@ -2,13 +2,13 @@
 
 *Evidence from past projects to inform new project design.*
 
-Abhiyan Sainju, November 2026. Companion to the working demo (Databricks App `wb-lessons-copilot`). The code can be walked through in the demo. A longer version with module-by-module detail exists and can be shared on request.
+Abhiyan Sainju, November 2026. Companion to the working demo (Databricks App `wb-lessons-copilot`); the code can be walked through in the demo. A longer, module-by-module version can be shared on request.
 
 Sections 2 and 6 carry markers. **Built** means it runs today in the demo and has a measured number. **Prototype** means it runs with stated limits. **Proposed** means it is designed and not built. Every number comes from the project's evaluation files.
 
 ## 1. Summary
 
-Lessons Copilot helps a team designing a new World Bank project learn from similar past projects. You describe the proposed project. It finds comparable completed projects, shows how IEG rated them, contrasts what the successful and unsuccessful ones did, adds the predecessor project's implementation history and how long similar projects took to sign a first contract, and links every finding to its source. It runs on Databricks Free Edition using World Bank open data.
+Lessons Copilot helps a team designing a new World Bank project learn from similar past projects. You describe the proposed project. It finds comparable completed projects, shows how IEG (the Bank's Independent Evaluation Group) rated them, contrasts what the successful and unsuccessful ones did, adds the predecessor project's implementation history and how long similar projects took to sign a first contract, and links every finding to its source. It runs on Databricks Free Edition using World Bank open data.
 
 The problem: evidence on what works sits in three places that don't connect: project and contract records (what happened), supervision reports (how it went), and completion evaluations and IEG lessons (why). This project joins them and puts an agent in front of them.
 
@@ -34,15 +34,13 @@ The problem: evidence on what works sits in three places that don't connect: pro
 - Follow-up questions and a draft PAD section, only once passage support is reliable.
 - A weekly refresh job and a pilot with one Global Practice.
 
-Terms: IEG is the Bank's Independent Evaluation Group. An ICR is an Implementation Completion and Results report, written at closing; an ICR Review is IEG's assessment of it. An ISR is an Implementation Status and Results report, written during implementation. A PAD is the Project Appraisal Document. A Global Practice is the Bank's sector grouping.
-
 ## 2. How it works (Built)
 
-**Data.** Four public sources: the Projects API, the Finances One datasets for IEG ratings and contract awards, the Documents and Reports API for ICRs, ICR Reviews, ISRs, restructuring papers and cancellation notes, and IEG's lessons spreadsheet. All of it is World Bank open data under its terms; the tool is for non-commercial use.
+**Data.** Four public sources: the Projects API, the Finances One datasets for IEG ratings and contract awards, the Documents and Reports API for completion reports (ICRs), IEG's reviews of them, supervision reports (ISRs), restructuring papers and cancellation notes, and IEG's lessons spreadsheet. All of it is World Bank open data under its terms; the tool is for non-commercial use.
 
 **Lakehouse.** Three layers in Unity Catalog: bronze holds the files as downloaded, silver cleans and types them, gold joins them by project ID. Every date is typed, so any join can be made as of a date.
 
-**Search index.** Completion reports are long (a median ICR is about 207,000 characters). The chunker cuts at section boundaries, keeps the sections a designer reads (key factors, risk, Bank performance, monitoring quality, lessons) and drops contents pages, data sheets and annexes. Each chunk carries project ID, document date, section, Global Practice, region, country and outcome. The result is 43,418 chunks in one hybrid (keyword plus embedding) index.
+**Search index.** Completion reports are long (a median ICR is about 207,000 characters). The chunker cuts at section boundaries, keeps the sections a designer reads (key factors, risk, Bank performance, monitoring quality, lessons) and drops contents pages, data sheets and annexes. Each chunk carries project ID, document date, section, Global Practice, region, country and outcome: 43,418 chunks in one hybrid (keyword plus embedding) index.
 
 **The agent.** Eight fixed steps, run in the same order every time.
 
@@ -60,15 +58,15 @@ flowchart LR
     V --> A[Respond<br/>drop what still fails]
 ```
 
-The two loops are bounded. If fewer than five close matches are found, the search relaxes once by dropping the country. If the draft fails the checks, the problems go back to the model once; findings that still fail are dropped and the answer says so.
+Both loops are bounded: fewer than five close matches relaxes the search once by dropping the country, and a draft that fails the checks gets the problems back once; findings that still fail are dropped and the answer says so.
 
 **The checks.** Every finding cites a passage, an ISR change event or a procurement row that was actually given to the model. Nothing cited may be dated after the as-of date. Every rating word and number must exist in the data. Each finding is labelled observed (from the data), documented (a cited passage states it) or interpretation (the agent's reading). Retrieved text is treated as data, never as instructions.
 
-**The app.** A React app on Databricks Apps streams each step, then shows a summary of counts, the findings with their citations, successful projects beside unsuccessful ones, the predecessor's rating timeline, the contract benchmark and a "how this answer was made" panel. One button copies the answer as draft PAD notes, with a note on what the checks do and do not cover. Every run is traced in MLflow.
+**The app.** A React app on Databricks Apps streams each step, then shows a summary of counts, the findings with citations, successful projects beside unsuccessful ones, the predecessor's rating timeline, the contract benchmark and a "how this answer was made" panel. One button copies the answer as draft notes for the Project Appraisal Document (PAD), with a note on what the checks do and do not cover. Every run is traced.
 
 ## 3. Key design decisions
 
-**A fixed graph with bounded loops, not free tool use.** The work has a known shape: find comparables, get evidence, write, check. Fixed steps make every run look the same in a trace and let each step be tested alone; the open models on Free Edition are also less reliable in long free-form tool loops. Trade-off: the agent cannot take an unplanned route, and a question outside the shape is refused.
+**A fixed graph with bounded loops, not free tool use.** The work has a known shape: find comparables, get evidence, write, check. Fixed steps make every run look the same in a trace and testable step by step; the open models on Free Edition are also less reliable in long free-form tool loops. Trade-off: no unplanned routes, and a question outside the shape is refused.
 
 **An as-of date to prevent leakage.** Every retrieval, SQL function and benchmark is filtered at the source by document date and evaluation year, and outcome ratings are masked when the evaluation postdates the as-of year. This makes the backtest honest: each project runs as of the year before its evaluation, so the agent cannot read the answer. Trade-off: less evidence per run, and the backtest checks the pipeline against its own parameters, not an independent audit of the data.
 
@@ -76,13 +74,13 @@ The two loops are bounded. If fewer than five close matches are found, the searc
 
 **Competing risks in the contract benchmark.** A project closed without ever signing a contract is an outcome, not missing data. The benchmark uses cumulative incidence with closure as a competing event, so the share signed by 6, 12 and 18 months is not inflated. Trade-off: contracts start in FY2020, earlier approvals are excluded, and small groups are flagged.
 
-**ISR ratings read by a parser, changes detected in code.** The ISR layout prints rating rows in a fixed pattern, so a deterministic parser reads the five ratings and their pages, and a model fills gaps only. Changes between consecutive reports are computed, not written by a model. Trade-off: the parser reads the five rating fields only, never indicator tables, which is also why its accuracy can be measured.
+**ISR ratings read by a parser, changes detected in code.** ISRs print rating rows in a fixed pattern, so a deterministic parser reads the five ratings and their pages, and a model fills gaps only. Changes between consecutive reports are computed, not written by a model. Trade-off: the parser reads the five rating fields only, never indicator tables, which is also why its accuracy can be measured.
 
-**No general chatbot.** The Bank already has conversational tools over lessons and documents (OpsChat, Knowledge 360). This tool differentiates itself through structured, outcome-aware, point-in-time comparison, and free-form questions would lean hardest on passage support, the weakest measured part. Trade-off: a user cannot ask a follow-up today; that is proposed, not built.
+**No general chatbot.** The Bank already has conversational tools over lessons and documents (OpsChat, Knowledge 360). This tool's difference is structured, outcome-aware, point-in-time comparison, and free-form questions would lean hardest on passage support, the weakest measured part. Trade-off: no follow-up questions today; they are proposed, not built.
 
 ## 4. What we measured
 
-The backtest is 30 IEG-evaluated projects, each run as of the year before its evaluation with the target project excluded. The baseline is plain hybrid search over the same index with the same prompt and no similarity scoring, outcome balance, history or checks.
+The backtest: 30 IEG-evaluated projects, each run as of the year before its evaluation with the target excluded. The baseline: plain hybrid search over the same index with the same prompt, without similarity scoring, outcome balance, history or checks.
 
 | What | Agent | Baseline | Note |
 |---|---|---|---|
@@ -95,23 +93,23 @@ The backtest is 30 IEG-evaluated projects, each run as of the year before its ev
 
 ## 5. Limitations
 
-- **Passage support is the weakest result.** By one judge, half of the agent's passage-cited findings are fully backed by what they cite, below plain search. Success-factor findings tend to attribute an outcome to a cause the passage only describes. The human check backs the judge's overall share but agrees with its individual labels only half the time, so the judge cannot gate single findings. A prompt rule was tried twice on frozen inputs: it halved unlabelled causal claims but moved support only within the judge's own noise, dropped one judge's anticipation score in one repeat and lost three cases to generator errors, so it was not shipped.
+- **Passage support is the weakest result.** By one judge, half of the agent's passage-cited findings are fully backed by what they cite, below plain search. Success-factor findings tend to attribute an outcome to a cause the passage only describes. The human check backs the judge's overall share but agrees with its individual labels only half the time, so the judge cannot gate single findings. A prompt rule tried twice on frozen inputs halved unlabelled causal claims but moved support only within the judge's own noise, dropped one judge's anticipation score in one repeat and lost three cases to generator errors, so it was not shipped.
 - **The judges are not calibrated against people.** The anticipation judge is the same model that writes the findings. A second judge agreed with it on 77% of judgements and scored the two systems level. A 10-case human check of the anticipation judge is not yet done. The backtest's ground truth is IEG's lesson text, often one paragraph per evaluation, so partial anticipation is common.
-- **Data coverage is partial.** Document text covers three Global Practices evaluated from FY2015. Contracts start in FY2020. For projects IEG has not rated, the Global Practice is derived from the dominant sector and agrees with IEG's label 67% of the time, less for agriculture. The projects download is missing 160 of the 22,729 ids the API lists (60 of them IEG-rated) because of a paging defect; the comparables for some queries are incomplete, and the tables were not rebuilt before the demo.
+- **Data coverage is partial.** Document text covers three Global Practices evaluated from FY2015. Contracts start in FY2020. For projects IEG has not rated, the Global Practice comes from the dominant sector and agrees with IEG's label 67% of the time, less for agriculture. The projects download is missing 160 of the 22,729 ids the API lists (60 IEG-rated) because of a paging defect; some queries' comparables are incomplete, and the tables were not rebuilt before the demo.
 - **The reference set for ISR extraction is not yet person-confirmed.** The 13 records were read from the PDF pages by two AI assistants, independently of the parser. Until a person confirms them, the 65 of 65 is agreement between automated readings, not accuracy.
-- **Platform and verification limits.** Free Edition gives one small warehouse, one search endpoint and apps that stop after 24 hours; a paid workspace removes the throttles but not the design. The deployed app's traces are recorded without their spans, so full traces come from notebook runs. The checks are strict and still have a false-positive rate on number formats, measured by the first-draft pass rate.
+- **Platform and verification limits.** Free Edition gives one small warehouse, one search endpoint and apps that stop after 24 hours; a paid workspace removes the throttles, not the design. The deployed app's traces are recorded without their spans, so full traces come from notebook runs. The checks are strict and still have a false-positive rate on number formats, visible in the first-draft pass rate.
 
 ## 6. What's next (Proposed)
 
-**Predictive models for tender duration, amendments and re-bids.** Not built by choice: the public contract dataset records the award, not the tender, so there is no duration to predict yet. Needed first: procurement notices (publication date, method, category, estimated value, bid deadline), award summaries with bids received, the public subset of amendments and re-bids, and governance indicators by country-year. Then a survival model for duration (open tenders censored, cancelled ones a competing event) and calibrated classifiers for amendment and re-bid, validated on a time-based split and shown as a range beside the precedent rows, never as a single risk score.
+**Predictive models for tender duration, amendments and re-bids.** Not built by choice: the public contract dataset records the award, not the tender, so there is no duration to predict yet. Needed first: procurement notices (dates, method, category, estimated value, bid deadline), award summaries with bids received, the public subset of amendments and re-bids, and governance indicators by country-year. Then a survival model for duration (open tenders censored, cancelled ones a competing event) and calibrated classifiers for amendment and re-bid, validated on a time-based split, shown as a range beside the precedent rows, never as a single risk score.
 
-**Follow-up questions and a draft PAD section, once support is reliable.** Focused actions on a finding or a source: summarize a report's documented lessons, ask a question answered from that report only, copy a finding into design notes with its label. Follow-up questions restricted to the evidence retrieved for that run and its as-of date, with citations, the same code checks, a passage-support check on the answer, and an explicit "the evidence does not say" when it does not. A draft PAD section written only from findings that passed the checks, each sentence tied to a finding and support-checked before it is shown. All of this waits for a support judge that agrees with readers on more than half of single findings.
+**Follow-up questions and a draft PAD section, once support is reliable.** Actions on a finding or a source: summarize a report's documented lessons, ask a question answered from that report only, copy a finding into design notes with its label. Follow-up questions limited to the evidence retrieved for that run and its as-of date, with citations, the same code checks, a passage-support check, and an explicit "the evidence does not say" when it does not. A draft PAD section written only from findings that passed the checks, each sentence tied to a finding and support-checked before it is shown. All of this waits for a support judge that agrees with readers on more than half of single findings.
 
-**The fix for the 160 missing projects.** After every download, reconcile the ids against a sorted listing of the same endpoint, re-fetch the missing ones before loading, and fail the job if the counts differ.
+**The fix for the 160 missing projects.** After every download, reconcile the ids against a sorted listing of the same endpoint, re-fetch the missing ones, and fail the job if the counts differ.
 
-**A weekly refresh.** One scheduled job: pull new documents, contracts and ratings since the last run; rebuild the tables and append new chunks only; sync the index and run a smoke evaluation, failing the job if it regresses. The lessons spreadsheet stays a manual download.
+**A weekly refresh.** One scheduled job: pull what is new since the last run, rebuild the tables and append new chunks only, sync the index and run a smoke evaluation that fails the job if it regresses. The lessons spreadsheet stays a manual download.
 
-**A pilot with one Global Practice.** Two weeks with five team leaders in Water, each running the copilot on their own concept and on two historical projects whose outcomes they do not know; four more weeks with fifteen users across three practices and feedback buttons live; then a read-out. Measured: research time on a fixed task with and without the tool, retrieval precision and recall on a labelled set, the share of citations a reviewer confirms, extraction accuracy on a growing person-verified set, and repeat use. Targets are proposals, not results.
+**A pilot with one Global Practice.** Eight weeks: five team leaders in Water first, then fifteen users across three practices with feedback buttons live, then a read-out. Measured: research time with and without the tool, retrieval precision and recall, the share of citations a reviewer confirms, extraction accuracy on a person-verified set, and repeat use. Targets are proposals, not results.
 
 ## 7. Where each area is addressed, and its weakest point
 

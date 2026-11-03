@@ -25,9 +25,9 @@ BROWSERS = [
 MERMAID_JS = "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"
 
 CSS = """
-@page { size: A4; margin: 18mm 16mm; }
-body { font-family: -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 10.5pt; line-height: 1.45; color: #111; max-width: 100%; }
-h1 { font-size: 20pt; margin: 0 0 6pt; } h2 { font-size: 14pt; margin: 18pt 0 6pt; page-break-after: avoid; }
+@page { size: A4; margin: 15mm 15mm; }
+body { font-family: -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 10pt; line-height: 1.4; color: #111; max-width: 100%; }
+h1 { font-size: 20pt; margin: 0 0 6pt; } h2 { font-size: 13pt; margin: 14pt 0 5pt; page-break-after: avoid; }
 h3 { font-size: 11.5pt; margin: 12pt 0 4pt; page-break-after: avoid; }
 p, li { orphans: 3; widows: 3; } code { font-family: Menlo, monospace; font-size: 9pt; background: #f3f3f1; padding: 0 2px; }
 pre { background: #f3f3f1; padding: 8px; font-size: 8.5pt; white-space: pre-wrap; }
