@@ -241,8 +241,10 @@ curve, the "How this answer was made" panel, the evidence drawer and the phone l
   workspace storage host that the default exporter uses).
 - A human-scored set and a third judge model, so the anticipation number rests on more than two models' views; the second judge already showed the ranking between the two systems is not stable.
 
-The full design across the four modules of the reference brief, with what is built, prototyped and proposed marked as
-such, is in [docs/TECHNICAL_PROPOSAL.md](docs/TECHNICAL_PROPOSAL.md).
+The technical proposal sent to the reviewer is the short, plain-language version in
+[docs/TECHNICAL_PROPOSAL.md](docs/TECHNICAL_PROPOSAL.md) (exported as `TECHNICAL_PROPOSAL.pdf`). The full design across
+the four modules of the reference brief, with what is built, prototyped and proposed marked as such, is in
+[docs/TECHNICAL_PROPOSAL_FULL.md](docs/TECHNICAL_PROPOSAL_FULL.md).
 
 ## Data attribution and licences
 
