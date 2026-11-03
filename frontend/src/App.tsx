@@ -184,10 +184,10 @@ export default function App() {
                 Design stage simulated as of <strong>{String(result.how_made?.as_of_date ?? 'today')}</strong>: nothing dated after it was used.
                 {result.how_made?.exclude_project_id ? ` ${String(result.how_made.exclude_project_id)} itself was excluded.` : ''}
               </p>
-              <ExecutiveSummary output={result} onCite={cite} />
+              <ExecutiveSummary output={result} onCite={cite} onCopy={() => copyText(findingsToMarkdown(result))} />
               {result.message ? <p className={`${styles.banner} ${styles[result.coverage]}`}>{result.message}</p> : null}
               <ContrastPanel evidence={result.evidence} projects={result.similar_projects} onCite={cite} />
-              <Findings findings={result.findings} onCite={cite} onCopy={() => copyText(findingsToMarkdown(result))} />
+              <Findings findings={result.findings} onCite={cite} />
               <Collapsible
                 id="similar"
                 title={`Similar projects (${result.similar_projects.length})`}

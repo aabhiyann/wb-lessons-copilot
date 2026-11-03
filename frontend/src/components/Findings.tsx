@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import type { Finding } from '../types'
 import { ProjectIds } from './ProjectIds'
 import styles from './Findings.module.css'
@@ -18,33 +17,16 @@ const BASIS_HELP: Record<Finding['basis'], string> = {
   interpretation: "the copilot's synthesis across sources",
 }
 
-type Props = { findings: Finding[]; onCite: (id: string) => void; onCopy?: () => Promise<boolean> }
+type Props = { findings: Finding[]; onCite: (id: string) => void }
 
 /** Findings grouped by type; each shows its basis label and citation chips that open the evidence drawer. */
-export function Findings({ findings, onCite, onCopy }: Props) {
-  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle')
+export function Findings({ findings, onCite }: Props) {
   if (findings.length === 0) return null
-
-  async function handleCopy() {
-    if (!onCopy) return
-    setCopyState((await onCopy()) ? 'copied' : 'failed')
-    window.setTimeout(() => setCopyState('idle'), 2500)
-  }
 
   return (
     <section className={styles.wrap}>
       <div className={styles.head}>
         <h2>Findings</h2>
-        {onCopy ? (
-          <span className={styles.copyRow}>
-            <button type="button" className={styles.copy} onClick={handleCopy}>
-              Copy as PAD notes
-            </button>
-            <span role="status" className={styles.copyState}>
-              {copyState === 'copied' ? 'Copied as Markdown, with citations and sources.' : copyState === 'failed' ? 'Clipboard blocked; select the text instead.' : ''}
-            </span>
-          </span>
-        ) : null}
       </div>
       {GROUPS.map(({ type, title }) => {
         const items = findings.filter((f) => f.type === type)

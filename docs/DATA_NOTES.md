@@ -712,3 +712,18 @@ tracks are `minmax(0, 1fr)` and `code` wraps; and a `<select>` takes its longest
 similar-projects and timeline tables scroll inside their own wrappers. Screenshot 12. The results section was
 measured before the select fix only: the table was the one remaining wide element and it is inside an
 `overflow-x: auto` wrapper, so it does not widen the page.
+
+## Tester feedback, one button (Nov 2, late; D49)
+
+Baseline before any change: the live Nepal preset through `/api/understand` then `/api/ask` with the proposed filters
+(Digital & AI, South Asia, NP, IPF; P176543; as of 2025-10-01), 28 s, trace `tr-6332ac3507fad983e73410ea79d1a72c`,
+relaxed once, 25 comparables, 6 findings, 10 sources, coverage incomplete, first draft passed; the export rendered with
+the app's own `findingsToMarkdown` (esbuild bundle of `frontend/src/export.ts`) and saved as `docs/export_before.md`.
+After the change (button beside the summary, "Copy as draft PAD notes", content unchanged): deployment
+`01f1d728a26b1377998e3cbbaa80db5f`, Nepal preset run in Brave through the page (22 s on the clock, trace
+`tr-acb58eecab9b5a405d50d505f9e2ab45`, 6 findings, 10 sources), the clipboard write intercepted
+(`navigator.clipboard.writeText` wrapped before the click) and saved as `docs/export_after.md`, 5,292 characters, equal
+to the length the page reported. axe-core 4.10.2 (wcag2a, wcag2aa, wcag21aa, best-practice) on that result view: 0
+violations in both themes; incomplete 9 colour-contrast nodes and 1 `aria-prohibited-attr` (the elapsed clock's
+`aria-label` on a span), both pre-existing. Found in passing, unchanged: 3 of the 21 Sources lines are duplicates (a
+chunk retrieved by two searches is listed once per retrieval).

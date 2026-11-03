@@ -1,0 +1,25 @@
+.row {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.button {
+  font-size: 0.8rem;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--r1);
+  background: var(--surface);
+  color: var(--ink-2);
+}
+
+.button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.state {
+  font-size: 0.8rem;
+  color: var(--ink-3);
+}

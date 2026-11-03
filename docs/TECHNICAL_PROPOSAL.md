@@ -112,6 +112,15 @@ A fixed LangGraph graph (`src/agent/graph.py`, `nodes.py`) with eight steps and 
 
 Measured on six live examples (`docs/DATA_NOTES.md`, phase 05): 26 to 52 seconds per run on `databricks-gpt-oss-120b`, 5 to 12 findings kept, out-of-scope prompts refused in under 4 seconds. Evaluation (`eval/RESULTS.md`, run 4): mean 28.4 s per backtest run (baseline 13.1 s); 7.7 findings kept on average; anticipation 0.73 (run 4) and 0.63 (run 6) against the baseline's 0.60 in both under the first judge, with the full agent ahead in run 4 on Water (12 vs 7 summed over 15 cases), level on Farming (8 vs 8 over 12) and behind on Digital (2 vs 3 over 3); under a second judge model both score 0.77 with 24 ties, so the ranking is judge-dependent and the level is not.
 
+### 2.4 Output the design team can use (Built: one export; Proposed: section-level copy and a checked design brief)
+
+A tester's feedback (Nov 2): the successful-versus-unsuccessful comparison and the lessons are what they wanted, but the page reads as data, not as something they can put into a document. What is built is one deterministic export, "Copy as draft PAD notes", placed beside the summary after the tester did not find it at the foot of the page (D49): the findings as Markdown, grouped as on screen, each with its observed / documented / interpretation label and its citations, a provenance header (filters, as-of date, counts) and a source list, with no model call (`frontend/src/export.ts`; a baseline from the live Nepal run is in `docs/export_before.md`).
+
+Proposed, in order:
+
+- **Section-level copy and export.** Each section of the answer (lessons, the contrast, risks, questions, procurement, predecessor history) copied on its own, with numbered references that resolve to document title, project ID, date, page and link, so a team leader can place one section in a PAD draft without re-editing the rest. Deterministic, from the existing result only.
+- **A model-written design brief from checked findings.** A short brief in PAD language, written by the model only from findings that passed the citation checks, with every sentence tied to a finding, and its output passed through the citation-support check (the judge of the "Citation support" section, or a better-calibrated one) before it is shown; sentences that fail are dropped and the brief says so. Not built before the demo: it is a new model call on the live path, and the support judge agrees with readers on only half of single findings (Limitations), so a gate built on it today would be a gate on a coin toss. The order is deliberate: the deterministic export first, because it adds nothing the verifier has not checked; the written brief only once the support check is trustworthy.
+
 ## Module 3: Guardrails, faithfulness and source attribution
 
 ### 3.1 Validation layers (Built)

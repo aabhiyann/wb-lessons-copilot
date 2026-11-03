@@ -329,6 +329,41 @@ This file is the answer to "why did you do it this way?" Add to it as you build.
   `judge_disagreement` column of the taxonomy sheet is filled from the readings file for the 9 hand-checked findings in
   it. Set 2 says nothing about multi-passage findings (the filter), and n is 8.
 
+## D49. Tester feedback: the export control moved beside the summary and relabelled; content unchanged (Nov 2, late)
+- **Feedback (one tester, Nov 2):** liked the successful-versus-unsuccessful comparison and the lessons; felt the page
+  gives data rather than output they can use. They did not notice "Copy as PAD notes" at the foot of the page, under
+  "Findings".
+- **Decision:** a discoverability fix only. The button now sits in the Summary header, the first thing a reader sees
+  after a run, and reads "Copy as draft PAD notes" (`frontend/src/components/CopyNotes.tsx`, used by
+  `ExecutiveSummary`; removed from `Findings`). What it copies is unchanged: `findingsToMarkdown`, deterministic, from
+  the existing result, no model call. Agent, retrieval, prompts and architecture untouched. This is not evidence that
+  the content is sufficient; the tester never saw it.
+- **Why this branch:** Abhiyan's brief gave two branches on whether the tester noticed the button and left the answer
+  blank; he answered "did not notice", which selects the move-and-relabel branch. The export rework (sections,
+  numbered references with title, project id, date, page and link, a header that says passage support is unchecked)
+  is the other branch and is written into the proposal as Proposed (2.4), with section-level copy and a model-written
+  brief from checked findings behind a support check.
+- **Baseline and after, both from the live app:** `docs/export_before.md` is the clipboard text of a live Nepal-preset
+  run before the change (the app's own `findingsToMarkdown` on the result of trace `tr-6332ac3507fad983e73410ea79d1a72c`,
+  6 findings, 10 sources, 5,627 characters). `docs/export_after.md` is the text the deployed page wrote to the clipboard
+  when the new button was clicked in Brave (trace `tr-acb58eecab9b5a405d50d505f9e2ab45`, 6 findings, 10 sources,
+  5,292 characters, read back from the intercepted clipboard write and equal in length to what the page reported). The
+  two differ only in the findings the model wrote on each run; the shape is identical (six sections, 6 bullets, 21
+  source lines) and every passage id cited in a finding resolves to a Sources line in both.
+- **Verification (done Nov 2, 20:47 to 21:00 EST, inside the two-hour box; no revert needed):** 29 frontend tests
+  (one new: the control renders in the Summary region and reports the copy), production build, deployment
+  `01f1d728a26b1377998e3cbbaa80db5f` serving bundle `index-BSG_-wg6.js`, axe-core 4.10.2 on the live result view with
+  the same rule set as the phase-07 audit: 0 violations in light and in dark (incomplete, which axe cannot measure: 9
+  colour-contrast nodes and the elapsed clock's `aria-label` on a plain span, pre-existing), one live Nepal run in
+  Brave (22 s, coverage incomplete, first draft passed). Revert path if needed: `git revert` this commit, sync, deploy.
+- **What the check showed about the unchanged content (not fixed here, the other branch's work):** the Sources list
+  carries one line per evidence entry, so 3 of 21 lines repeat a chunk the two searches both retrieved; references are
+  chunk ids; the header does not say that passage support was not checked. All three are in the proposal's 2.4.
+- **Alternatives:** rework the export now (not selected by the feedback; the box is two hours); per-finding copy
+  buttons (ruled out by the brief); leave as is (the tester could not find the one export control).
+- **Tradeoff:** the earlier rule of no UI change until after Thursday is set aside for this one change on Abhiyan's
+  instruction; the UI diff is a moved button and a label, and the demo script does not mention the button.
+
 ## D48. Unity Catalog trace storage: set up, tried from the app, reverted (Nov 2; 1-hour box, then a 30-minute box)
 - **What was done:** the workspace refuses schema-level trace locations ("use UC table prefix locations"), and refuses to
   link a location to an experiment that already holds traces. So a second experiment,

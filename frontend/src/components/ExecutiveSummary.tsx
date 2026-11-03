@@ -1,12 +1,13 @@
 import type { AgentOutput, Finding } from '../types'
 import { shortId } from './Findings'
 import { ProjectIds } from './ProjectIds'
+import { CopyNotes } from './CopyNotes'
 import styles from './ExecutiveSummary.module.css'
 
 /** The order in which one finding per group is lifted into the summary; at most four. */
 const LEAD_ORDER: Finding['type'][] = ['recurring_lesson', 'success_factor', 'risk', 'predecessor_history', 'procurement']
 
-type Props = { output: AgentOutput; onCite: (id: string, basis?: Finding['basis']) => void }
+type Props = { output: AgentOutput; onCite: (id: string, basis?: Finding['basis']) => void; onCopy?: () => Promise<boolean> }
 
 export type SummaryCounts = {
   comparables: number
@@ -54,13 +55,16 @@ export function leadFindings(findings: Finding[]): Finding[] {
 }
 
 /** Three or four sentences of counts, then the lead finding of each group, quoted as verified, with its chips. */
-export function ExecutiveSummary({ output, onCite }: Props) {
+export function ExecutiveSummary({ output, onCite, onCopy }: Props) {
   if (output.findings.length === 0 && output.similar_projects.length === 0) return null
   const c = summaryCounts(output)
   const leads = leadFindings(output.findings)
   return (
     <section className={styles.wrap} aria-label="Summary">
-      <h2>Summary</h2>
+      <div className={styles.head}>
+        <h2>Summary</h2>
+        {onCopy && output.findings.length > 0 ? <CopyNotes onCopy={onCopy} /> : null}
+      </div>
       <p className={styles.text}>
         {c.comparables} comparable completed {c.comparables === 1 ? 'project was' : 'projects were'} found: {c.ratedWell} rated Moderately Satisfactory or
         better, {c.ratedBelow} below{c.unknown ? `, ${c.unknown} not yet rated at the as-of date` : ''}. Passages were retrieved from {c.withPassages.total} of

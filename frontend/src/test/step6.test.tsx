@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { Collapsible } from '../components/Collapsible'
@@ -66,6 +66,18 @@ describe('ExecutiveSummary', () => {
     expect(screen.getByText(/3 findings passed the citation checks \(ids, dates, rating words, numbers\), citing 2 distinct sources, after 1 was dropped/)).toBeInTheDocument()
     expect(screen.getByText(/has 2 status reports and 1 rating change up to 2025-10-01/)).toBeInTheDocument()
     expect(screen.getByLabelText('Key findings').querySelectorAll('li')).toHaveLength(2)
+  })
+
+  it('carries the one copy control, beside the summary, and reports the copy', async () => {
+    const onCopy = vi.fn(async () => true)
+    render(<ExecutiveSummary output={OUTPUT} onCite={() => {}} onCopy={onCopy} />)
+    const button = screen.getByRole('button', { name: 'Copy as draft PAD notes' })
+    expect(button.closest('section')).toHaveAttribute('aria-label', 'Summary')
+    await act(async () => {
+      button.click()
+    })
+    expect(onCopy).toHaveBeenCalledTimes(1)
+    expect(screen.getByRole('status')).toHaveTextContent('Copied as Markdown, with citations and sources.')
   })
 
   it('puts the summary sentence into the PAD notes', () => {

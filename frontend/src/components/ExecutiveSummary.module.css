@@ -7,6 +7,14 @@
   background: var(--surface);
 }
 
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
 .text {
   max-width: 74ch;
   font-size: 0.95rem;
