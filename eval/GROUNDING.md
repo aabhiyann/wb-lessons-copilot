@@ -2,7 +2,7 @@
 
 Source: `data/logs/frozen_states_run4.json` (30 run-4 backtest cases, pre-synthesize state replayed from the run-4 traces; 25 of 30 replayed prompts byte-identical to the trace, mean similarity 0.999). Generator `databricks-gpt-oss-120b`; anticipation judges `databricks-gpt-oss-120b`, `databricks-meta-llama-3-3-70b-instruct`; support judge `databricks-meta-llama-3-3-70b-instruct`. Versions: v1.1 = `1.1 (2026-11-01)`, v1.2 = `1.2 (2026-11-02, candidate: causal wording only where the passage states the cause)`. Wall time 3675.8 s on the laptop.
 
-Retrieval, ranking and verify untouched: each draft is normalised and verified exactly as the live node does. Two repeats per version, interleaved per case in one session. **The support judge is uncalibrated until Abhiyan's hand check (`eval/support_hand_check.csv`) is scored.**
+Retrieval, ranking and verify untouched: each draft is normalised and verified exactly as the live node does. Two repeats per version, interleaved per case in one session. **The support judge's level is backed by the Nov 2 hand check (two readers, 8 single-passage findings, both call half supported as the judge does); its per-finding labels agree with the readers on half, so the shares below read as a level, not as per-finding verdicts (`eval/RESULTS.md`, Citation support).**
 
 | run | cases (errors) | first-draft pass | findings / case | interpretation share | causal wording share | causal, not interpretation | synthesis s | support: supported | supported or partial | supported, questions out | anticipation gpt-oss | anticipation llama |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -65,7 +65,8 @@ check) is still pending, so this is measured, not deployed.
   only how they word the tie. The judge's own noise is visible in the v1.1 repeats: the same prompt on the same
   inputs moved 4 points on supported share and 6 on supported-or-partial.
 
-What would change the verdict: the hand check showing the judge is systematically wrong on success factors (then
-these shares measure the judge, not the prompts), or a v1.2 rerun with no generator errors and a gpt-oss
+What would change the verdict: a hand check showing the judge systematically wrong on success factors (the Nov 2
+hand check did not: on the three success-factor findings it covered, judge and readers agreed twice and differed by
+one level once, in no fixed direction), or a v1.2 rerun with no generator errors and a gpt-oss
 anticipation inside 0.60 to 0.67 in both repeats. Neither is planned before Thursday. Recorded in `docs/DECISIONS.md`
 D47; the comparison file is `eval/results/grounding_20261102T203446Z.json`.

@@ -35,7 +35,7 @@ prompt asked; "not done" means nothing yet. Evidence names the file or the live 
 | 05 | The 5 examples run with latency and trace links, honest notes | done | DATA_NOTES phase 05: six examples, seconds per run, what verify dropped and why; trace ids in the eval section |
 | 05 | Vague and out-of-scope examples show the stop conditions | done | DATA_NOTES phase 05 table: vague 1.5 s, out_of_scope 1.3 s, both `unavailable` |
 | 05 | Decisions: thresholds, k values, prompts | done | D39, D43, D44 |
-| 06 Eval | RESULTS has the table, judge/human agreement, 3 examples with traces, error analysis, limitations | partly | all present except judge vs human, marked pending (hand check unscored); second judge measured instead |
+| 06 Eval | RESULTS has the table, judge/human agreement, 3 examples with traces, error analysis, limitations | partly | support judge vs human done (two readers, Nov 2 evening); anticipation judge vs human still pending (hand check unscored); second judge measured instead |
 | 06 | Every number from a run in this phase; MLflow run IDs listed | partly | run timestamps, results files and per-case trace ids are listed; runs 1 to 5 logged no MLflow run (checked Nov 2: the experiment holds one unrelated Oct 30 run), so RESULTS.md says so; the notebook now logs one run per eval for the next run |
 | 06 | Where the baseline wins the table shows it and says why | done | run 4 first-draft pass 86% vs 57% explained; second judge's tie reported as such |
 | 07 App | Deployed app works for the two demo queries, thin evidence, out of scope | done | Nepal digital: many runs, latest Nov 2 (8 findings); Nepal water preset: Nov 2 live run, Water / South Asia / Nepal / IPF with P143036 ticked, 25 similar, 12 passages from 5 projects (2 successful, 3 unsuccessful), 18 reports in the timeline, 8 findings after one retry, coverage supported; thin: `eval/results/deployed_ask_thin.txt`; out of scope: "Write me a poem" gave "Outside scope" live on Nov 2 |
@@ -53,7 +53,7 @@ prompt asked; "not done" means nothing yet. Evidence names the file or the live 
 | 08b | `TECHNICAL_PROPOSAL.pdf` exported with diagrams | done | 9 pages, committed Nov 2, mermaid rendered (`scripts/export_proposal.py`) |
 
 Totals: 40 items; 33 done, 4 partly, 3 not done. The four partly items: the `--limit 10` test run (unrecorded), the D17
-gate (13 records entered, none confirmed by a person), judge vs human (hand check unscored), MLflow run ids (none were
+gate (13 records entered, none confirmed by a person), anticipation judge vs human (hand check unscored; the support judge's hand check is done), MLflow run ids (none were
 logged by runs 1 to 5; stated in RESULTS.md, logged from the next run on). The three not done need Abhiyan: the timed dry
 run, the practice session, reading the proposal.
 
@@ -61,11 +61,11 @@ Repository sharing (Nov 2): history scanned, no secrets; fresh clone passes 181 
 the verify loop, elapsed clock, base rate, "Copy as PAD notes" and the contrast panel shipped (Abhiyan's four frontend
 items); the contrast banner is written from counts; accessibility audit clean in both themes.
 
-Is the eval report behind? `eval/RESULTS.md` is current with everything measured; the one open line is judge vs
+Is the eval report behind? `eval/RESULTS.md` is current with everything measured; the one open line is the anticipation judge vs
 human, which waits for the scored hand check. Citation support (whether a cited passage backs its finding) is
-measured (run 4, one judge, uncalibrated) and the one-rule prompt fix was tried on frozen inputs and not shipped
+measured (run 4, one judge; hand-checked Nov 2 evening by two readers: the level holds, the per-finding labels agree on half) and the one-rule prompt fix was tried on frozen inputs and not shipped
 (`eval/GROUNDING.md`, D47). The technical proposal matches the eval files, the Nov 2 ISR numbers and the support
-measurement; it still needs the hand-check line once that exists.
+measurement; it carries the support hand-check line; the anticipation line waits.
 
 ## What is left, in priority order, with time estimates
 

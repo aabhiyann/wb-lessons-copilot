@@ -286,7 +286,7 @@ This file is the answer to "why did you do it this way?" Add to it as you build.
   the untouched baseline falling from 26 to 18 the same day; so the repair is kept for the cases it fixes, and no speed-up
   is claimed from it (`eval/RESULTS.md`, "Latency by node and the retry").
 
-## D47. Citation support: measured first, fixed in the prompt before anything is added to the live path (Nov 2; prompt rule measured and not shipped, hand check still pending)
+## D47. Citation support: measured first, fixed in the prompt before anything is added to the live path (Nov 2; prompt rule measured and not shipped; support hand check done: level backed, per-finding labels half)
 - **What was measured:** `eval/support_check.py` judges every run-4 backtest finding against the passages it cites with
   `llama-3-3-70b` (not the generator). Full agent, questions left out: 50% supported, 65% supported or partial; baseline
   63% and 71%. Weakest: success-factor findings (6 supported of 25) and design questions (which are not claims).
@@ -320,6 +320,14 @@ This file is the answer to "why did you do it this way?" Add to it as you build.
   `judge_disagreement` column empty. The next experiment, if the hand check confirms the judge, is on the
   success-factor type itself (what it asserts), not on wording; it goes in the proposal, not into the prompt before
   Thursday.
+- **Hand check outcome (Nov 2, evening; `eval/merge_hand_checks.py --report --reveal`):** set 2 (8 full-agent findings
+  citing one passage under 1,500 characters, seed 20261102) scored blind and separately by Abhiyan and a second reader,
+  identical labels (4 supported, 3 partial, 1 unsupported); the judge has 4, 2, 2. Judge vs each reader: 4 of 8 exact,
+  7 within one level, weighted kappa 0.23; set 1 (Abhiyan's quick pass, cut sheet) 5 of 10 exact, kappa 0.50. Reading:
+  the judge's share is a level and stands; its per-finding labels are not reliable, so it does not go on the live path
+  as a gate. No prompt or live change before Thursday; the success-factor experiment stays in the proposal. The
+  `judge_disagreement` column of the taxonomy sheet is filled from the readings file for the 9 hand-checked findings in
+  it. Set 2 says nothing about multi-passage findings (the filter), and n is 8.
 
 ## D48. Unity Catalog trace storage: set up, tried from the app, reverted (Nov 2; 1-hour box, then a 30-minute box)
 - **What was done:** the workspace refuses schema-level trace locations ("use UC table prefix locations"), and refuses to

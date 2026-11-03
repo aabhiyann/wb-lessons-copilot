@@ -38,8 +38,8 @@ later leaks in."
      listed", point at the problems under it: "This is the loop. The verifier is code, not a model: it found these,
      the model gets them back, and the second draft is checked the same way. Nothing with a bad citation id, a date
      after the as-of, a misquoted rating word or a number not in the data reaches the page. What it does not check is
-     whether the passage supports the prose: by one judge model about half of the findings are fully supported, and my
-     hand check of that judge is pending."
+     whether the passage supports the prose: by one judge model about half of the findings are fully supported. Two of
+     us checked eight of its labels blind and got the same half, though we disagreed with it on which four."
      The clock beside "Steps" shows the cost of the loop; the How-made panel lists it attempt by attempt afterwards.
 4. The result opens on the **Summary** (10 s). Read its first line as it stands: the counts of comparable projects,
    how many have passages on each side, how many findings passed the citation checks citing how many sources, the coverage,

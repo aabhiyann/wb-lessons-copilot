@@ -173,16 +173,47 @@ characters, and 10 of its 13 passages lost between 18 and 779 characters. Abhiya
 on that cut sheet and is recorded as such in the readings file; the sheet was regenerated with the full judge text
 before any other reader saw it.
 
-**Caveats:** one LLM judge, strict by instruction, not yet calibrated against a person: `eval/support_hand_check.csv`
-holds 10 full-agent findings (5 documented, 3 interpretation, 2 observed where available) with their passages and the
-judge's label for Abhiyan to score; agreement will be reported here. The judge saw only the cited passages, not the
-outcome facts or rows the model also had, so a finding that correctly combines a passage with the outcome table can be
-marked partial. Ratings and numbers were already verified; this measures the prose.
+**Hand check, results (Nov 2, evening; `.venv/bin/python eval/merge_hand_checks.py --report --reveal`).** Set 2 was
+scored blind by Abhiyan (careful pass) and a second reader, separately, and the two came out identical; set 1 by Abhiyan
+only, the quick first pass on the cut sheet (above). The two AI readings of set 1 are listed for comparison, not as
+human calibration. Kappa is linearly weighted Cohen's kappa over the three levels.
 
-**What follows, and what does not yet:** the live path gets no extra model call until the hand check says the judge is
-right. If it is, the cheapest fix is in the synthesize prompt (a documented finding restates what the passage says and
-does not add a cause or an outcome the passage does not state), which is a prompt version and a rerun, not a new call;
-a live support check would be the second step. Recorded as the open decision in D47.
+| pair | set | n | exact | within one level | weighted kappa |
+|---|---|---:|---:|---:|---:|
+| abhiyan vs second_reader | 2 | 8 | 8 (100%) | 8 | 1.00 |
+| judge vs abhiyan | 2 | 8 | 4 (50%) | 7 | 0.23 |
+| judge vs second_reader | 2 | 8 | 4 (50%) | 7 | 0.23 |
+| judge vs abhiyan, quick pass | 1 | 10 | 5 (50%) | 10 | 0.50 |
+| judge vs AI assistant | 1 | 10 | 7 (70%) | 10 | 0.70 |
+| judge vs other assistant (AI) | 1 | 10 | 4 (40%) | 10 | 0.40 |
+
+Labels on set 2: judge 4 supported, 2 partial, 2 unsupported; both readers 4 supported, 3 partial, 1 unsupported. The
+four disagreements: bt_P104164 finding 7 and bt_P132652 finding 4 (design questions, interpretation), judge supported,
+readers partial; bt_P124018 finding 1 (recurring lesson, documented), judge partial, readers supported; bt_P117449
+finding 7 (design question, documented), judge unsupported, readers supported, the one two-level gap. The four
+agreements: bt_P104164 finding 2 (success factor, partial), bt_P117449 finding 3 (risk, unsupported), bt_P124018
+finding 0 and bt_P152698 finding 0 (recurring lessons, supported). Pooled over both sets, judge vs Abhiyan is 9 of 18
+exact and 17 of 18 within one level.
+
+**Read as:** the judge's level is backed; its individual labels are not. On the 8 single-passage findings the readers
+and the judge both call exactly half fully supported, so the shares in the table above can be read as a level. On
+*which* findings, the judge agrees with the two readers on half (kappa 0.23, weak), and the disagreements run both
+ways: twice the judge is more generous than the readers, twice stricter, three of the four on design questions. So
+the judge is not fit to gate single findings live, and the per-type shares (success factors, design questions) carry
+the same per-finding uncertainty. Caveats: n is 8 and 10; set 2 is single passages under 1,500 characters, the easy
+end, so it says nothing about the multi-passage findings where the taxonomy places the cross-project stretching; the
+set-1 reading is a quick pass on a cut sheet; two readers agreeing on all 8 is what was reported, and at n=8 it does
+not show that the rule is unambiguous. The judge saw only the cited passages, not the outcome facts or rows the model
+also had, so a finding that correctly combines a passage with the outcome table can be marked partial. Ratings and
+numbers were already verified; this measures the prose.
+
+**What follows, and what does not:** the hand check backs the judge's level and not its per-finding labels, so the
+support shares stand as a measurement of the level, and this judge is not added to the live path as a gate on single
+findings. No change to the live path or the prompt before Thursday (Abhiyan's rule); the next experiment, on what
+success-factor findings assert rather than how they word it, is written in the proposal. The cheapest fix remains the
+synthesize prompt (a documented finding restates what the passage says and adds no cause or outcome the passage does
+not state), a prompt version and a rerun; a live support check would need a judge that agrees with readers on more
+than half of single findings first. Recorded in D47.
 
 **The prompt rule, measured (Nov 2, `eval/grounding_compare.py`, full table in `eval/GROUNDING.md`).** Prompt v1.2 adds
 one rule to v1.1: causal wording ("because", "led to", "drove", "key factor", ...) only where the cited passage states the
@@ -230,8 +261,7 @@ v1.1 stays live** (Abhiyan's rule: support up in both repeats, anticipation with
   outcome-facts rating ("Highly Satisfactory", "efficacy rated Modest"); 34 either. Baseline: 37 of 118 quote a rating,
   none cites a row. The judge was told a rating taken from elsewhere does not count against the finding, but its
   reasoning names the missing rating in most of those 33, so some of them are the judge's miss, not the model's.
-- **Error taxonomy (the AI assistant's reading of the 104, not a measurement; `eval/support_failure_taxonomy.csv`, with an empty
-  `judge_disagreement` column for Abhiyan's hand check):**
+- **Error taxonomy (the AI assistant's reading of the 104, not a measurement; `eval/support_failure_taxonomy.csv`, the `judge_disagreement` column holds the human reading where a hand-checked finding is in the sheet: 4 set-2 findings, 2 of them against the judge, and 5 set-1 findings from the quick pass, 4 against the judge, all by one level):**
 
 | category | count | mostly |
 |---|---:|---|

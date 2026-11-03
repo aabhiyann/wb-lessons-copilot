@@ -44,7 +44,8 @@ learn, and what went wrong with the project this one replaces, as of the design 
    checks every citation id, every rating word, every quoted number and date against the data; one retry, then
    findings that still fail those checks are dropped and the answer says so. It does not check that a cited passage
    supports the prose: by one judge model about half of the passage-cited findings are fully supported, a measured
-   limitation pending a hand check (`eval/RESULTS.md`, "Citation support").
+   limitation; a blind hand check by two readers of 8 of the judge's labels found the same overall share and agreed
+   with it on half the individual labels (`eval/RESULTS.md`, "Citation support").
 7. **Show the work.** Step stream, citation drawer with the passage and the document link, and a "How this answer
    was made" panel with filters, counts, verification and the trace id.
 
