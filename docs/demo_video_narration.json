@@ -1,15 +1,230 @@
 {
- "title": ["The World Bank Lessons Copilot: a Databricks agent that helps a team leader design a new project from the evidence of past ones. One live run."],
- "problem": ["Bank staff learn from past projects by chance. The Independent Evaluation Group says completion reports are read as compliance, not learning. This copilot starts from a draft project description, is rating-aware, and shows a predecessor's history as of a date, so nothing later leaks in."],
- "preset": ["The example: Nepal Digital Transformation, fifty million of IDA plus forty from the Asian Development Bank. A data centre, a government cloud, cybersecurity, national ID. Its predecessor, Digital Nepal Acceleration, was cancelled in 2024. The as-of date, October 2025, is the design stage: the predecessor's whole history is visible, and nothing about the new project is."],
- "find": ["Step one proposes filters from the text and finds the predecessor id. Every value comes from the data, so it cannot invent a sector, and the user can change any of them."],
- "run": ["Fewer than five close matches in Nepal, so it relaxes once: drops the country, keeps the practice and the region. Twenty-five similar projects.", "Then the predecessor's four status reports and five rating changes, the procurement benchmark, and three searches: a balanced search, successful and unsuccessful projects separately, plus an open search.", "Then synthesize, and verify. The verifier is code, not a model. A citation that does not exist, a date after the as-of, a misquoted rating word or a number not in the data sends the draft back once. In this run the first draft passed."],
- "summary": ["The summary. Every number in it is a count from this run. Twenty-five comparable projects, passages from four of them, ten findings that passed the citation checks citing nine sources, and the predecessor's four reports and five rating changes. Nothing in it is generated."],
- "contrast": ["Successful beside unsuccessful: the passages the balanced search found, each chip a source. The copilot only draws a contrast with two or more projects on each side. Here there is one unsuccessful project, so it says the contrast is thin."],
- "findings": ["Each finding carries a basis. Observed, straight from ratings or rows. Documented, a cited passage states it. Or interpretation, the copilot's own synthesis. Every chip is a citation the verifier checked.", "A chip opens the document, the date, how it was retrieved, and the exact excerpt. Here, the Note on Cancelled Operation, whose first lesson is to secure budget allocations and internal approvals before the project starts."],
- "history": ["The predecessor's history is observed, not predicted. Implementation progress fell from Satisfactory to Unsatisfactory between September 2022 and August 2023, and political risk rose to High. Each change links to the report page.", "The chips under the table open the predecessor's own reports, in the Bank's own words."],
- "procurement": ["Procurement precedents: a benchmark, not a prediction. Of five comparable projects, none signed a first contract by six months, twenty percent by twelve, forty by eighteen. One closed with no contract, treated as a competing event rather than hidden. A small sample, and the panel says so."],
- "howmade": ["How this answer was made: the filters, the relaxation, the as-of date, the evidence split three ways, the verification attempts, the prompt versions and the trace id. Every run is recorded in MLflow."],
- "numbers": ["The numbers. Thirty IEG-evaluated projects, each run as of the year before its evaluation. No citation after the as-of date in any run. A model judge scores how far the findings anticipate IEG's own lessons: 0.73 for the agent, 0.63 in a rerun, 0.60 for plain search. A second judge scores both at 0.77. The level is real. The ranking is not."],
- "limits": ["Two limitations. Passage support is the weakest result. By one judge, half the findings are fully backed by what they cite, and a blind human check of eight found the same half. And the ISR reference set is not yet confirmed by a person, so sixty-five of sixty-five is agreement, not accuracy.", "Next: active projects, all Global Practices, procurement notices, follow-up questions once support is reliable, and a pilot with one Global Practice. Thank you."]
+ "title": [
+  {
+   "t": "Hi, I'm Abhiyan. This is a short walkthrough of the Lessons Copilot I built on Databricks.",
+   "p": 0.9
+  },
+  {
+   "t": "It helps someone designing a new World Bank project learn from the ones that came before it.",
+   "p": 0.9
+  },
+  {
+   "t": "One real run, where the data comes from, and the numbers behind it.",
+   "p": 0.6
+  }
+ ],
+ "problem": [
+  {
+   "t": "So, here's the problem.",
+   "p": 0.9
+  },
+  {
+   "t": "When Bank staff start a new project, learning from the old ones mostly happens by chance. IEG, the Bank's own evaluation group, has said this directly. Completion reports get read as compliance, not as something to learn from.",
+   "p": 1.0
+  },
+  {
+   "t": "So I wanted a tool that starts from a draft description, knows how past projects were rated, and shows a predecessor's history as it looked on a given date.",
+   "p": 0.7
+  },
+  {
+   "t": "Nothing after that date is allowed to leak in.",
+   "p": 0.6
+  }
+ ],
+ "data": [
+  {
+   "t": "First, the data. All of it is public World Bank data, from four sources.",
+   "p": 1.0
+  },
+  {
+   "t": "The Projects API, for the metadata of about twenty-two and a half thousand projects.",
+   "p": 0.8
+  },
+  {
+   "t": "Finances One, for IEG's ratings on about twelve and a half thousand evaluated projects, and roughly three hundred thousand contract awards since fiscal 2020.",
+   "p": 0.9
+  },
+  {
+   "t": "The Documents and Reports API, for the full text of completion reports, IEG's reviews, and the predecessor's status reports and cancellation note.",
+   "p": 0.9
+  },
+  {
+   "t": "And IEG's lessons spreadsheet. About nine thousand evaluations, split into thirteen thousand individual lessons.",
+   "p": 1.1
+  },
+  {
+   "t": "I download it with scripts that page slowly and cache to disk. Then it goes bronze, silver, gold in Unity Catalog. Raw, then cleaned and typed, then joined by project ID.",
+   "p": 1.0
+  },
+  {
+   "t": "The long reports get cut at section boundaries into forty-three thousand chunks in one hybrid search index. Each chunk knows its project, its date, and how that project was rated.",
+   "p": 0.9
+  },
+  {
+   "t": "Document text covers three Global Practices for now. Digital, Water and Agriculture.",
+   "p": 0.6
+  }
+ ],
+ "preset": [
+  {
+   "t": "The example I built this around.",
+   "p": 0.8
+  },
+  {
+   "t": "The new project is Nepal Digital Transformation. Fifty million from IDA, forty from the Asian Development Bank. A data centre, a government cloud, cybersecurity, national ID.",
+   "p": 0.9
+  },
+  {
+   "t": "Its predecessor, Digital Nepal Acceleration, was a hundred and forty million, mostly broadband, and was cancelled in 2024.",
+   "p": 0.9
+  },
+  {
+   "t": "The as-of date is October 2025, the design stage. The predecessor's whole history is visible, and nothing about the new project is.",
+   "p": 0.6
+  }
+ ],
+ "find": [
+  {
+   "t": "Step one reads the description and proposes filters, and it picked up the predecessor's ID from the text.",
+   "p": 0.8
+  },
+  {
+   "t": "Every value comes from the data, so it can't invent a sector. I can change any of them.",
+   "p": 0.6
+  }
+ ],
+ "run": [
+  {
+   "t": "Now the run, sped up. The real one took about a minute and a half.",
+   "p": 1.0
+  },
+  {
+   "t": "Fewer than five close matches in Nepal, so it relaxes once. Drops the country, keeps the practice and the region. Twenty-five similar projects.",
+   "p": 1.2
+  },
+  {
+   "t": "Then the predecessor's four status reports and five rating changes, the procurement benchmark, and three searches. Successful and unsuccessful projects separately, plus an open search across everything.",
+   "p": 1.2
+  },
+  {
+   "t": "Then it writes, and then it checks. The checker is code, not a model.",
+   "p": 0.7
+  },
+  {
+   "t": "A citation that doesn't exist, a date after the as-of, a misquoted rating, a number that isn't in the data. Any of those sends the draft back once. Here, the first draft passed.",
+   "p": 0.6
+  }
+ ],
+ "summary": [
+  {
+   "t": "Here's the summary. Every number in it is a count from this run. Nothing is generated.",
+   "p": 0.8
+  },
+  {
+   "t": "Twenty-five comparable projects, passages from four of them, ten findings that passed the checks citing nine sources, and the predecessor's four reports and five rating changes.",
+   "p": 0.6
+  }
+ ],
+ "contrast": [
+  {
+   "t": "Below that, successful beside unsuccessful. The passages the balanced search found, each chip a source.",
+   "p": 0.9
+  },
+  {
+   "t": "It only draws a contrast with two or more projects on each side. Here there's one unsuccessful project, so it says so instead of pretending.",
+   "p": 0.6
+  }
+ ],
+ "findings": [
+  {
+   "t": "The findings. Each one says what it rests on.",
+   "p": 0.8
+  },
+  {
+   "t": "Observed, straight from the ratings or the rows. Documented, a cited passage says it. Interpretation, the model's own reading. And every chip is a citation the checker verified.",
+   "p": 1.0
+  },
+  {
+   "t": "If I open one, I get the document, the date, how it was retrieved, and the exact excerpt.",
+   "p": 0.8
+  },
+  {
+   "t": "This is the note on the cancelled operation. Its first lesson: secure the budget and the internal approvals before the project starts.",
+   "p": 0.6
+  }
+ ],
+ "history": [
+  {
+   "t": "The predecessor's history. Observed, not predicted.",
+   "p": 0.8
+  },
+  {
+   "t": "Implementation progress fell from Satisfactory to Unsatisfactory between September 2022 and August 2023, and political risk went to High. Each change links back to its report.",
+   "p": 1.0
+  },
+  {
+   "t": "The chips under the table open the reports themselves. So you're reading the Bank's words, not my summary.",
+   "p": 0.6
+  }
+ ],
+ "procurement": [
+  {
+   "t": "Procurement precedents. A benchmark, not a prediction.",
+   "p": 0.9
+  },
+  {
+   "t": "Of five comparable projects, none signed a first contract by six months. Twenty percent by twelve. Forty by eighteen.",
+   "p": 0.8
+  },
+  {
+   "t": "One closed without ever signing. I treat that as a competing event rather than hiding it. Small sample, and the panel says so.",
+   "p": 0.6
+  }
+ ],
+ "howmade": [
+  {
+   "t": "And at the bottom, how this answer was made. The filters, the relaxation, the as-of date, where the evidence came from, the verification attempts, the prompt versions, and the trace ID. Every run is logged to MLflow.",
+   "p": 0.6
+  }
+ ],
+ "numbers": [
+  {
+   "t": "So, does it work?",
+   "p": 1.0
+  },
+  {
+   "t": "I backtested it on thirty projects IEG has already evaluated, each as of the year before its evaluation, so the agent can't see the answer. No citation after the as-of date in any run.",
+   "p": 1.0
+  },
+  {
+   "t": "A model judge then scores how far the findings anticipate the lessons IEG actually wrote. The agent scored 0.73, and 0.63 on a rerun. Plain search, 0.60. A second judge put both at 0.77.",
+   "p": 0.9
+  },
+  {
+   "t": "So the level is real. I wouldn't claim the ranking.",
+   "p": 0.6
+  }
+ ],
+ "limits": [
+  {
+   "t": "Two things I want to be upfront about.",
+   "p": 0.9
+  },
+  {
+   "t": "Passage support is my weakest result. By one judge, about half the findings are fully backed by what they cite, and two of us checking eight of them blind landed on the same half.",
+   "p": 1.0
+  },
+  {
+   "t": "And the ISR reference set isn't person-confirmed yet. So sixty-five of sixty-five is agreement, not accuracy.",
+   "p": 1.2
+  },
+  {
+   "t": "Next. Status reports for active projects, all Global Practices, procurement notices, and follow-up questions once support is reliable.",
+   "p": 0.8
+  },
+  {
+   "t": "Thanks for watching.",
+   "p": 0.4
+  }
+ ]
 }
