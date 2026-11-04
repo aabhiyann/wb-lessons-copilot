@@ -791,14 +791,14 @@ of them plus 3 from the open search, 10 findings citing 9 sources, first draft p
 (69 s, 7 findings) before recording. The three title, numbers and limitations cards are static HTML; every number on
 them is from `docs/TECHNICAL_PROPOSAL.md` section 4 and 5. No product, prompt or evaluation change.
 
-**Second cut (Nov 4, afternoon), after Abhiyan watched the first:** the voice is now `en-US-BrianMultilingualNeural`
-(edge-tts, rate +3%) and the script is first person and conversational, 963 words in 50 short clips with an explicit
+**Second cut (Nov 4, afternoon), after Abhiyan watched the first:** the voice is now `en-GB-RyanNeural`
+(edge-tts, rate +3%; a US voice, Brian, was tried first and Abhiyan asked for a swap) and the script is first person and conversational, 963 words in 50 short clips with an explicit
 pause after each (0.4 to 1.2 s) instead of one paragraph per section; the title card says the narration is a
 synthesized voice reading Abhiyan's script. A fourth card, "Where the data comes from", was added after the problem
 statement: the four public sources with their loaded sizes (22,569 projects; 12,640 rated projects; 296,096 contracts;
 1,126 completion documents and 53 history documents; 9,103 evaluations split into 13,388 lessons), the download
 discipline, bronze/silver/gold, the 43,418-chunk index and the three-GP document scope, all from the tables above and
 `docs/DATA_SOURCES.md`. The cards are rendered by headless Chrome from the same HTML. The app frames and the run are the
-ones recorded in the morning, unchanged. Length 7 min 13 s, 8.2 MB. The first cut is kept only in the session
+ones recorded in the morning, unchanged. Length 7 min 46 s, 8.5 MB. The first cut is kept only in the session
 scratchpad. A build bug fixed on the way: `-shortest` left the last card running 27 s past the audio, so the output
 is now cut at the audio length.
