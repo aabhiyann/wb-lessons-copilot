@@ -774,3 +774,19 @@ return (spans 6 to 7 each) are laptop and notebook runs. The cause is the one re
 addendum: the app's exporter cannot reach the workspace storage host, and the Unity Catalog alternative needs the step-6
 grants plus a fix for the multi-span upload. So for the demo the trace shown is a notebook trace of the same query, as
 `docs/DEMO_SCRIPT.md` already says; the How-made panel's trace id from the app identifies the run but opens to no spans.
+
+## Demo video (Nov 4)
+
+`docs/demo_video.mp4` (5 min 5 s, 6 MB, 1552x782, narrated) was produced without a screen recorder: the app was driven in
+Brave through the browser automation extension, one tab screenshot every one to three seconds, and the frames were stitched
+with ffmpeg; the narration is `docs/demo_video_narration.json` read by a Microsoft neural voice (edge-tts), timed per
+section. The run shown is a real run of the deployed build (`index-B3uSgk-L.js`, same bundle as the app) against the
+same workspace, but served locally: the deployed app sits behind the workspace sign-in, which only Abhiyan can do, so
+the FastAPI backend was started on the laptop with the `wb` CLI profile (`DATABRICKS_TOKEN` from `databricks auth
+token`, because the AI Search client accepts only a token or a service principal, not the profile) and the Vite preview
+on port 4173 proxied `/api` to it. Run numbers in the video: 1 min 25 s, 25 comparables (relaxed once), passages from 4
+of them plus 3 from the open search, 10 findings citing 9 sources, first draft passed, coverage incomplete, predecessor
+4 reports and 5 rating changes; trace `tr-d00b9f87532abdcf8708205bf2c4305f`. The app compute was found STOPPED at
+10:55 (24-hour rule) and restarted with `databricks apps start` only, no redeploy; it was warmed once from the CLI
+(69 s, 7 findings) before recording. The three title, numbers and limitations cards are static HTML; every number on
+them is from `docs/TECHNICAL_PROPOSAL.md` section 4 and 5. No product, prompt or evaluation change.
