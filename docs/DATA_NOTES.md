@@ -802,3 +802,16 @@ discipline, bronze/silver/gold, the 43,418-chunk index and the three-GP document
 ones recorded in the morning, unchanged. Length 7 min 46 s, 8.5 MB. The first cut is kept only in the session
 scratchpad. A build bug fixed on the way: `-shortest` left the last card running 27 s past the audio, so the output
 is now cut at the audio length.
+
+**Third cut (Nov 4, evening): Abhiyan's own voice.** He found the synthetic voices mispronounced his name and asked
+to use his own. He recorded 25 seconds (the intro and one sentence naming the two Nepal projects). Those two passages
+are in the video as recorded (level raised 6 dB, nothing else). The other 46 clips are generated from a 10.5-second
+excerpt of that recording by F5-TTS (`F5TTS_v1_Base`, open weights, run locally on the laptop, speed 0.92), and the
+title card says so: "narration: my voice, intro recorded, the rest generated from that recording". Acronyms, years and
+decimals are written out for the model ("I E G", "twenty twenty-four", "zero point seven three"); ten sentences were
+reworded for it (for example "cannot" for "can't", after a first pass dropped a negation), and
+`docs/demo_video_narration.json` is the text as spoken. Every clip was transcribed back with Whisper (`small.en`) and
+compared with its text; four clips with a misread word were regenerated with another seed and re-checked. A first pass
+was discarded: a cutting bug had silenced the end of the voice sample, which made the model speak the missing words
+("which came before it") at the start of 17 clips. Frames, run and cards are unchanged apart from the title card's
+narration note. Length 6 min 59 s, 8.2 MB. Not checked by ear by anyone but Abhiyan.

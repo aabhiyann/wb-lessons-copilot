@@ -1,16 +1,9 @@
 {
  "title": [
   {
-   "t": "Hi, I'm Abhiyan. This is a short walkthrough of the Lessons Copilot I built on Databricks.",
-   "p": 0.9
-  },
-  {
-   "t": "It helps someone designing a new World Bank project learn from the ones that came before it.",
-   "p": 0.9
-  },
-  {
-   "t": "One real run, where the data comes from, and the numbers behind it.",
-   "p": 0.6
+   "t": "Hi, I'm Abhiyan. This is a short walkthrough of the Lessons Copilot I built on Databricks. This project helps someone designing a new World Bank project learn from the ones which came before it. One real run, where the data comes from, and the numbers behind it.",
+   "p": 0.6,
+   "rec": "Abhiyan's own recording, used as is"
   }
  ],
  "problem": [
@@ -41,15 +34,15 @@
    "p": 0.8
   },
   {
-   "t": "Finances One, for IEG's ratings on about twelve and a half thousand evaluated projects, and roughly three hundred thousand contract awards since fiscal 2020.",
+   "t": "The Finances One portal, for the ratings from IEG on about twelve and a half thousand evaluated projects, and roughly three hundred thousand contract awards since fiscal 2020.",
    "p": 0.9
   },
   {
-   "t": "The Documents and Reports API, for the full text of completion reports, IEG's reviews, and the predecessor's status reports and cancellation note.",
+   "t": "The Documents and Reports API, for the full text of completion reports, the reviews IEG wrote of them, and the predecessor's status reports and cancellation note.",
    "p": 0.9
   },
   {
-   "t": "And IEG's lessons spreadsheet. About nine thousand evaluations, split into thirteen thousand individual lessons.",
+   "t": "And the lessons spreadsheet from IEG. About nine thousand evaluations, split into thirteen thousand individual lessons.",
    "p": 1.1
   },
   {
@@ -57,7 +50,7 @@
    "p": 1.0
   },
   {
-   "t": "The long reports get cut at section boundaries into forty-three thousand chunks in one hybrid search index. Each chunk knows its project, its date, and how that project was rated.",
+   "t": "The long reports are split at section boundaries into forty-three thousand chunks in one hybrid search index. Each chunk knows its project, its date, and how that project was rated.",
    "p": 0.9
   },
   {
@@ -67,15 +60,16 @@
  ],
  "preset": [
   {
-   "t": "The example I built this around.",
-   "p": 0.8
+   "t": "The example is Nepal Digital Transformation and its predecessor, Digital Nepal Acceleration.",
+   "p": 0.9,
+   "rec": "Abhiyan's own recording, used as is"
   },
   {
-   "t": "The new project is Nepal Digital Transformation. Fifty million from IDA, forty from the Asian Development Bank. A data centre, a government cloud, cybersecurity, national ID.",
+   "t": "The new project is fifty million from IDA, forty from the Asian Development Bank. A data centre, a government cloud, cybersecurity, national ID.",
    "p": 0.9
   },
   {
-   "t": "Its predecessor, Digital Nepal Acceleration, was a hundred and forty million, mostly broadband, and was cancelled in 2024.",
+   "t": "The predecessor was a hundred and forty million, mostly broadband, and was cancelled in 2024.",
    "p": 0.9
   },
   {
@@ -89,7 +83,7 @@
    "p": 0.8
   },
   {
-   "t": "Every value comes from the data, so it can't invent a sector. I can change any of them.",
+   "t": "Every value comes from the data, so it cannot invent a sector. I can change any of them.",
    "p": 0.6
   }
  ],
@@ -111,7 +105,7 @@
    "p": 0.7
   },
   {
-   "t": "A citation that doesn't exist, a date after the as-of, a misquoted rating, a number that isn't in the data. Any of those sends the draft back once. Here, the first draft passed.",
+   "t": "A citation that does not exist, a date after the cutoff, a misquoted rating, a number that is not in the data. Any of those sends the draft back once. Here, the first draft passed.",
    "p": 0.6
   }
  ],
@@ -127,7 +121,7 @@
  ],
  "contrast": [
   {
-   "t": "Below that, successful beside unsuccessful. The passages the balanced search found, each chip a source.",
+   "t": "Below that, successful beside unsuccessful. These are the passages the balanced search found, and each chip is a source.",
    "p": 0.9
   },
   {
@@ -145,7 +139,7 @@
    "p": 1.0
   },
   {
-   "t": "If I open one, I get the document, the date, how it was retrieved, and the exact excerpt.",
+   "t": "If I open one, I get the document, the date, how it was retrieved, and the exact text it quoted.",
    "p": 0.8
   },
   {
@@ -193,7 +187,7 @@
    "p": 1.0
   },
   {
-   "t": "I backtested it on thirty projects IEG has already evaluated, each as of the year before its evaluation, so the agent can't see the answer. No citation after the as-of date in any run.",
+   "t": "I ran a backtest on thirty projects that IEG has already evaluated, each as of the year before its evaluation, so the agent cannot see the answer. No citation after the as-of date in any run.",
    "p": 1.0
   },
   {
@@ -215,7 +209,7 @@
    "p": 1.0
   },
   {
-   "t": "And the ISR reference set isn't person-confirmed yet. So sixty-five of sixty-five is agreement, not accuracy.",
+   "t": "And the reference set for the status reports has not been confirmed by a person yet. So sixty-five of sixty-five is agreement, not accuracy.",
    "p": 1.2
   },
   {
