@@ -325,7 +325,7 @@ date fix included): 0 errors, scope 20 of 20, filters GP 16 / region 19 / countr
 (fails dq01, dq05, dq20), dropped 3%, coverage supported 7 / incomplete 10 / unavailable 3 (the three out-of-scope
 queries), 21.4 s per run. Reported in `eval/RESULTS.md` under the main table.
 
-## Review of phases 01 to 04 (Nov 2; `prompts/R_review.md` run by a separate reader)
+## Review of phases 01 to 04 (Nov 2; run by a separate reader)
 Tests passing; 11 of 15 traced numbers matched. Findings and what was done:
 - **Three figures could not be reproduced and are corrected:** D34's document sizes ("ICRs 177k to 624k characters,
   median 226k; Reviews 30k to 63k") re-measured from `documents.jsonl` as ICRs 81k to 288k between the 10th and 90th
@@ -626,7 +626,7 @@ baseline higher 3; distributions 0: 7, 1: 23, 2: 0 for both systems. Agreement w
 (77%), within one 60 of 60, linearly weighted kappa 0.466. The first judge's ranking (0.73 vs 0.60) does not survive
 a change of judge; the level does. Output `eval/results/rejudge_meta-llama-3-3-70b-instruct_results_20261101T212926Z.json`.
 
-## Review of phases 05 to 07 (Nov 1, late; `prompts/R_review.md` run by a separate reader)
+## Review of phases 05 to 07 (Nov 1, late; run by a separate reader)
 Tests 156 + 13 passing; 15 numbers traced to results files and matched. Findings and what was done:
 - Wording: the limitations said the judge's human agreement "is measured on 10 cases only" (nothing was measured;
   `eval/hand_check.csv` is unscored) and that the design expectations were "reviewed by Abhiyan" (they are still to

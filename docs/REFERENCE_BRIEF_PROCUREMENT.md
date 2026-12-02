@@ -1,6 +1,6 @@
 # Reference brief from Z2one: AI-Powered Procurement Intelligence Platform
 
-_Shared by the Z2one contact as a sample; they said our own design decisions and research can improve on it. We treat it as the evaluation rubric for the written proposal (see prompts/08b_technical_proposal.md), not as the build spec._
+_Shared by the Z2one contact as a sample; they said our own design decisions and research can improve on it. We treat it as the evaluation rubric for the written proposal, not as the build spec._
 
 # Technical Assessment: AI-Powered Procurement Intelligence Platform
 

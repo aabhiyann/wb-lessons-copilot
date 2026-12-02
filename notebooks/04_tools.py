@@ -2,7 +2,7 @@
 # MAGIC %md
 # MAGIC # 04 Tools: Unity Catalog SQL table functions
 # MAGIC
-# MAGIC Phase 04 (`prompts/04_tools.md`, D6, D7, D14, D24). Deterministic, governed functions the agent calls
+# MAGIC Phase 04 (D6, D7, D14, D24). Deterministic, governed functions the agent calls
 # MAGIC through the SQL warehouse. Every function takes the leakage parameters `as_of_fy` and
 # MAGIC `exclude_project_id`; UC SQL functions can't default to NULL cleanly, so the sentinels are
 # MAGIC **`as_of_fy = 0` (no limit) and `exclude_project_id = ''` (none)**, and every COMMENT says so.

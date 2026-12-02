@@ -2,7 +2,7 @@
 # MAGIC %md
 # MAGIC # 03 Knowledge chunks and the AI Search index
 # MAGIC
-# MAGIC Phase 03 (`prompts/03_chunking_index.md`). Builds `gold_knowledge_chunks` from the IEG lesson rows
+# MAGIC Phase 03. Builds `gold_knowledge_chunks` from the IEG lesson rows
 # MAGIC (one lesson = one chunk) and the scoped completion documents (sections kept per D34, chunked by
 # MAGIC `src/etl/chunking.py`), then, only when the `create_index` parameter is `true`, creates or syncs the
 # MAGIC Delta Sync index `gold_knowledge_chunks_index` on the `wb-lessons` endpoint and runs smoke queries.

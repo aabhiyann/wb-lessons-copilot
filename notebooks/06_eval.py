@@ -2,7 +2,7 @@
 # MAGIC %md
 # MAGIC # 06 Evaluation: full agent vs baseline, honestly
 # MAGIC
-# MAGIC Phase 06 (`prompts/06_evaluation.md`, D9, D14, D15, D24). Runs the agent on the hand-written design
+# MAGIC Phase 06 (D9, D14, D15, D24). Runs the agent on the hand-written design
 # MAGIC queries, the backtest set (as-of the target's evaluation FY, target excluded at the source) and the
 # MAGIC temporal cases; runs the ablation baseline (plain search, no SQL similarity, no balance, no verify) on
 # MAGIC the same sets; scores with deterministic scorers, MLflow judges and a custom anticipation judge; runs

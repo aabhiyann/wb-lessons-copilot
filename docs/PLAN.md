@@ -1,7 +1,7 @@
 # Build plan (demo-ready Thursday, November 5)
 
 Each day ends with a **checkpoint**: you explain what was built and why, out loud or in writing,
-without looking at the code. If you can't, that part isn't done yet. Prompts live in `prompts/`.
+without looking at the code. If you can't, that part isn't done yet.
 
 | Day | Goal | Prompts | Checkpoint (you can explain...) |
 |---|---|---|---|

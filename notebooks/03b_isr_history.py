@@ -2,7 +2,7 @@
 # MAGIC %md
 # MAGIC # 03b Implementation history: ISR ratings, change events, history chunks
 # MAGIC
-# MAGIC Phase 03b (`prompts/03b_isr_history.md`, D16–D20, D35). For the projects in `scripts/history_projects.txt`:
+# MAGIC Phase 03b (D16–D20, D35). For the projects in `scripts/history_projects.txt`:
 # MAGIC 1. `silver_isr_reports`: one row per ISR / restructuring paper / cancellation note, with text.
 # MAGIC 2. Extract the five ratings three ways and keep all of them in `silver_isr_observations`, labeled by `method`:
 # MAGIC    **parser** (deterministic text parser, D35), **llm** (D12 model, JSON mode, schema in the prompt) and
