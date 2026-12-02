@@ -2,7 +2,7 @@
 # MAGIC %md
 # MAGIC # 01 Bronze: raw files from the Volume into Delta tables, as-is
 # MAGIC
-# MAGIC Phase 02 step 1 (`prompts/02_lakehouse.md`). Each raw file in `/Volumes/workspace/wb_lessons/raw/`
+# MAGIC Phase 02 step 1. Each raw file in `/Volumes/workspace/wb_lessons/raw/`
 # MAGIC becomes one `bronze_*` table with every column kept as loaded (strings stay strings) plus
 # MAGIC `_source_file` and `_ingested_at`. Cleaning happens in `02_silver_gold`; bronze exists so a
 # MAGIC cleaning bug can be fixed by re-running silver, not by re-downloading.

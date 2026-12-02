@@ -2,7 +2,7 @@
 # MAGIC %md
 # MAGIC # 05 Agent: six example runs with tracing
 # MAGIC
-# MAGIC Phase 05 (`prompts/05_agent.md`). Runs the LangGraph agent from `src/agent` against the real tools
+# MAGIC Phase 05. Runs the LangGraph agent from `src/agent` against the real tools
 # MAGIC (SQL warehouse functions from 04, the AI Search index from 03, the D12 model) on six descriptions,
 # MAGIC prints each output and its trace, and returns everything as the exit value so the laptop can paste
 # MAGIC real outputs and latencies into `docs/DATA_NOTES.md`. Requires the index to exist (D34 confirmed).

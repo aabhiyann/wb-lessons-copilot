@@ -2,7 +2,7 @@
 # MAGIC %md
 # MAGIC # 02 Silver and gold: typed, joined tables with a data-quality report
 # MAGIC
-# MAGIC Phase 02 step 2 (`prompts/02_lakehouse.md`). Cleaning rules live in `src/etl/clean.py` (pure
+# MAGIC Phase 02 step 2. Cleaning rules live in `src/etl/clean.py` (pure
 # MAGIC functions, unit-tested on the laptop); this notebook applies them to the bronze tables and builds
 # MAGIC the gold tables the SQL tools will use. Table and column names follow `docs/ARCHITECTURE.md` "Naming".
 # MAGIC

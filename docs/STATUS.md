@@ -1,6 +1,6 @@
 # Status against the Definition of Done (Nov 2, 2026, evening; first version at midday)
 
-Written from the phase prompts in `prompts/`, the plan, the eval files and the deployed app. "Done" means the
+Written from the phase plans, the eval files and the deployed app. "Done" means the
 item is met with evidence in the repo or on the live app; "partly" means something is missing from what the
 prompt asked; "not done" means nothing yet. Evidence names the file or the live check.
 
@@ -44,8 +44,8 @@ prompt asked; "not done" means nothing yet. Evidence names the file or the live 
 | 07 | PLAN note on the 24-hour auto-stop and the redeploy command | done | `docs/PLAN.md` "App deploy and redeploy" |
 | 08 Demo and docs | README numbers match RESULTS exactly | done | table rows copied byte for byte; checked in the Nov 2 deliverables review |
 | 08 | Demo script timed at about 3 minutes in a dry run | not done | `docs/DEMO_SCRIPT.md` has the log table to fill; no dry run yet |
-| 08 | Practice session done | not done | `docs/QA_PRACTICE.md` written; session not held |
-| 08 | Email to the reviewer drafted, no em dashes | done | `docs/EMAIL_DRAFT.md`, 0 em dashes |
+| 08 | Practice session done | not done | practice questions written; session not held |
+| 08 | Email to the reviewer drafted, no em dashes | done | draft kept outside the repo, 0 em dashes |
 | 08b Proposal | Every component has a Built / Prototype / Proposed marker | done | every module heading in `docs/TECHNICAL_PROPOSAL.md` carries one |
 | 08b | Numbers match the eval files exactly | done | checked in the Nov 2 deliverables review; second-judge caveat included |
 | 08b | No em dashes | done | `grep -c "—"` gives 0 |
@@ -75,7 +75,7 @@ All six items of the protected core are built and work on the deployed app. What
 1. **Demo-day redeploy and warm run** (Thursday morning, 10 min): `scripts/demo_morning.sh`; the app auto-stops 24 h after each start.
 2. **Timed dry run of `docs/DEMO_SCRIPT.md`** (20 min, Abhiyan, any day before Thursday): fills the timing log; the synthesis retry can push a run to two minutes, so the script's backup path should be rehearsed once.
 3. **Trace inspection for the deployed app** (core item 5): the app's traces reach the experiment without spans, so the demo shows a notebook trace. Fix is Unity Catalog trace storage (adds tables; needs Abhiyan's yes), about 1 h including a redeploy and a check. Without it, 0 h: the checklist already says to open a notebook trace.
-4. **Practice session on `docs/QA_PRACTICE.md`** (45 min, Abhiyan).
+4. **Practice session** (45 min, Abhiyan).
 5. **Phone glance** at the deployed app (5 min, Abhiyan's phone): the one-column scroll is unit-tested only.
 
 ### Eval report (backtest, ablation, ISR extraction gate)
@@ -86,11 +86,11 @@ All six items of the protected core are built and work on the deployed app. What
 5. **Ablation**: nothing left; the baseline is measured under the same verifier and both judges.
 
 ### Technical proposal
-1. **Abhiyan reads it end to end** (1.5 h) and does the two-minutes-per-module test against the rubric self-check table; notes go to TEACHBACK.
+1. **Abhiyan reads it end to end** (1.5 h) and does the two-minutes-per-module test against the rubric self-check table; notes go to the teach-back notes.
 2. **Refresh after the eval gaps close** (20 min): the judge-vs-human line and the D17 outcome, then re-export the PDF with `scripts/export_proposal.py`.
-3. **Send** (Thursday, 5 min): `docs/EMAIL_DRAFT.md` with the PDF and the repo link.
+3. **Send** (Thursday, 5 min): the email with the PDF and the repo link.
 
-## Teach-back questions still waiting in `docs/TEACHBACK.md`
+## Teach-back questions still waiting (notes kept outside the repo)
 
 Only Phase 00 is marked done. Fifty-eight questions are open, by section:
 

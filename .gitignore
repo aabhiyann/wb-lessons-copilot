@@ -17,3 +17,4 @@ mlflow.db
 mlruns/
 # proposal export intermediate
 TECHNICAL_PROPOSAL.html
+.DS_Store

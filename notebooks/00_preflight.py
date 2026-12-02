@@ -2,7 +2,7 @@
 # MAGIC %md
 # MAGIC # 00 Preflight: what is actually possible on this workspace
 # MAGIC
-# MAGIC Part B of `prompts/00_preflight.md`. Every check records `ok`, evidence and timing into one
+# MAGIC Part B of the preflight phase. Every check records `ok`, evidence and timing into one
 # MAGIC `RESULTS` dict, so a failing check never hides the others. The last cell writes the dict to the
 # MAGIC Volume and returns it as the notebook's exit value, which is how the laptop reads it back after a
 # MAGIC one-time serverless run (`databricks jobs submit`).
