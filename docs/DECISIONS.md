@@ -416,3 +416,18 @@ This file is the answer to "why did you do it this way?" Add to it as you build.
   support judge is not fit to gate single findings); per-finding copy buttons (ruled out by the brief); leave as is.
 - **Tradeoff:** the rule of no UI change until after Thursday is set aside for these small presentation changes on
   Abhiyan's instruction; nothing in the agent path moved.
+
+## D51. Repository published on GitHub with a cleaned history; changes go through pull requests from now on (Dec 2)
+- **What:** before the repo went public, every commit was rewritten. The author is the GitHub no-reply address. Personal
+  study and application notes and the phase prompt files were removed from every commit. The personal email and the
+  workspace host and org identifiers were replaced with placeholders (`<your-email>`, `<workspace>`, `<org-id>`). AI
+  provenance labels in the eval and reference files were reworded to neutral terms and still mark AI-made rows as AI, not
+  human. Commit dates, messages and the order of the 160 commits are unchanged. No number in any eval or reference file
+  changed, and 192 tests pass. `v1-demo` points at the rewritten last commit. `main` is protected: pull requests only, no
+  force pushes, no deletion.
+- **Why:** a public repo shows its whole history, so deleting files in a new commit would not have hidden them.
+- **Alternatives:** push the history as it was (exposes the email, private notes and workspace IDs); keep the repo private
+  (nothing exposed, but nothing to link to); invent past feature branches and pull requests (rejected: the dates would
+  show they were made after the fact).
+- **Tradeoff:** commit hashes differ from the local originals, which are kept in a local bundle and branch that are never
+  pushed. `app.yaml` and the job JSON now hold placeholders, so a redeploy would need the real values filled in locally.
